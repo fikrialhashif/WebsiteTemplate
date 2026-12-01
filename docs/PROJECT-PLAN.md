@@ -273,6 +273,7 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 13. Jika skill bertentangan dengan `docs/BRIEF.md` atau dokumen ini, ikuti dokumen proyek dan laporkan konflik.
 14. Laporan akhir setiap fase wajib menyebutkan skill yang digunakan.
 15. Semua email non-transaksional wajib dikirim melalui `App\Support\NotificationGate`; email transaksional tetap memakai jalur Laravel password reset atau jalur transaksional khusus.
+16. Konvensi activity log: `description` berisi kunci aksi mesin (mis. `login.success`, `settings.lockout.updated`), sedangkan `event` berisi jenis perubahan model (mis. `created`, `updated`, `deleted`).
 
 ## 8. Risiko Diketahui
 

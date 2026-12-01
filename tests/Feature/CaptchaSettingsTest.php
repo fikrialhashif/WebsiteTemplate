@@ -6,6 +6,7 @@ use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
 class CaptchaSettingsTest extends TestCase
@@ -70,7 +71,7 @@ class CaptchaSettingsTest extends TestCase
 
         $this->assertFalse((bool) Setting::get('security.captcha_enabled'));
         $this->assertDatabaseHas('activity_log', ['description' => 'captcha.disabled']);
-        $activity = \Spatie\Activitylog\Models\Activity::query()->where('description', 'captcha.disabled')->firstOrFail();
+        $activity = Activity::query()->where('description', 'captcha.disabled')->firstOrFail();
         $this->assertSame('System', $activity->properties['actor']);
     }
 }

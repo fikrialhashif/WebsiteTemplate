@@ -56,6 +56,27 @@ class LockoutSettingsTest extends TestCase
         $this->assertDatabaseHas('activity_log', ['description' => 'settings.lockout.updated']);
     }
 
+    public function test_form_change_to_three_attempts_locks_account_after_three_failures(): void
+    {
+        $admin = $this->admin();
+        $role = Role::query()->create(['slug' => 'user', 'name' => 'User', 'permissions' => ['dashboard.view']]);
+        $user = User::factory()->forRole($role)->create(['password' => 'password']);
+        Setting::set('security.captcha_enabled', false, 'security', 'boolean');
+
+        $this->actingAs($admin)->put('/admin/settings/lockout', [
+            'max_login_attempts' => 3,
+            'lockout_minutes' => 15,
+        ])->assertRedirect();
+        auth()->logout();
+
+        foreach (range(1, 3) as $_) {
+            $this->from('/login')->post('/login', ['email' => $user->email, 'password' => 'salah'])
+                ->assertSessionHasErrors('email');
+        }
+
+        $this->assertNotNull($user->fresh()->locked_until);
+    }
+
     public function test_lockout_settings_reject_zero_and_out_of_range_values(): void
     {
         $admin = $this->admin();

@@ -111,6 +111,29 @@ class TwoFactorTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_disable_two_factor_requires_password_and_is_audited(): void
+    {
+        $role = Role::query()->create(['slug' => 'user', 'name' => 'User', 'permissions' => ['dashboard.view']]);
+        $user = User::factory()->forRole($role)->create(['password' => 'password']);
+        app(TwoFactorService::class)->begin($user);
+        $user->forceFill(['two_factor_confirmed_at' => now()])->saveQuietly();
+
+        $this->actingAs($user)
+            ->post('/two-factor/disable', ['password' => 'wrong-password'])
+            ->assertSessionHasErrors('password');
+        $this->assertNotNull($user->refresh()->two_factor_confirmed_at);
+
+        $this->actingAs($user)
+            ->post('/two-factor/disable', ['password' => 'password'])
+            ->assertRedirect();
+
+        $user->refresh();
+        $this->assertNull($user->two_factor_secret);
+        $this->assertNull($user->two_factor_recovery_codes);
+        $this->assertNull($user->two_factor_confirmed_at);
+        $this->assertDatabaseHas('activity_log', ['description' => '2fa.disabled']);
+    }
+
     public function test_two_factor_verify_requires_password_step_session(): void
     {
         $this->confirmedUser();

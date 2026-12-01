@@ -72,6 +72,16 @@
             </x-ui.card>
         </div>
 
+        @if (auth()->user()->two_factor_confirmed_at)
+            <x-ui.card title="Keamanan akun" description="2FA aktif. Konfirmasi password untuk menonaktifkan.">
+                <form method="POST" action="{{ route('two-factor.disable') }}" class="space-y-4">
+                    @csrf
+                    <x-ui.input name="password" type="password" label="Password saat ini" autocomplete="current-password" required />
+                    <x-ui.button type="submit" variant="outline">Nonaktifkan 2FA</x-ui.button>
+                </form>
+            </x-ui.card>
+        @endif
+
         <x-ui.card title="Komponen" description="Gunakan halaman styleguide sebagai acuan komponen dan token desain.">
             <div class="flex flex-wrap gap-2">
                 <x-ui.button :href="route('styleguide')">Buka styleguide</x-ui.button>

@@ -49,6 +49,36 @@ class TwoFactorController extends Controller
         return view('auth.two-factor-challenge');
     }
 
+    public function disable(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user && $user->two_factor_confirmed_at, 403);
+
+        $request->validate(['password' => ['required', 'current_password']]);
+
+        $user->forceFill([
+            'two_factor_secret' => null,
+            'two_factor_recovery_codes' => null,
+            'two_factor_confirmed_at' => null,
+            'two_factor_challenge_expires_at' => null,
+            'two_factor_failed_attempts' => 0,
+            'two_factor_last_code' => null,
+            'two_factor_last_used_at' => null,
+        ])->saveQuietly();
+
+        Audit::log('2fa.disabled', ['email' => $user->email], $user, $request);
+
+        if ($this->service->required($user)) {
+            $user->forceFill(['two_factor_challenge_expires_at' => now()->addMinutes(5)])->saveQuietly();
+            $request->session()->put('login.two_factor_user_id', $user->id);
+            $request->session()->put('login.two_factor_expires_at', now()->addMinutes(5)->getTimestamp());
+
+            return redirect()->route('two-factor.setup');
+        }
+
+        return back()->with('status', __('2FA dinonaktifkan.'));
+    }
+
     public function verify(Request $request): RedirectResponse
     {
         $user = $this->pendingUser($request);

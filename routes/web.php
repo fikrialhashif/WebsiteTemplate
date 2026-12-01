@@ -33,6 +33,9 @@ Route::get('/two-factor/setup', [TwoFactorController::class, 'setup'])->name('tw
 Route::get('/two-factor/challenge', [TwoFactorController::class, 'challenge'])->name('two-factor.challenge');
 Route::post('/two-factor/verify', [TwoFactorController::class, 'verify'])->name('two-factor.verify');
 
+Route::post('/two-factor/disable', [TwoFactorController::class, 'disable'])
+    ->middleware(['auth', 'password.changed'])->name('two-factor.disable');
+
 Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
 

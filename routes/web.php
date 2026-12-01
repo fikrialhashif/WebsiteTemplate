@@ -53,6 +53,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
             ->middleware('permission:users.update')->name('users.edit');
         Route::put('users/{user}', [UserController::class, 'update'])
             ->middleware('permission:users.update')->name('users.update');
+        Route::post('users/{user}/two-factor/reset', [UserController::class, 'resetTwoFactor'])
+            ->middleware('permission:users.update')->name('users.two-factor.reset');
         Route::delete('users/{user}', [UserController::class, 'destroy'])
             ->middleware('permission:users.delete')->name('users.destroy');
 

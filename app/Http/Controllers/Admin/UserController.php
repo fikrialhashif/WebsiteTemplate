@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\Audit;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -95,6 +96,23 @@ class UserController extends Controller
         }
 
         return redirect()->route('admin.users.index')->with('status', __('Pengguna berhasil diperbarui.'));
+    }
+
+    public function resetTwoFactor(Request $request, User $user): RedirectResponse
+    {
+        $user->forceFill([
+            'two_factor_secret' => null,
+            'two_factor_recovery_codes' => null,
+            'two_factor_confirmed_at' => null,
+            'two_factor_challenge_expires_at' => null,
+            'two_factor_failed_attempts' => 0,
+            'two_factor_last_code' => null,
+            'two_factor_last_used_at' => null,
+        ])->saveQuietly();
+
+        Audit::log('2fa.reset', ['email' => $user->email], $request->user(), $request);
+
+        return back()->with('status', __('2FA pengguna direset.'));
     }
 
     public function destroy(Request $request, User $user): RedirectResponse

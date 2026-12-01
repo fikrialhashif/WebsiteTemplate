@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\TwoFactorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PragmaRX\Google2FA\Google2FA;
+use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
 class TwoFactorTest extends TestCase
@@ -132,6 +133,32 @@ class TwoFactorTest extends TestCase
         $this->assertNull($user->two_factor_recovery_codes);
         $this->assertNull($user->two_factor_confirmed_at);
         $this->assertDatabaseHas('activity_log', ['description' => '2fa.disabled']);
+    }
+
+    public function test_admin_reset_is_audited_and_forces_setup_for_required_role(): void
+    {
+        $adminRole = Role::query()->create(['slug' => 'superadmin', 'name' => 'Superadmin', 'permissions' => [], 'is_protected' => true]);
+        $admin = User::factory()->forRole($adminRole)->create();
+        $role = Role::query()->create(['slug' => 'admin', 'name' => 'Admin', 'permissions' => ['dashboard.view']]);
+        Setting::set('security.two_factor_required_roles', ['admin'], 'security', 'json');
+        Setting::set('security.captcha_enabled', false, 'security', 'boolean');
+        $target = User::factory()->forRole($role)->create(['password' => 'password']);
+        app(TwoFactorService::class)->begin($target);
+        $target->forceFill(['two_factor_confirmed_at' => now()])->saveQuietly();
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.two-factor.reset', $target))
+            ->assertRedirect();
+
+        $target->refresh();
+        $this->assertNull($target->two_factor_secret);
+        $this->assertNull($target->two_factor_confirmed_at);
+        $activity = Activity::query()->where('description', '2fa.reset')->firstOrFail();
+        $this->assertSame($target->email, $activity->properties['email']);
+
+        $this->post('/logout');
+        $this->post('/login', ['email' => $target->email, 'password' => 'password'])
+            ->assertRedirect(route('two-factor.setup'));
     }
 
     public function test_two_factor_verify_requires_password_step_session(): void

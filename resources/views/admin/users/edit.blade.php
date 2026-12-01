@@ -30,5 +30,14 @@
                 </div>
             </form>
         </x-ui.card>
+
+        @if ($user->two_factor_confirmed_at)
+            <x-ui.card title="Two-factor authentication" description="Reset akan menghapus 2FA. Jika role mewajibkan, pengguna harus setup ulang saat login.">
+                <form method="POST" action="{{ route('admin.users.two-factor.reset', $user) }}">
+                    @csrf
+                    <x-ui.button type="submit" variant="outline">Reset 2FA</x-ui.button>
+                </form>
+            </x-ui.card>
+        @endif
     </div>
 </x-layouts.app>

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use App\Support\Audit;
 use Illuminate\Console\Command;
 
 class TwoFactorResetCommand extends Command
@@ -26,9 +27,13 @@ class TwoFactorResetCommand extends Command
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
+            'two_factor_challenge_expires_at' => null,
             'two_factor_failed_attempts' => 0,
             'two_factor_last_code' => null,
+            'two_factor_last_used_at' => null,
         ])->saveQuietly();
+
+        Audit::log('2fa.reset', ['email' => $user->email, 'actor' => 'System']);
 
         $this->components->info('2FA direset.');
 

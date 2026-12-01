@@ -70,6 +70,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
             ->middleware('permission:settings.view')->name('settings.index');
         Route::post('settings/captcha/test', [SettingsController::class, 'testCaptchaConnection'])
             ->middleware('permission:security.update')->name('settings.captcha.test');
+        Route::put('settings/maintenance', [SettingsController::class, 'updateMaintenance'])
+            ->middleware('permission:settings.update')->name('settings.maintenance');
         Route::put('settings/lockout', [SettingsController::class, 'updateLockout'])
             ->middleware('permission:security.update')->name('settings.lockout');
         Route::put('settings/captcha', [SettingsController::class, 'updateCaptcha'])

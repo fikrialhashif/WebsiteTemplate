@@ -21,6 +21,7 @@ class SettingsSeeder extends Seeder
             'security.turnstile_site_key' => ['', 'string', 'security'],
             'security.turnstile_secret_key' => ['', 'string', 'security', true],
             'security.lockout_ip_enabled' => [false, 'boolean', 'security'],
+            'system.maintenance_mode' => [false, 'boolean', 'system'],
         ];
 
         foreach ($defaults as $key => $definition) {

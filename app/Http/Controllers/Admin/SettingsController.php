@@ -42,6 +42,7 @@ class SettingsController extends Controller
             'maxLoginAttempts' => (int) Setting::get('security.max_login_attempts', 5),
             'lockoutMinutes' => (int) Setting::get('security.lockout_minutes', 15),
             'lockoutIpEnabled' => (bool) Setting::get('security.lockout_ip_enabled', false),
+            'maintenanceMode' => (bool) Setting::get('system.maintenance_mode', false),
         ]);
     }
 
@@ -111,6 +112,14 @@ class SettingsController extends Controller
         return back()->with($connected ? 'status' : 'error', $connected
             ? __('Koneksi Turnstile berhasil.')
             : __('Koneksi Turnstile gagal.'));
+    }
+
+    public function updateMaintenance(Request $request): RedirectResponse
+    {
+        Setting::set('system.maintenance_mode', $request->boolean('maintenance_mode'), 'system', 'boolean');
+        Audit::log('settings.maintenance.updated', ['enabled' => $request->boolean('maintenance_mode')]);
+
+        return back()->with('status', __('Mode maintenance diperbarui.'));
     }
 
     public function updateLockout(Request $request): RedirectResponse

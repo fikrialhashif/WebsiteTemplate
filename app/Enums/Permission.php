@@ -14,6 +14,7 @@ enum Permission: string
     case ActivityLogView = 'activity-log.view';
     case SettingsView = 'settings.view';
     case SettingsUpdate = 'settings.update';
+    case SecurityUpdate = 'security.update';
 
     public function label(): string
     {
@@ -28,6 +29,7 @@ enum Permission: string
             self::ActivityLogView => 'Lihat activity log',
             self::SettingsView => 'Lihat pengaturan',
             self::SettingsUpdate => 'Ubah pengaturan',
+            self::SecurityUpdate => 'Ubah keamanan',
         };
     }
 

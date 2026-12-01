@@ -24,6 +24,22 @@ class LockoutSettingsTest extends TestCase
         return User::factory()->forRole($role)->create();
     }
 
+    public function test_regular_admin_cannot_change_security_settings(): void
+    {
+        $role = Role::query()->create([
+            'slug' => 'admin',
+            'name' => 'Admin',
+            'permissions' => ['settings.view', 'settings.update'],
+            'is_protected' => false,
+        ]);
+        $admin = User::factory()->forRole($role)->create();
+
+        $this->actingAs($admin)->put('/admin/settings/lockout', [
+            'max_login_attempts' => 3,
+            'lockout_minutes' => 15,
+        ])->assertForbidden();
+    }
+
     public function test_lockout_settings_accept_bounds_and_audit_change(): void
     {
         $admin = $this->admin();

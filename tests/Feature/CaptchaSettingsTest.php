@@ -34,6 +34,15 @@ class CaptchaSettingsTest extends TestCase
         $this->actingAs($admin)->get('/admin/settings')->assertDontSee('secret-key');
     }
 
+    public function test_regular_admin_cannot_change_captcha_settings(): void
+    {
+        $role = Role::query()->create(['slug' => 'admin', 'name' => 'Admin', 'permissions' => ['settings.view', 'settings.update'], 'is_protected' => false]);
+        $admin = User::factory()->forRole($role)->create();
+
+        $this->actingAs($admin)->put('/admin/settings/captcha', ['captcha_enabled' => '1'])
+            ->assertForbidden();
+    }
+
     public function test_captcha_cannot_enable_without_keys(): void
     {
         $role = Role::query()->create(['slug' => 'superadmin', 'name' => 'Superadmin', 'permissions' => [], 'is_protected' => true]);

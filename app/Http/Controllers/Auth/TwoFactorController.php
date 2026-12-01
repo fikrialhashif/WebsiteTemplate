@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\LoginThrottle;
 use App\Services\TwoFactorService;
 use App\Support\Audit;
+use App\Support\Maintenance;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -111,6 +112,14 @@ class TwoFactorController extends Controller
             }
 
             return back()->withErrors(['code' => __('Kode 2FA tidak valid.')]);
+        }
+
+        if (Maintenance::enabled() && ! $user->isSuperAdmin()) {
+            $this->forgetPending($request);
+
+            return redirect()->route('login')->withErrors([
+                'email' => __('Sistem sedang maintenance. Hanya superadmin yang dapat masuk.'),
+            ]);
         }
 
         $request->session()->forget(['login.two_factor_user_id', 'login.two_factor_expires_at', 'login.pending_user_id', 'login.remember']);

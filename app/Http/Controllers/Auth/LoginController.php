@@ -8,6 +8,7 @@ use App\Services\LoginThrottle;
 use App\Services\TurnstileService;
 use App\Services\TwoFactorService;
 use App\Support\Audit;
+use App\Support\Maintenance;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -151,6 +152,14 @@ class LoginController extends Controller
 
     private function continueAfterCaptcha(Request $request, User $user): RedirectResponse
     {
+        if (Maintenance::enabled() && ! $user->isSuperAdmin()) {
+            $request->session()->forget(['login.pending_user_id', 'login.remember']);
+
+            throw ValidationException::withMessages([
+                'email' => __('Sistem sedang maintenance. Hanya superadmin yang dapat masuk.'),
+            ]);
+        }
+
         if ($user->two_factor_confirmed_at) {
             return $this->startTwoFactor($request, $user, 'two-factor.challenge');
         }

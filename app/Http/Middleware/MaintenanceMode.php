@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\Setting;
+use App\Support\Maintenance;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,13 +12,7 @@ class MaintenanceMode
 {
     public function handle(Request $request, Closure $next): Response
     {
-        try {
-            $enabled = (bool) Setting::get('system.maintenance_mode', false);
-        } catch (\Throwable) {
-            return $next($request);
-        }
-
-        if (! $enabled || $request->is('login*', 'logout', 'two-factor*') || $request->is('build/*', 'branding/*') || (app()->runningInConsole() && ! app()->runningUnitTests())) {
+        if (! Maintenance::enabled() || $request->is('login*', 'logout', 'two-factor*') || $request->is('build/*', 'branding/*') || (app()->runningInConsole() && ! app()->runningUnitTests())) {
             return $next($request);
         }
 

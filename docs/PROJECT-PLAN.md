@@ -222,7 +222,8 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 
 ### Fase 4 — Keamanan lanjutan
 
-- [ ] UI pengaturan captcha Turnstile (brief poin 11), termasuk toggle dan kredensial terenkripsi.
+- [x] UI pengaturan captcha Turnstile (brief poin 11), termasuk toggle, site key plaintext, secret terenkripsi, dan command darurat `captcha:disable`.
+- [x] Jika Turnstile tidak terjangkau, verifikasi gagal secara fail-closed dan login menampilkan pesan aman; `captcha:disable` adalah jalur darurat operasional.
 - [ ] UI pengaturan lockout login (brief poin 15), termasuk batas percobaan, durasi, dan opsi IP.
 - [ ] Fase 3 tidak mencakup UI captcha/lockout; implementasi saat ini hanya fondasi backend dan konfigurasi default.
 - [ ] 2FA TOTP (anti-replay, recovery codes, reset CLI).

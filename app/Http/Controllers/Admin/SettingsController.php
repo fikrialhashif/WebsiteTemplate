@@ -35,6 +35,12 @@ class SettingsController extends Controller
             'globalEmailEnabled' => $global === null ? true : (bool) $global,
             'notificationModules' => $modules,
             'theme' => Theme::settings(),
+            'captchaEnabled' => (bool) Setting::get('security.captcha_enabled', false),
+            'turnstileSiteKey' => (string) Setting::get('security.turnstile_site_key', ''),
+            'turnstileSecretConfigured' => filled(Setting::get('security.turnstile_secret_key')),
+            'maxLoginAttempts' => (int) Setting::get('security.max_login_attempts', 5),
+            'lockoutMinutes' => (int) Setting::get('security.lockout_minutes', 15),
+            'lockoutIpEnabled' => (bool) Setting::get('security.lockout_ip_enabled', false),
         ]);
     }
 
@@ -63,6 +69,29 @@ class SettingsController extends Controller
         ]);
 
         return back()->with('status', __('Tema berhasil diperbarui.'));
+    }
+
+    public function updateCaptcha(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'captcha_enabled' => ['nullable', 'boolean'],
+            'turnstile_site_key' => ['nullable', 'string', 'max:255'],
+            'turnstile_secret_key' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        Setting::set('security.captcha_enabled', $request->boolean('captcha_enabled'), 'security', 'boolean');
+        Setting::set('security.turnstile_site_key', $validated['turnstile_site_key'] ?? '', 'security');
+
+        if (filled($validated['turnstile_secret_key'] ?? null)) {
+            Setting::set('security.turnstile_secret_key', $validated['turnstile_secret_key'], 'security', 'string', true);
+        }
+
+        Audit::log('settings.captcha.updated', [
+            'enabled' => $request->boolean('captcha_enabled'),
+            'secret_changed' => filled($validated['turnstile_secret_key'] ?? null),
+        ]);
+
+        return back()->with('status', __('Pengaturan captcha diperbarui.'));
     }
 
     public function updateBranding(Request $request): RedirectResponse

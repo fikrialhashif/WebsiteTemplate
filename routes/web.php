@@ -60,6 +60,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
 
         Route::get('settings', [SettingsController::class, 'index'])
             ->middleware('permission:settings.view')->name('settings.index');
+        Route::put('settings/captcha', [SettingsController::class, 'updateCaptcha'])
+            ->middleware('permission:settings.update')->name('settings.captcha');
         Route::put('settings/theme', [SettingsController::class, 'updateTheme'])
             ->middleware('permission:settings.update')->name('settings.theme');
         Route::put('settings/branding', [SettingsController::class, 'updateBranding'])

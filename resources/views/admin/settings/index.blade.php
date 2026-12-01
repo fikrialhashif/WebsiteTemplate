@@ -13,6 +13,26 @@
             <x-ui.alert variant="danger">Periksa kembali nilai pengaturan.</x-ui.alert>
         @endif
 
+        <x-ui.card title="Captcha login" description="Turnstile aktif pada alur login. Jika layanan tidak terjangkau, login ditolak dengan pesan aman; gunakan captcha:disable untuk keadaan darurat.">
+            <form method="POST" action="{{ route('admin.settings.captcha') }}" class="space-y-4">
+                @csrf
+                @method('PUT')
+                <label class="flex items-center gap-3 text-sm">
+                    <input type="checkbox" name="captcha_enabled" value="1" class="size-4 rounded border-border text-primary focus:ring-ring"
+                        @checked($captchaEnabled) @disabled(! $canEdit)>
+                    Captcha wajib bij login
+                </label>
+                <x-ui.input name="turnstile_site_key" label="Turnstile site key" :value="$turnstileSiteKey" :disabled="! $canEdit" />
+                <div>
+                    <label class="label">Turnstile secret key</label>
+                    <input name="turnstile_secret_key" type="password" class="input" placeholder="{{ $turnstileSecretConfigured ? 'Tersimpan; isi hanya untuk mengganti' : 'Belum tersimpan' }}" autocomplete="new-password" @disabled(! $canEdit)>
+                </div>
+                @if ($canEdit)
+                    <x-ui.button type="submit">Simpan captcha</x-ui.button>
+                @endif
+            </form>
+        </x-ui.card>
+
         <x-ui.card title="Tema" description="Atur warna utama, warna sekunder, radius, dan mode awal tema.">
             <form method="POST" action="{{ route('admin.settings.theme') }}" class="space-y-4">
                 @csrf

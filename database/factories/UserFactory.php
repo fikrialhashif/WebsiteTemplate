@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -30,7 +31,23 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'role_id' => null,
+            'is_active' => true,
+            'failed_login_attempts' => 0,
+            'must_change_password' => false,
         ];
+    }
+
+    public function forRole(Role|int $role): static
+    {
+        return $this->state(fn () => [
+            'role_id' => $role instanceof Role ? $role->id : $role,
+        ]);
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn () => ['is_active' => false]);
     }
 
     /**

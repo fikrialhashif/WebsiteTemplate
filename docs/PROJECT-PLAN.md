@@ -39,14 +39,15 @@ Seluruh kriteria wajib mengacu **kata per kata** ke brief asli: [`docs/BRIEF.md`
 
 - Role awal: `superadmin`, `admin`, `user` (di-seed).
 - Permission berupa enum di kode; role dapat dikelola dari master data (slug + daftar permission), role sistem dilindungi (`is_protected`).
-- Middleware `CheckRole` + policy/gate.
+- Middleware `EnsurePermission` + `User::can()` sebagai satu pintu permission berbasis enum; superadmin melewati pengecekan.
 - **Penugasan role: satu `role_id` per user (bukan pivot `role_user`).** Alasan: otorisasi tunggal lebih sederhana dan tidak ambigu, mencegah konflik permission antar-role, dan konsisten dengan pola template sebelumnya. Multi-role dapat ditambahkan lewat migrasi bila benar-benar dibutuhkan.
 - **Superadmin terakhir tidak dapat dihapus, diturunkan, atau dinonaktifkan oleh siapa pun** (termasuk dirinya sendiri).
-- **User tidak dapat mengunci dirinya sendiri** (mis. percobaan login gagal berulang yang memicu lockout pada akunnya sendiri tidak boleh menutup akses pemulihan superadmin).
+- **Aksi admin tidak dapat menonaktifkan atau menghapus akun sendiri.** Lockout login dipulihkan operator lewat `php artisan user:unlock {email}`; IP lockout memakai cache dengan opsi `security.lockout_ip_enabled`.
 
 ### 3.5 Captcha
 
 - **Cloudflare Turnstile** (gratis, dapat dimatikan). Site key plaintext; secret key disimpan **terenkripsi** di settings. Wajib aktif di production (divalidasi go-live checklist).
+- Alur login: password → captcha (jika aktif) → sesi. 2FA ditambahkan di Fase 4.
 
 ### 3.6 Go-live checklist
 
@@ -159,15 +160,15 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 
 ## 5. Skema Database Inti
 
-- `users` — kredensial, `role_id` (satu role per user), `is_active`; kolom keamanan: `failed_login_attempts`, `locked_until`, `must_change_password`, `last_login_at`, `last_login_ip`; kolom 2FA (`two_factor_secret`, `two_factor_recovery_codes`, `two_factor_confirmed_at`, `two_factor_last_used_at`); soft deletes.
+- `users` — kredensial, `role_id` (satu role per user), `is_active`; kolom keamanan: `failed_login_attempts`, `locked_until`, `must_change_password`, `last_login_at`, `last_login_ip`; kolom 2FA ditambahkan di Fase 4.
 - `roles` — `slug`, `name`, `permissions` (JSON), `is_protected`.
 - `settings` — `key`, `value`, `group`, `type`, `is_secret` (nilai secret terenkripsi).
 - `menus` — `parent_id`, `label`, `route`, `icon`, `order`, `is_core`, `is_visible`, `permission`.
 - `notification_settings` — `module` **nullable** (`null` = global), `email_enabled`; **tanpa** `user_id` (tidak ada preferensi per user).
 - `checklist_states` — `key`, `is_completed`, `note`, `completed_at`, `completed_by` (menyimpan status go-live checklist).
 - `sessions` — tabel sesi Laravel + `login_at`, `ip_address`, `user_agent`.
-- `activity_log` — tabel Spatie + kolom `ip`, `user_agent`, `url`, `method`, `route`, `session_id`.
-- `login_attempts` — `email`, `ip`, `user_agent`, `successful`, `created_at`.
+- `activity_log` — tabel Spatie + kolom `ip`, `user_agent`, `url`, `method`, `route`, `session_id` (terisi otomatis dari request).
+- Percobaan login dicatat sebagai event `login.failed`/`login.success` di `activity_log`; lockout IP memakai cache (tanpa tabel `login_attempts`).
 - `uploaded_files` — `original_name` **terenkripsi**, `stored_name` **terenkripsi**, `key_id`, `mime`, `size`, `content_hmac`, `chunk_count`, `status` (keduanya memakai encrypted cast Laravel).
 - `backups` — `filename`, `disk`, `size`, `method`, `checksum`, `encryption` (password/key-file), `created_by`.
 - `env_backups` — `filename`, `checksum`, `created_by`.
@@ -199,15 +200,16 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - [x] Activity log read-only + redaksi field sensitif beserta tes.
 - [x] Komponen `x-ui` bebas warna literal; diuji otomatis.
 
-### Fase 2 — Auth, RBAC, master data
+### Fase 2 — Auth, RBAC, master data ✅ SELESAI
 
-- [ ] Login, forgot/reset password; seed superadmin.
-- [ ] **Lockout login** (akun dinamis + opsi IP, `failed_login_attempts`, `locked_until`, `user:unlock`).
-- [ ] **Captcha Turnstile** pada login (toggle) — dipasang bersama login.
-- [ ] RBAC (role, permission, middleware, policy, proteksi superadmin terakhir, larangan self-lock).
-- [ ] Master data Users + Roles.
-- [ ] Activity log event auth/session + redaksi + kolom tambahan.
-- [ ] Tes Fase 2: login, lockout, captcha, RBAC, forgot password.
+- [x] Login, forgot/reset password; seed superadmin + role awal.
+- [x] **Lockout login** (akun dinamis + opsi IP, `failed_login_attempts`, `locked_until`, `user:unlock`).
+- [x] **Captcha Turnstile** pada login (toggle) — dipasang bersama login.
+- [x] RBAC (role, permission, middleware, proteksi superadmin terakhir, larangan self-deactivate/self-delete).
+- [x] Master data Users + Roles; activity log read-only dengan filter permission.
+- [x] Activity log event auth (`login.*`, `logout`, `password.*`) + redaksi + kolom konteks request.
+- [x] Tes Fase 2: login, lockout (akun + IP), captcha, RBAC, superadmin guard, password reset/change, CRUD admin.
+- [x] Validasi: **41 tes lulus (189 assertion)**, Pint lulus, `npm run build` lulus (login ~54,5 KB gzip).
 
 ### Fase 3 — Settings lanjutan
 

@@ -1,9 +1,9 @@
 <x-layouts.app title="Dashboard">
     <div class="space-y-6">
         <div>
-            <h2 class="text-xl font-semibold tracking-tight">Selamat datang</h2>
+            <h2 class="text-xl font-semibold tracking-tight">Selamat datang, {{ auth()->user()->name }}</h2>
             <p class="mt-1 text-sm text-muted-foreground">
-                Fondasi template sudah siap. Fase berikutnya menambahkan autentikasi, RBAC, dan modul sistem.
+                Autentikasi dan RBAC sudah aktif. Gunakan menu sesuai permission akun Anda.
             </p>
         </div>
 

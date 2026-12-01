@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Activity;
+
 return [
 
     /*
@@ -35,7 +37,7 @@ return [
      * It should implement the Spatie\Activitylog\Contracts\Activity interface
      * and extend Illuminate\Database\Eloquent\Model.
      */
-    'activity_model' => \App\Models\Activity::class,
+    'activity_model' => Activity::class,
 
     /*
      * Property keys containing any of these fragments are redacted before

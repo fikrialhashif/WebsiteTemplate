@@ -1,0 +1,32 @@
+<x-layouts.guest title="Masuk">
+    <x-ui.card>
+        <h1 class="text-xl font-semibold tracking-tight">Masuk</h1>
+        <p class="mt-1 text-sm text-muted-foreground">Gunakan akun yang diberikan oleh admin.</p>
+
+        @if (session('status'))
+            <x-ui.alert variant="success" class="mt-4">{{ session('status') }}</x-ui.alert>
+        @endif
+
+        <form method="POST" action="{{ route('login.store') }}" class="mt-6 space-y-4">
+            @csrf
+
+            <x-ui.input name="email" type="email" label="Email" :value="old('email')" required autofocus
+                autocomplete="username" placeholder="nama@contoh.com" />
+
+            <x-ui.input name="password" type="password" label="Password" required
+                autocomplete="current-password" placeholder="••••••••" />
+
+            <label class="flex items-center gap-2 text-sm text-muted-foreground">
+                <input type="checkbox" name="remember" value="1"
+                    class="size-4 rounded border-border text-primary focus:ring-ring">
+                Ingat saya
+            </label>
+
+            <x-ui.button type="submit" class="w-full">Masuk</x-ui.button>
+        </form>
+
+        <div class="mt-4 text-center text-sm">
+            <a href="{{ route('password.request') }}" class="text-primary hover:underline">Lupa password?</a>
+        </div>
+    </x-ui.card>
+</x-layouts.guest>

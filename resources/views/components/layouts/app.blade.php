@@ -2,6 +2,11 @@
     'title' => 'Dashboard',
 ])
 
+@php
+    $user = auth()->user();
+    $can = fn (string $permission): bool => $user?->can($permission) ?? false;
+@endphp
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
 <head>
@@ -54,31 +59,49 @@
                     Styleguide
                 </a>
 
-                <p class="nav-label">Sistem</p>
+                @if ($can(\App\Enums\Permission::UsersView->value) || $can(\App\Enums\Permission::RolesView->value) || $can(\App\Enums\Permission::ActivityLogView->value))
+                    <p class="nav-label">Administrasi</p>
 
-                <span class="nav-link cursor-not-allowed opacity-60" title="Tersedia di fase berikutnya">
-                    <x-heroicon-o-users class="size-5" />
-                    Pengguna
-                    <x-ui.badge variant="secondary" class="ml-auto">Soon</x-ui.badge>
-                </span>
+                    @if ($can(\App\Enums\Permission::UsersView->value))
+                        <a href="{{ route('admin.users.index') }}"
+                            class="nav-link {{ request()->routeIs('admin.users.*') ? 'nav-link-active' : '' }}">
+                            <x-heroicon-o-users class="size-5" />
+                            Pengguna
+                        </a>
+                    @endif
 
-                <span class="nav-link cursor-not-allowed opacity-60" title="Tersedia di fase berikutnya">
-                    <x-heroicon-o-document-text class="size-5" />
-                    Activity log
-                    <x-ui.badge variant="secondary" class="ml-auto">Soon</x-ui.badge>
-                </span>
+                    @if ($can(\App\Enums\Permission::RolesView->value))
+                        <a href="{{ route('admin.roles.index') }}"
+                            class="nav-link {{ request()->routeIs('admin.roles.*') ? 'nav-link-active' : '' }}">
+                            <x-heroicon-o-shield-check class="size-5" />
+                            Role
+                        </a>
+                    @endif
 
-                <span class="nav-link cursor-not-allowed opacity-60" title="Tersedia di fase berikutnya">
-                    <x-heroicon-o-cog-6-tooth class="size-5" />
-                    Pengaturan
-                    <x-ui.badge variant="secondary" class="ml-auto">Soon</x-ui.badge>
-                </span>
+                    @if ($can(\App\Enums\Permission::ActivityLogView->value))
+                        <a href="{{ route('admin.activity-log.index') }}"
+                            class="nav-link {{ request()->routeIs('admin.activity-log.*') ? 'nav-link-active' : '' }}">
+                            <x-heroicon-o-document-text class="size-5" />
+                            Activity log
+                        </a>
+                    @endif
+                @endif
+
+                @if ($user)
+                    <p class="nav-label">Akun</p>
+
+                    <a href="{{ route('password.change') }}"
+                        class="nav-link {{ request()->routeIs('password.change*') ? 'nav-link-active' : '' }}">
+                        <x-heroicon-o-key class="size-5" />
+                        Ubah password
+                    </a>
+                @endif
             </nav>
 
             <div class="border-t border-border p-4">
                 <div class="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
-                    <p class="font-medium text-foreground">Fase 1</p>
-                    <p class="mt-1">Fondasi UI &amp; design system.</p>
+                    <p class="font-medium text-foreground">Fase 2</p>
+                    <p class="mt-1">Auth, RBAC, dan master pengguna.</p>
                 </div>
             </div>
         </aside>
@@ -98,17 +121,35 @@
 
                     <div class="hidden h-8 w-px bg-border sm:block"></div>
 
-                    <div class="flex items-center gap-2">
-                        <div class="grid size-8 place-items-center rounded-full bg-muted text-xs font-semibold">G</div>
-                        <div class="hidden text-left sm:block">
-                            <p class="text-xs font-medium">Guest</p>
-                            <p class="text-[11px] text-muted-foreground">Belum login</p>
+                    @if ($user)
+                        <div class="flex items-center gap-2">
+                            <div class="grid size-8 place-items-center rounded-full bg-muted text-xs font-semibold">
+                                {{ strtoupper(mb_substr($user->name, 0, 1)) }}
+                            </div>
+                            <div class="hidden text-left sm:block">
+                                <p class="text-xs font-medium">{{ $user->name }}</p>
+                                <p class="text-[11px] text-muted-foreground">{{ $user->role?->name ?? 'Tanpa role' }}</p>
+                            </div>
                         </div>
-                    </div>
+
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="btn btn-ghost btn-sm" aria-label="Keluar">
+                                <x-heroicon-o-arrow-right-on-rectangle class="size-4" />
+                                <span class="hidden sm:inline">Keluar</span>
+                            </button>
+                        </form>
+                    @else
+                        <x-ui.button :href="route('login')" size="sm">Masuk</x-ui.button>
+                    @endif
                 </div>
             </header>
 
             <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+                @if (session('status'))
+                    <x-ui.alert variant="success" class="mb-6">{{ session('status') }}</x-ui.alert>
+                @endif
+
                 {{ $slot }}
             </main>
 

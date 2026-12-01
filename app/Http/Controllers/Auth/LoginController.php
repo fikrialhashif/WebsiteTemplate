@@ -1,0 +1,197 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\LoginThrottle;
+use App\Services\TurnstileService;
+use App\Support\Audit;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+class LoginController extends Controller
+{
+    public function __construct(
+        private readonly LoginThrottle $throttle,
+        private readonly TurnstileService $turnstile,
+    ) {}
+
+    public function show(): View
+    {
+        return view('auth.login');
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'string', 'email'],
+            'password' => ['required', 'string'],
+        ]);
+
+        if ($this->throttle->ipLocked($request->ip())) {
+            throw ValidationException::withMessages([
+                'email' => __('Terlalu banyak percobaan login. Coba lagi dalam :minutes menit.', [
+                    'minutes' => $this->throttle->lockoutMinutes(),
+                ]),
+            ]);
+        }
+
+        $user = User::query()->where('email', $credentials['email'])->first();
+
+        if (! $user) {
+            $this->throttle->recordIpFailure($request->ip());
+            $this->logFailed($credentials['email'], $request);
+
+            throw ValidationException::withMessages([
+                'email' => __('Email atau password salah.'),
+            ]);
+        }
+
+        if ($this->throttle->locked($user)) {
+            throw ValidationException::withMessages([
+                'email' => __('Akun terkunci sementara. Coba lagi dalam :minutes menit.', [
+                    'minutes' => $this->throttle->minutesRemaining($user),
+                ]),
+            ]);
+        }
+
+        if (! $user->is_active || ! Hash::check($credentials['password'], $user->password)) {
+            $this->throttle->recordFailure($user);
+            $this->throttle->recordIpFailure($request->ip());
+            $this->logFailed($user->email, $request, $user);
+
+            throw ValidationException::withMessages([
+                'email' => __('Email atau password salah.'),
+            ]);
+        }
+
+        $request->session()->put('login.pending_user_id', $user->id);
+        $request->session()->put('login.remember', $request->boolean('remember'));
+
+        if ($this->turnstile->enabled()) {
+            return redirect()->route('login.captcha');
+        }
+
+        return $this->completeLogin($request, $user);
+    }
+
+    public function showCaptcha(Request $request): View|RedirectResponse
+    {
+        $user = $this->pendingUser($request);
+
+        if (! $user) {
+            return redirect()->route('login');
+        }
+
+        if (! $this->turnstile->enabled()) {
+            return $this->completeLogin($request, $user);
+        }
+
+        return view('auth.captcha', [
+            'siteKey' => $this->turnstile->siteKey(),
+        ]);
+    }
+
+    public function verifyCaptcha(Request $request): RedirectResponse
+    {
+        $user = $this->pendingUser($request);
+
+        if (! $user) {
+            return redirect()->route('login');
+        }
+
+        $request->validate([
+            'cf-turnstile-response' => ['required', 'string'],
+        ]);
+
+        if (! $this->turnstile->verify($request->input('cf-turnstile-response'), $request->ip())) {
+            Audit::log('login.captcha_failed', [
+                'email' => $user->email,
+            ], $user, $request);
+
+            throw ValidationException::withMessages([
+                'cf-turnstile-response' => __('Verifikasi captcha gagal.'),
+            ]);
+        }
+
+        return $this->completeLogin($request, $user);
+    }
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user) {
+            Audit::log('logout', [
+                'email' => $user->email,
+            ], $user, $request);
+        }
+
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login');
+    }
+
+    private function completeLogin(Request $request, User $user): RedirectResponse
+    {
+        $remember = (bool) $request->session()->pull('login.remember', false);
+        $request->session()->forget('login.pending_user_id');
+
+        Auth::login($user, $remember);
+
+        $this->throttle->resetIp($request->ip());
+
+        $request->session()->regenerate();
+
+        $user->forceFill([
+            'last_login_at' => now(),
+            'last_login_ip' => $request->ip(),
+            'failed_login_attempts' => 0,
+            'locked_until' => null,
+        ])->saveQuietly();
+
+        Audit::log('login.success', [
+            'email' => $user->email,
+        ], $user, $request);
+
+        if ($user->must_change_password) {
+            return redirect()->route('password.change');
+        }
+
+        return redirect()->intended(route('dashboard'));
+    }
+
+    private function pendingUser(Request $request): ?User
+    {
+        $userId = $request->session()->get('login.pending_user_id');
+
+        if (! $userId) {
+            return null;
+        }
+
+        $user = User::query()->find($userId);
+
+        if (! $user || ! $user->is_active || $this->throttle->locked($user)) {
+            $request->session()->forget('login.pending_user_id');
+
+            return null;
+        }
+
+        return $user;
+    }
+
+    private function logFailed(string $email, Request $request, ?User $user = null): void
+    {
+        Audit::log('login.failed', [
+            'email' => $email,
+        ], $user, $request);
+    }
+}

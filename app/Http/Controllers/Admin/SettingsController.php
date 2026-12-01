@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\NotificationSetting;
+use App\Models\Setting;
+use App\Support\Audit;
+use App\Support\Branding;
+use App\Support\Theme;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+
+class SettingsController extends Controller
+{
+    public function index(): View
+    {
+        $global = NotificationSetting::query()->whereNull('module')->value('email_enabled');
+
+        $modules = collect(config('notifications.modules', []))
+            ->map(fn (string $label, string $module): array => [
+                'module' => $module,
+                'label' => $label,
+                'enabled' => (bool) (NotificationSetting::query()
+                    ->where('module', $module)
+                    ->value('email_enabled') ?? true),
+            ])
+            ->values();
+
+        return view('admin.settings.index', [
+            'appName' => Branding::name(),
+            'logoUrl' => Branding::logoUrl(),
+            'globalEmailEnabled' => $global === null ? true : (bool) $global,
+            'notificationModules' => $modules,
+            'theme' => Theme::settings(),
+        ]);
+    }
+
+    public function updateTheme(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'primary' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'secondary' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'radius' => ['required', function (string $attribute, mixed $value, \Closure $fail): void {
+                try {
+                    Theme::validateRadius((string) $value);
+                } catch (\InvalidArgumentException $exception) {
+                    $fail($exception->getMessage());
+                }
+            }],
+            'mode' => ['required', 'in:light,dark,system'],
+        ]);
+
+        Theme::save($validated);
+
+        Audit::log('settings.theme.updated', [
+            'primary' => $validated['primary'],
+            'secondary' => $validated['secondary'],
+            'radius' => $validated['radius'],
+            'mode' => $validated['mode'],
+        ]);
+
+        return back()->with('status', __('Tema berhasil diperbarui.'));
+    }
+
+    public function updateBranding(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'app_name' => ['required', 'string', 'max:100'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'dimensions:max_width=4096,max_height=4096', 'max:2048'],
+        ]);
+
+        $oldLogo = Setting::get('branding.logo_path');
+
+        Setting::set('branding.app_name', $validated['app_name'], 'branding');
+
+        if ($request->hasFile('logo')) {
+            $path = Branding::storeLogo($request->file('logo'));
+
+            Setting::set('branding.logo_path', $path, 'branding');
+
+            if (filled($oldLogo)) {
+                Storage::disk('branding')->delete($oldLogo);
+            }
+        } elseif ($request->boolean('remove_logo') && filled($oldLogo)) {
+            Storage::disk('branding')->delete($oldLogo);
+            Setting::set('branding.logo_path', null, 'branding');
+        }
+
+        Audit::log('settings.branding.updated', [
+            'app_name' => $validated['app_name'],
+            'logo_changed' => $request->hasFile('logo') || $request->boolean('remove_logo'),
+        ]);
+
+        return back()->with('status', __('Branding berhasil diperbarui.'));
+    }
+
+    public function updateNotifications(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'global' => ['nullable', 'boolean'],
+            'modules' => ['nullable', 'array'],
+            'modules.*' => ['boolean'],
+        ]);
+
+        NotificationSetting::query()->updateOrCreate(
+            ['module' => null],
+            ['email_enabled' => $request->boolean('global')],
+        );
+
+        $states = [];
+
+        foreach (array_keys(config('notifications.modules', [])) as $module) {
+            $enabled = $request->boolean("modules.{$module}");
+            $states[$module] = $enabled;
+
+            NotificationSetting::query()->updateOrCreate(
+                ['module' => $module],
+                ['email_enabled' => $enabled],
+            );
+        }
+
+        Audit::log('settings.notifications.updated', [
+            'global' => $request->boolean('global'),
+            'modules' => $states,
+        ]);
+
+        return back()->with('status', __('Pengaturan notifikasi berhasil diperbarui.'));
+    }
+}

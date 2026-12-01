@@ -146,6 +146,7 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 
 - Setting hanya **global** (seluruh sistem) dan **per modul** — **tanpa preferensi per user**.
 - Disimpan di tabel `notification_settings` dengan `module` nullable (`null` = global) dan `email_enabled`.
+- Email efektif aktif = toggle **global AND modul**; modul tanpa baris dianggap aktif.
 - Email transaksional (reset password, verifikasi) tetap dikirim walau notifikasi non-transaksional dimatikan.
 
 ## 4. Asumsi yang Disetujui (7)
@@ -155,7 +156,7 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 3. **Master data hanya Users dan Roles** (tanpa Departments).
 4. **Testing memakai PHPUnit**.
 5. **Email transaksional tetap dikirim** walau notifikasi non-transaksional dimatikan.
-6. **Logo bersifat publik** — pengecualian **poin 12 brief** (kewajiban enkripsi semua file upload), karena logo harus dapat diakses tanpa autentikasi. File upload lain tetap terenkripsi.
+6. **Logo bersifat publik** — pengecualian **poin 12 brief** (kewajiban enkripsi semua file upload), karena logo harus dapat diakses tanpa autentikasi. Logo disimpan di disk `branding` (root `public/branding`) via `App\Support\Branding`. File upload lain tetap terenkripsi.
 7. **Backup harian dengan retensi 7 hari** sebagai default.
 
 ## 5. Skema Database Inti
@@ -163,7 +164,7 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - `users` — kredensial, `role_id` (satu role per user), `is_active`; kolom keamanan: `failed_login_attempts`, `locked_until`, `must_change_password`, `last_login_at`, `last_login_ip`; kolom 2FA ditambahkan di Fase 4.
 - `roles` — `slug`, `name`, `permissions` (JSON), `is_protected`.
 - `settings` — `key`, `value`, `group`, `type`, `is_secret` (nilai secret terenkripsi).
-- `menus` — `parent_id`, `label`, `route`, `icon`, `order`, `is_core`, `is_visible`, `permission`.
+- `menus` — `slug` (unik), `label`, `route`, `icon`, `group_name`, `sort_order`, `is_core`, `is_visible`, `permission` (sidebar dirender dari DB, difilter permission, `is_core` selalu tampil).
 - `notification_settings` — `module` **nullable** (`null` = global), `email_enabled`; **tanpa** `user_id` (tidak ada preferensi per user).
 - `checklist_states` — `key`, `is_completed`, `note`, `completed_at`, `completed_by` (menyimpan status go-live checklist).
 - `sessions` — tabel sesi Laravel + `login_at`, `ip_address`, `user_agent`.
@@ -211,14 +212,19 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - [x] Tes Fase 2: login, lockout (akun + IP), captcha, RBAC, superadmin guard, password reset/change, CRUD admin.
 - [x] Validasi: **41 tes lulus (189 assertion)**, Pint lulus, `npm run build` lulus (login ~54,5 KB gzip).
 
-### Fase 3 — Settings lanjutan
+### Fase 3 — Settings lanjutan ✅ SELESAI
 
-- [ ] Branding (logo publik, nama aplikasi).
-- [ ] Menu order (`is_core` tidak dapat disembunyikan).
-- [ ] Toggle notifikasi email global + per-modul.
+- [x] Branding (logo publik pada disk `branding`, nama aplikasi) via `App\Support\Branding`.
+- [x] Menu order (`menus` + `sort_order`, `is_core` tidak dapat disembunyikan, sidebar difilter permission).
+- [x] Toggle notifikasi email global + per-modul (`notification_settings`, efektif = global AND modul).
+- [x] Tes Fase 3: branding (unggah/hapus logo, nama), toggle notifikasi, menu order + visibilitas, halaman settings/menus.
+- [x] Validasi: **56 tes lulus (273 assertion)**, Pint lulus, `npm run build` lulus (app JS 117,24 KB / 42,61 KB gzip, app CSS 76,34 KB / 13,89 KB gzip).
 
 ### Fase 4 — Keamanan lanjutan
 
+- [ ] UI pengaturan captcha Turnstile (brief poin 11), termasuk toggle dan kredensial terenkripsi.
+- [ ] UI pengaturan lockout login (brief poin 15), termasuk batas percobaan, durasi, dan opsi IP.
+- [ ] Fase 3 tidak mencakup UI captcha/lockout; implementasi saat ini hanya fondasi backend dan konfigurasi default.
 - [ ] 2FA TOTP (anti-replay, recovery codes, reset CLI).
 - [ ] Session viewer.
 - [ ] Maintenance mode kustom (login + superadmin).
@@ -240,13 +246,13 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 
 - [ ] Editor `.env` allowlist (tanpa SESSION_DRIVER/QUEUE_CONNECTION, APP_KEY terkunci).
 - [ ] Backup `.env` terenkripsi + `env:restore`.
-- [ ] Go-live checklist otomatis + `checklist_states`.
+- [ ] Go-live checklist otomatis + `checklist_states` (cek direktori `public/branding/` tersedia dan writable).
 - [ ] Tes Fase 7: editor `.env`, rollback, checklist, backup `.env`.
 
 ### Fase 8 — Regresi, deploy, handover
 
 - [ ] Regresi akhir seluruh fitur + keamanan (tes sudah ditulis per fase).
-- [ ] Dokumentasi deploy VPS & shared hosting (kecualikan `storage/app/keys` dan `.env`).
+- [ ] Dokumentasi deploy VPS & shared hosting: kecualikan `storage/app/keys/`, `.env`, dan `public/branding/` dari paket; buat direktori branding writable di server.
 - [ ] Handover.
 
 ## 7. Aturan yang Tidak Boleh Dilanggar
@@ -262,6 +268,9 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 9. **Superadmin terakhir** tidak dapat dihapus, diturunkan, atau dinonaktifkan; user tidak dapat mengunci dirinya sendiri.
 10. **Tes ditulis di setiap fase**, bukan ditumpuk di akhir.
 11. Jangan menulis password/kunci/isi `.env` ke dokumen ini atau repo.
+12. Setiap fase wajib memeriksa dan memakai skill terpasang yang relevan, termasuk `ponytail` dan `using-superpowers`; skill tidak boleh melewati tes, Pint, atau build.
+13. Jika skill bertentangan dengan `docs/BRIEF.md` atau dokumen ini, ikuti dokumen proyek dan laporkan konflik.
+14. Laporan akhir setiap fase wajib menyebutkan skill yang digunakan.
 
 ## 8. Risiko Diketahui
 

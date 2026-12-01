@@ -1,0 +1,129 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Menu;
+use App\Models\Role;
+use App\Models\User;
+use Database\Seeders\MenuSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class MenuTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(MenuSeeder::class);
+    }
+
+    private function superAdmin(): User
+    {
+        $role = Role::query()->create([
+            'slug' => 'superadmin',
+            'name' => 'Superadmin',
+            'permissions' => [],
+            'is_protected' => true,
+        ]);
+
+        return User::factory()->forRole($role)->create();
+    }
+
+    public function test_menu_order_can_be_moved_within_group(): void
+    {
+        $admin = $this->superAdmin();
+        $users = Menu::query()->where('slug', 'users')->firstOrFail();
+        $roles = Menu::query()->where('slug', 'roles')->firstOrFail();
+
+        $this->assertLessThan($roles->sort_order, $users->sort_order);
+
+        $this->actingAs($admin)->post(route('admin.menus.move', [$roles, 'up']))
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertLessThan(
+            $users->fresh()->sort_order,
+            $roles->fresh()->sort_order,
+        );
+    }
+
+    public function test_all_core_menus_cannot_be_hidden(): void
+    {
+        $admin = $this->superAdmin();
+        $coreMenus = Menu::query()->where('is_core', true)->get();
+
+        $this->assertCount(6, $coreMenus);
+
+        foreach ($coreMenus as $menu) {
+            $this->actingAs($admin)->patch(route('admin.menus.toggle', $menu))
+                ->assertSessionHasErrors('menu');
+
+            $this->assertTrue($menu->fresh()->is_visible);
+        }
+    }
+
+    public function test_non_core_menu_can_be_hidden_and_disappears_from_sidebar(): void
+    {
+        $admin = $this->superAdmin();
+        $styleguide = Menu::query()->where('slug', 'styleguide')->firstOrFail();
+
+        $this->actingAs($admin)->get('/dashboard')
+            ->assertSee('data-menu-slug="styleguide"', false);
+
+        $this->actingAs($admin)->patch(route('admin.menus.toggle', $styleguide))
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertFalse($styleguide->fresh()->is_visible);
+
+        $this->actingAs($admin)->get('/dashboard')
+            ->assertDontSee('data-menu-slug="styleguide"', false);
+    }
+
+    public function test_duplicate_sort_orders_are_normalized_before_move(): void
+    {
+        $admin = $this->superAdmin();
+        $users = Menu::query()->where('slug', 'users')->firstOrFail();
+        $roles = Menu::query()->where('slug', 'roles')->firstOrFail();
+        $users->update(['sort_order' => 40]);
+        $roles->update(['sort_order' => 40]);
+
+        $this->actingAs($admin)->post(route('admin.menus.move', [$roles, 'up']))
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $orders = Menu::query()->where('group_name', 'Administrasi')->pluck('sort_order');
+        $this->assertSame($orders->count(), $orders->unique()->count());
+    }
+
+    public function test_sidebar_skips_menu_with_missing_route(): void
+    {
+        $admin = $this->superAdmin();
+        Menu::query()->create([
+            'slug' => 'missing-route',
+            'label' => 'Missing route',
+            'route' => 'missing.route',
+            'group_name' => 'Umum',
+            'sort_order' => 1,
+            'is_core' => false,
+            'is_visible' => true,
+        ]);
+
+        $this->actingAs($admin)->get('/dashboard')
+            ->assertOk()
+            ->assertDontSee('data-menu-slug="missing-route"', false);
+    }
+
+    public function test_sidebar_uses_database_sort_order(): void
+    {
+        $admin = $this->superAdmin();
+        $styleguide = Menu::query()->where('slug', 'styleguide')->firstOrFail();
+        $styleguide->update(['sort_order' => 5]);
+
+        $this->actingAs($admin)->get('/dashboard')
+            ->assertSeeInOrder(['Styleguide', 'Dashboard']);
+    }
+}

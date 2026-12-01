@@ -5,12 +5,20 @@ namespace Tests\Feature;
 use App\Enums\Permission;
 use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\MenuSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class RbacTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(MenuSeeder::class);
+    }
 
     public function test_user_without_permission_is_blocked_by_middleware(): void
     {

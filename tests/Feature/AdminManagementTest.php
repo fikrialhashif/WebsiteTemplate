@@ -45,6 +45,8 @@ class AdminManagementTest extends TestCase
         $this->actingAs($admin)->get('/admin/roles')->assertOk();
         $this->actingAs($admin)->get("/admin/roles/{$memberRole->id}/edit")->assertOk();
         $this->actingAs($admin)->get('/admin/activity-log')->assertOk();
+        $this->actingAs($admin)->get('/admin/settings')->assertOk();
+        $this->actingAs($admin)->get('/admin/menus')->assertOk();
     }
 
     public function test_superadmin_can_create_and_update_a_user(): void

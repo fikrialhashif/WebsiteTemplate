@@ -11,6 +11,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             SettingsSeeder::class,
+            MenuSeeder::class,
+            NotificationSettingSeeder::class,
             SuperAdminSeeder::class,
         ]);
     }

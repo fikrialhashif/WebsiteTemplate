@@ -20,7 +20,7 @@ const applyTheme = (theme) => {
     document.documentElement.dataset.theme = theme;
 };
 
-const initialTheme = readTheme();
+const initialTheme = document.documentElement.dataset.theme || readTheme();
 applyTheme(initialTheme);
 
 media.addEventListener('change', () => {

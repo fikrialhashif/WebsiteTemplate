@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Menu;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +22,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        View::composer('components.layouts.app', function ($view): void {
+            $user = auth()->user();
+            $menus = Menu::query()
+                ->ordered()
+                ->get()
+                ->filter(fn (Menu $menu): bool => Route::has($menu->route) && $menu->isVisibleFor($user));
+
+            $view->with('menuGroups', $menus->groupBy('group_name'));
+        });
     }
 }

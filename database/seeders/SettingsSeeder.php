@@ -10,6 +10,11 @@ class SettingsSeeder extends Seeder
     public function run(): void
     {
         $defaults = [
+            'branding.app_name' => [config('app.name'), 'string', 'branding'],
+            'theme.primary' => ['#0f766e', 'string', 'theme'],
+            'theme.secondary' => ['#d97706', 'string', 'theme'],
+            'theme.radius' => ['0.75rem', 'string', 'theme'],
+            'theme.mode' => ['system', 'string', 'theme'],
             'security.max_login_attempts' => [5, 'integer', 'security'],
             'security.lockout_minutes' => [15, 'integer', 'security'],
             'security.captcha_enabled' => [false, 'boolean', 'security'],

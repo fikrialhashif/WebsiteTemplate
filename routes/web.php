@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\ForcePasswordChangeController;
 use App\Http\Controllers\Auth\LoginController;
@@ -55,5 +57,22 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
 
         Route::get('activity-log', [ActivityLogController::class, 'index'])
             ->middleware('permission:activity-log.view')->name('activity-log.index');
+
+        Route::get('settings', [SettingsController::class, 'index'])
+            ->middleware('permission:settings.view')->name('settings.index');
+        Route::put('settings/theme', [SettingsController::class, 'updateTheme'])
+            ->middleware('permission:settings.update')->name('settings.theme');
+        Route::put('settings/branding', [SettingsController::class, 'updateBranding'])
+            ->middleware('permission:settings.update')->name('settings.branding');
+        Route::put('settings/notifications', [SettingsController::class, 'updateNotifications'])
+            ->middleware('permission:settings.update')->name('settings.notifications');
+
+        Route::get('menus', [MenuController::class, 'index'])
+            ->middleware('permission:settings.view')->name('menus.index');
+        Route::post('menus/{menu}/move/{direction}', [MenuController::class, 'move'])
+            ->whereIn('direction', ['up', 'down'])
+            ->middleware('permission:settings.update')->name('menus.move');
+        Route::patch('menus/{menu}/toggle', [MenuController::class, 'toggle'])
+            ->middleware('permission:settings.update')->name('menus.toggle');
     });
 });

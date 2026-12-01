@@ -5,6 +5,9 @@
 @php
     $user = auth()->user();
     $can = fn (string $permission): bool => $user?->can($permission) ?? false;
+    $brandName = \App\Support\Branding::name();
+    $brandLogo = \App\Support\Branding::logoUrl();
+    $menuGroups = $menuGroups ?? collect();
 @endphp
 
 <!DOCTYPE html>
@@ -14,7 +17,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title }} &middot; {{ config('app.name') }}</title>
+    <title>{{ $title }} &middot; {{ $brandName }}</title>
 
     @include('partials.theme-script')
 
@@ -29,12 +32,17 @@
             class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-border bg-surface transition-transform duration-200 lg:static lg:translate-x-0"
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
             <div class="flex h-16 items-center gap-3 border-b border-border px-5">
-                <div class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
-                    <x-heroicon-o-cube class="size-5" />
-                </div>
+                @if ($brandLogo)
+                    <img src="{{ $brandLogo }}" alt="Logo {{ $brandName }}"
+                        class="size-9 shrink-0 rounded-lg border border-border object-cover">
+                @else
+                    <div class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+                        <x-heroicon-o-cube class="size-5" />
+                    </div>
+                @endif
 
                 <div class="min-w-0">
-                    <p class="truncate text-sm font-semibold">{{ config('app.name') }}</p>
+                    <p class="truncate text-sm font-semibold">{{ $brandName }}</p>
                     <p class="truncate text-xs text-muted-foreground">Admin template</p>
                 </div>
 
@@ -45,47 +53,17 @@
             </div>
 
             <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-                <p class="nav-label pt-0">Umum</p>
+                @foreach ($menuGroups as $group => $menus)
+                    <p class="nav-label {{ $loop->first ? 'pt-0' : '' }}">{{ $group }}</p>
 
-                <a href="{{ route('dashboard') }}"
-                    class="nav-link {{ request()->routeIs('dashboard') ? 'nav-link-active' : '' }}">
-                    <x-heroicon-o-home class="size-5" />
-                    Dashboard
-                </a>
-
-                <a href="{{ route('styleguide') }}"
-                    class="nav-link {{ request()->routeIs('styleguide') ? 'nav-link-active' : '' }}">
-                    <x-heroicon-o-swatch class="size-5" />
-                    Styleguide
-                </a>
-
-                @if ($can(\App\Enums\Permission::UsersView->value) || $can(\App\Enums\Permission::RolesView->value) || $can(\App\Enums\Permission::ActivityLogView->value))
-                    <p class="nav-label">Administrasi</p>
-
-                    @if ($can(\App\Enums\Permission::UsersView->value))
-                        <a href="{{ route('admin.users.index') }}"
-                            class="nav-link {{ request()->routeIs('admin.users.*') ? 'nav-link-active' : '' }}">
-                            <x-heroicon-o-users class="size-5" />
-                            Pengguna
+                    @foreach ($menus as $menu)
+                        <a href="{{ route($menu->route) }}" data-menu-slug="{{ $menu->slug }}"
+                            class="nav-link {{ $menu->isActive() ? 'nav-link-active' : '' }}">
+                            <x-dynamic-component :component="$menu->icon" class="size-5" />
+                            {{ $menu->label }}
                         </a>
-                    @endif
-
-                    @if ($can(\App\Enums\Permission::RolesView->value))
-                        <a href="{{ route('admin.roles.index') }}"
-                            class="nav-link {{ request()->routeIs('admin.roles.*') ? 'nav-link-active' : '' }}">
-                            <x-heroicon-o-shield-check class="size-5" />
-                            Role
-                        </a>
-                    @endif
-
-                    @if ($can(\App\Enums\Permission::ActivityLogView->value))
-                        <a href="{{ route('admin.activity-log.index') }}"
-                            class="nav-link {{ request()->routeIs('admin.activity-log.*') ? 'nav-link-active' : '' }}">
-                            <x-heroicon-o-document-text class="size-5" />
-                            Activity log
-                        </a>
-                    @endif
-                @endif
+                    @endforeach
+                @endforeach
 
                 @if ($user)
                     <p class="nav-label">Akun</p>
@@ -98,12 +76,6 @@
                 @endif
             </nav>
 
-            <div class="border-t border-border p-4">
-                <div class="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
-                    <p class="font-medium text-foreground">Fase 2</p>
-                    <p class="mt-1">Auth, RBAC, dan master pengguna.</p>
-                </div>
-            </div>
         </aside>
 
         <div class="flex min-h-screen min-w-0 flex-col">
@@ -155,7 +127,7 @@
 
             <footer class="border-t border-border px-4 py-4 text-xs text-muted-foreground sm:px-6 lg:px-8">
                 <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                    <p>&copy; {{ date('Y') }} {{ config('app.name') }}. Template reusable.</p>
+                    <p>&copy; {{ date('Y') }} {{ $brandName }}. Template reusable.</p>
                     <p>Laravel {{ app()->version() }}</p>
                 </div>
             </footer>

@@ -73,7 +73,7 @@ class SessionViewerTest extends TestCase
     public function test_raw_session_id_is_not_exposed_in_view_or_activity_log(): void
     {
         $role = Role::query()->create(['slug' => 'admin', 'name' => 'Admin', 'permissions' => ['dashboard.view', 'settings.view']]);
-        $user = User::factory()->forRole($role)->create();
+        $user = User::factory()->forRole($role)->create(['failed_login_attempts' => 2]);
         $rawId = 'raw-session-id-should-not-leak-1234567890';
 
         DB::table('sessions')->insert([
@@ -87,6 +87,7 @@ class SessionViewerTest extends TestCase
 
         $this->actingAs($user)->get('/admin/sessions')
             ->assertOk()
+            ->assertSee('Percobaan gagal: 2')
             ->assertDontSee($rawId);
 
         $request = Request::create('/admin/sessions');

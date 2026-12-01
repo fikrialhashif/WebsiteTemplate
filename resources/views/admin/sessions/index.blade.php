@@ -3,7 +3,9 @@
         <div class="flex items-center justify-between">
             <div>
                 <h2 class="text-xl font-semibold">Sesi aktif</h2>
-                <p class="mt-1 text-sm text-muted-foreground">Browser, OS, waktu aktivitas, dan IP.</p>
+                <p class="mt-1 text-sm text-muted-foreground">
+                    Sesi aktif: {{ $sessions->count() }} · Percobaan gagal: {{ $failedAttempts }}
+                </p>
             </div>
             <form method="POST" action="{{ route('admin.sessions.destroy-others') }}">
                 @csrf

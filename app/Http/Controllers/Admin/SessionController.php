@@ -19,7 +19,10 @@ class SessionController extends Controller
             return $session;
         });
 
-        return view('admin.sessions.index', compact('sessions'));
+        return view('admin.sessions.index', [
+            'sessions' => $sessions,
+            'failedAttempts' => $request->user()->failed_login_attempts,
+        ]);
     }
 
     public function destroyOthers(Request $request): RedirectResponse

@@ -94,6 +94,27 @@ class SettingsController extends Controller
         return back()->with('status', __('Pengaturan captcha diperbarui.'));
     }
 
+    public function updateLockout(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'max_login_attempts' => ['required', 'integer', 'between:3,20'],
+            'lockout_minutes' => ['required', 'integer', 'between:1,1440'],
+            'lockout_ip_enabled' => ['nullable', 'boolean'],
+        ]);
+
+        Setting::set('security.max_login_attempts', $validated['max_login_attempts'], 'security', 'integer');
+        Setting::set('security.lockout_minutes', $validated['lockout_minutes'], 'security', 'integer');
+        Setting::set('security.lockout_ip_enabled', $request->boolean('lockout_ip_enabled'), 'security', 'boolean');
+
+        Audit::log('settings.lockout.updated', [
+            'max_login_attempts' => $validated['max_login_attempts'],
+            'lockout_minutes' => $validated['lockout_minutes'],
+            'lockout_ip_enabled' => $request->boolean('lockout_ip_enabled'),
+        ]);
+
+        return back()->with('status', __('Pengaturan lockout diperbarui.'));
+    }
+
     public function updateBranding(Request $request): RedirectResponse
     {
         $validated = $request->validate([

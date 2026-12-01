@@ -13,6 +13,25 @@
             <x-ui.alert variant="danger">Periksa kembali nilai pengaturan.</x-ui.alert>
         @endif
 
+        <x-ui.card title="Lockout login" description="Atur batas percobaan gagal, durasi kunci, dan lockout berbasis IP.">
+            <form method="POST" action="{{ route('admin.settings.lockout') }}" class="space-y-4">
+                @csrf
+                @method('PUT')
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <x-ui.input name="max_login_attempts" type="number" label="Percobaan gagal (3–20)" min="3" max="20" :value="$maxLoginAttempts" required :disabled="! $canEdit" />
+                    <x-ui.input name="lockout_minutes" type="number" label="Durasi (1–1440 menit)" min="1" max="1440" :value="$lockoutMinutes" required :disabled="! $canEdit" />
+                </div>
+                <label class="flex items-center gap-3 text-sm">
+                    <input type="checkbox" name="lockout_ip_enabled" value="1" class="size-4 rounded border-border text-primary focus:ring-ring"
+                        @checked($lockoutIpEnabled) @disabled(! $canEdit)>
+                    Aktifkan lockout berdasarkan IP
+                </label>
+                @if ($canEdit)
+                    <x-ui.button type="submit">Simpan lockout</x-ui.button>
+                @endif
+            </form>
+        </x-ui.card>
+
         <x-ui.card title="Captcha login" description="Turnstile aktif pada alur login. Jika layanan tidak terjangkau, login ditolak dengan pesan aman; gunakan captcha:disable untuk keadaan darurat.">
             <form method="POST" action="{{ route('admin.settings.captcha') }}" class="space-y-4">
                 @csrf

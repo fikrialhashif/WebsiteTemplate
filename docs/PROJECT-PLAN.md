@@ -246,7 +246,7 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 
 - [ ] Editor `.env` allowlist (tanpa SESSION_DRIVER/QUEUE_CONNECTION, APP_KEY terkunci).
 - [ ] Backup `.env` terenkripsi + `env:restore`.
-- [ ] Go-live checklist otomatis + `checklist_states` (cek direktori `public/branding/` tersedia dan writable).
+- [ ] Go-live checklist otomatis + `checklist_states` (cek direktori `public/branding/` tersedia/writable dan `imagewebp` tersedia; fallback PNG tetap diuji).
 - [ ] Tes Fase 7: editor `.env`, rollback, checklist, backup `.env`.
 
 ### Fase 8 — Regresi, deploy, handover

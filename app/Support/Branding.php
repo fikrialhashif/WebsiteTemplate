@@ -25,7 +25,7 @@ final class Branding
             return null;
         }
 
-        return Storage::disk('branding')->url($path);
+        return asset('branding/'.$path);
     }
 
     public static function storeLogo(UploadedFile $file): string

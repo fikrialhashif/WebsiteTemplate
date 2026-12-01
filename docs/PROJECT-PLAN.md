@@ -56,7 +56,7 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 ### 3.7 Enkripsi file upload
 
 - **AES-256-GCM + AAD** (karena `sodium` tidak tersedia).
-- Header file: `FENC`, versi, `key_id`, `chunk_size`, `original_size`; AAD mengikat `chunk_index` dan flag final sehingga **reorder/truncation harus gagal** (diuji).
+- Header file: `FENC`, versi, `key_id`, `chunk_size`, `original_size`, `nonce_prefix`; AAD mengikat `chunk_index` dan flag final sehingga **reorder/truncation harus gagal** (diuji).
 - Nonce = prefix acak per file + counter per chunk.
 - Integritas isi memakai **HMAC-SHA256** (subkey via HKDF) → disimpan sebagai `content_hmac`.
 - Kunci: `storage/app/keys/uploads/{key_id}.key`; rotasi via `php artisan uploads:rotate-key`.
@@ -233,9 +233,11 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 
 ### Fase 5 — Enkripsi file upload
 
-- [ ] AES-256-GCM + AAD per chunk, HMAC integritas.
-- [ ] Key management + `uploads:rotate-key`.
-- [ ] Tes Fase 5: reorder & truncation harus gagal, nama file terenkripsi di DB.
+- [x] AES-256-GCM + AAD per chunk, HMAC integritas.
+- [x] Key management + `uploads:rotate-key`.
+- [x] Tes Fase 5: reorder & truncation harus gagal, nama file terenkripsi di DB.
+- [x] Fondasi layanan selesai; halaman UI upload belum dibuat.
+- [x] Validasi: **102 tes lulus (463 assertion)**, Pint lulus, `npm run build` lulus (app JS 117,24 KB / 42,61 KB gzip, app CSS 76,43 KB / 13,91 KB gzip; warning chunk chart lama).
 
 ### Fase 6 — Backup database
 

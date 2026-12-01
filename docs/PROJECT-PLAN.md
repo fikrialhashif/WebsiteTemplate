@@ -226,10 +226,10 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - [x] Jika Turnstile tidak terjangkau, verifikasi gagal secara fail-closed dan login menampilkan pesan aman; `captcha:disable` adalah jalur darurat operasional.
 - [x] UI pengaturan lockout login (brief poin 15): percobaan 3–20, durasi 1–1440 menit, opsi IP, nol ditolak, audit perubahan.
 - [x] Fase 3 tidak mencakup UI captcha/lockout; UI diselesaikan pada Fase 4.
-- [ ] 2FA TOTP: secret terenkripsi, QR dibuat di server tanpa layanan eksternal, recovery codes di-hash dan hanya sekali tampil, anti-replay, kode salah ikut lockout, tantangan kedaluwarsa dan rate-limited, disable butuh konfirmasi password, regenerasi session setelah login, urutan password → captcha → 2FA, kewajiban per role, setup-only/logout sebelum setup, `2fa:reset {user}`.
-- [ ] Session viewer: waktu login, hash ID sesi di activity log, browser/OS via UserAgentService dengan tes, sesi aktif, failed attempts, cabut sesi lain; sesi saat ini tidak dapat dicabut dari daftar yang sama.
-- [ ] Maintenance mode: setting DB, login/logout/2FA/assets tetap terbuka, non-superadmin ditolak saat login dan sesi dikeluarkan, halaman 503 + Retry-After, **fail-open saat database tidak terjangkau**, scheduler/Artisan tetap berjalan, status jelas di Pengaturan.
-- [ ] Tes Fase 4: 2FA, session viewer, maintenance mode.
+- [x] 2FA TOTP: secret terenkripsi, QR dibuat di server tanpa layanan eksternal, recovery codes di-hash (`hash_equals`) dan hanya sekali tampil, anti-replay via `two_factor_last_used_at`, kode salah ikut lockout, tantangan kedaluwarsa 5 menit dan rate-limited, disable butuh konfirmasi password, regenerasi session setelah login, urutan password → captcha → 2FA, kewajiban per role, setup-only/logout sebelum setup, `2fa:reset {user}` dan reset admin tercatat.
+- [x] Session viewer: waktu aktivitas, hash ID sesi di activity log, browser/OS via UserAgentService dengan tes, sesi aktif, failed attempts, cabut sesi lain; sesi saat ini tidak dapat dicabut dari daftar yang sama.
+- [x] Maintenance mode: setting DB, login/logout/2FA/assets tetap terbuka, non-superadmin ditolak saat login dan sesi dikeluarkan, halaman 503 + Retry-After, **fail-open saat database tidak terjangkau**, scheduler/Artisan tetap berjalan, status jelas di Pengaturan.
+- [x] Tes Fase 4: 2FA, session viewer, maintenance mode.
 
 ### Fase 5 — Enkripsi file upload
 

@@ -3,12 +3,25 @@
 @endphp
 
 <style>
-    :root {
+    html:root {
         --primary: {{ $theme['primary'] }};
         --primary-foreground: {{ $theme['primary_foreground'] }};
         --secondary: {{ $theme['secondary'] }};
         --secondary-foreground: {{ $theme['secondary_foreground'] }};
         --radius: {{ $theme['radius'] }};
+        @foreach (\App\Support\Theme::scale($theme['primary']) as $step => $color)
+            --primary-{{ $step }}: {{ $color }};
+        @endforeach
+        @foreach (\App\Support\Theme::scale($theme['secondary']) as $step => $color)
+            --secondary-{{ $step }}: {{ $color }};
+        @endforeach
+    }
+
+    html.dark {
+        --primary: {{ $theme['primary'] }};
+        --primary-foreground: {{ $theme['primary_foreground'] }};
+        --secondary: {{ $theme['secondary'] }};
+        --secondary-foreground: {{ $theme['secondary_foreground'] }};
     }
 </style>
 

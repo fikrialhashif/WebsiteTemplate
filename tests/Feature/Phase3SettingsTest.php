@@ -149,8 +149,16 @@ class Phase3SettingsTest extends TestCase
         $this->assertSame('#123456', Setting::get('theme.primary'));
         $this->assertSame('0.75rem', Setting::get('theme.radius'));
         $this->actingAs($admin)->get('/dashboard')
+            ->assertSee('html:root', false)
             ->assertSee('--primary: #123456', false)
+            ->assertSee('--primary-50:', false)
+            ->assertSee('html.dark', false)
             ->assertSee("serverTheme = 'dark'", false);
+
+        $this->app['auth']->logout();
+        $this->get('/login')
+            ->assertSee('--primary: #123456', false)
+            ->assertSee('--secondary: #abcdef', false);
 
         $this->actingAs($admin)->put('/admin/settings/theme', [
             'primary' => '#12345',

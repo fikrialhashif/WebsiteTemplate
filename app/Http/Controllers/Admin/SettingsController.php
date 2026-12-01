@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\NotificationSetting;
 use App\Models\Setting;
+use App\Services\TurnstileService;
 use App\Support\Audit;
 use App\Support\Branding;
 use App\Support\Theme;
@@ -79,8 +80,17 @@ class SettingsController extends Controller
             'turnstile_secret_key' => ['nullable', 'string', 'max:255'],
         ]);
 
-        Setting::set('security.captcha_enabled', $request->boolean('captcha_enabled'), 'security', 'boolean');
-        Setting::set('security.turnstile_site_key', $validated['turnstile_site_key'] ?? '', 'security');
+        $enabled = $request->boolean('captcha_enabled');
+        $siteKey = $validated['turnstile_site_key'] ?? '';
+        $secret = $validated['turnstile_secret_key'] ?? null;
+        $hasSecret = filled($secret) || filled(Setting::get('security.turnstile_secret_key'));
+
+        if ($enabled && (blank($siteKey) || ! $hasSecret)) {
+            return back()->withErrors(['captcha' => __('Captcha tidak dapat diaktifkan tanpa site key dan secret key.')]);
+        }
+
+        Setting::set('security.captcha_enabled', $enabled, 'security', 'boolean');
+        Setting::set('security.turnstile_site_key', $siteKey, 'security');
 
         if (filled($validated['turnstile_secret_key'] ?? null)) {
             Setting::set('security.turnstile_secret_key', $validated['turnstile_secret_key'], 'security', 'string', true);
@@ -92,6 +102,15 @@ class SettingsController extends Controller
         ]);
 
         return back()->with('status', __('Pengaturan captcha diperbarui.'));
+    }
+
+    public function testCaptchaConnection(TurnstileService $turnstile): RedirectResponse
+    {
+        $connected = $turnstile->testConnection();
+
+        return back()->with($connected ? 'status' : 'error', $connected
+            ? __('Koneksi Turnstile berhasil.')
+            : __('Koneksi Turnstile gagal.'));
     }
 
     public function updateLockout(Request $request): RedirectResponse

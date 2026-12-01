@@ -34,6 +34,25 @@ class CaptchaSettingsTest extends TestCase
         $this->actingAs($admin)->get('/admin/settings')->assertDontSee('secret-key');
     }
 
+    public function test_captcha_cannot_enable_without_keys(): void
+    {
+        $role = Role::query()->create(['slug' => 'superadmin', 'name' => 'Superadmin', 'permissions' => [], 'is_protected' => true]);
+        $admin = User::factory()->forRole($role)->create();
+
+        $this->actingAs($admin)->put('/admin/settings/captcha', ['captcha_enabled' => '1'])
+            ->assertSessionHasErrors('captcha');
+        $this->assertFalse((bool) Setting::get('security.captcha_enabled'));
+    }
+
+    public function test_captcha_connection_test_fails_without_secret(): void
+    {
+        $role = Role::query()->create(['slug' => 'superadmin', 'name' => 'Superadmin', 'permissions' => [], 'is_protected' => true]);
+        $admin = User::factory()->forRole($role)->create();
+
+        $this->actingAs($admin)->post('/admin/settings/captcha/test')
+            ->assertSessionHas('error', 'Koneksi Turnstile gagal.');
+    }
+
     public function test_emergency_command_disables_captcha(): void
     {
         Setting::set('security.captcha_enabled', true, 'security', 'boolean');

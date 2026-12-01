@@ -19,6 +19,17 @@ class TurnstileService
         return filled($siteKey) ? (string) $siteKey : null;
     }
 
+    public function testConnection(): bool
+    {
+        $secret = Setting::get('security.turnstile_secret_key');
+
+        if (blank($secret)) {
+            return false;
+        }
+
+        return Http::timeout(10)->get('https://challenges.cloudflare.com/turnstile/v0/siteverify')->successful();
+    }
+
     public function verify(?string $token, ?string $ip = null): bool
     {
         if (blank($token)) {

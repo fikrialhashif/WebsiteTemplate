@@ -60,6 +60,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
 
         Route::get('settings', [SettingsController::class, 'index'])
             ->middleware('permission:settings.view')->name('settings.index');
+        Route::post('settings/captcha/test', [SettingsController::class, 'testCaptchaConnection'])
+            ->middleware('permission:settings.update')->name('settings.captcha.test');
         Route::put('settings/lockout', [SettingsController::class, 'updateLockout'])
             ->middleware('permission:settings.update')->name('settings.lockout');
         Route::put('settings/captcha', [SettingsController::class, 'updateCaptcha'])

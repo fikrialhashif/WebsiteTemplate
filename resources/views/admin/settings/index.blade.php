@@ -39,7 +39,7 @@
                 <label class="flex items-center gap-3 text-sm">
                     <input type="checkbox" name="captcha_enabled" value="1" class="size-4 rounded border-border text-primary focus:ring-ring"
                         @checked($captchaEnabled) @disabled(! $canEdit)>
-                    Captcha wajib bij login
+                    Captcha wajib bagi login
                 </label>
                 <x-ui.input name="turnstile_site_key" label="Turnstile site key" :value="$turnstileSiteKey" :disabled="! $canEdit" />
                 <div>
@@ -47,7 +47,13 @@
                     <input name="turnstile_secret_key" type="password" class="input" placeholder="{{ $turnstileSecretConfigured ? 'Tersimpan; isi hanya untuk mengganti' : 'Belum tersimpan' }}" autocomplete="new-password" @disabled(! $canEdit)>
                 </div>
                 @if ($canEdit)
-                    <x-ui.button type="submit">Simpan captcha</x-ui.button>
+                    <div class="flex flex-wrap gap-2">
+                        <x-ui.button type="submit">Simpan captcha</x-ui.button>
+                        <form method="POST" action="{{ route('admin.settings.captcha.test') }}">
+                            @csrf
+                            <x-ui.button type="submit" variant="outline">Uji koneksi Turnstile</x-ui.button>
+                        </form>
+                    </div>
                 @endif
             </form>
         </x-ui.card>

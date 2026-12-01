@@ -18,7 +18,7 @@
 <body class="min-h-screen bg-background text-foreground" x-data="{ sidebarOpen: false }">
     <div class="min-h-screen lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
         <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false"
-            class="fixed inset-0 z-30 bg-black/50 lg:hidden"></div>
+            class="fixed inset-0 z-30 bg-foreground/40 lg:hidden"></div>
 
         <aside
             class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-border bg-surface transition-transform duration-200 lg:static lg:translate-x-0"

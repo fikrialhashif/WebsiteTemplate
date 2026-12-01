@@ -35,7 +35,27 @@ return [
      * It should implement the Spatie\Activitylog\Contracts\Activity interface
      * and extend Illuminate\Database\Eloquent\Model.
      */
-    'activity_model' => \Spatie\Activitylog\Models\Activity::class,
+    'activity_model' => \App\Models\Activity::class,
+
+    /*
+     * Property keys containing any of these fragments are redacted before
+     * the activity is stored. Matching is case-insensitive.
+     */
+    'sensitive_keys' => [
+        'password',
+        'password_confirmation',
+        'token',
+        'secret',
+        'api_key',
+        'apikey',
+        'authorization',
+        'cookie',
+        'session',
+        'private_key',
+        'recovery_code',
+        'two_factor',
+        'remember_token',
+    ],
 
     /*
      * This is the name of the table that will be created by the migration and

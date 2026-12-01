@@ -1,15 +1,6 @@
 import './bootstrap';
 
 import Alpine from 'alpinejs';
-import ApexCharts from 'apexcharts';
-import Dropzone from 'dropzone';
-import flatpickr from 'flatpickr';
-import Sortable from 'sortablejs';
-import TomSelect from 'tom-select';
-
-import 'dropzone/dist/dropzone.css';
-import 'flatpickr/dist/flatpickr.min.css';
-import 'tom-select/dist/css/tom-select.css';
 
 const THEME_KEY = 'theme';
 const media = window.matchMedia('(prefers-color-scheme: dark)');
@@ -58,11 +49,39 @@ Alpine.store('theme', {
     },
 });
 
+const loaders = {
+    chart: () => import('./ui/chart'),
+    'date-picker': () => import('./ui/date-picker'),
+    dropzone: () => import('./ui/dropzone'),
+    select: () => import('./ui/select'),
+    sortable: () => import('./ui/sortable'),
+};
+
+const bootUi = (root = document) => {
+    root.querySelectorAll('[data-ui]').forEach((el) => {
+        if (el.dataset.uiReady) {
+            return;
+        }
+
+        const load = loaders[el.dataset.ui];
+
+        if (!load) {
+            return;
+        }
+
+        el.dataset.uiReady = 'true';
+
+        load()
+            .then((module) => module.default(el))
+            .catch(() => {
+                delete el.dataset.uiReady;
+            });
+    });
+};
+
+document.addEventListener('DOMContentLoaded', () => bootUi());
+
 window.Alpine = Alpine;
-window.ApexCharts = ApexCharts;
-window.Dropzone = Dropzone;
-window.Sortable = Sortable;
-window.TomSelect = TomSelect;
-window.flatpickr = flatpickr;
+window.AppUi = { boot: bootUi };
 
 Alpine.start();

@@ -15,6 +15,7 @@ class DesignSystemTest extends TestCase
         $response->assertSee("localStorage.getItem('theme')", false);
         $response->assertSee('dataset.theme', false);
         $response->assertSee('$store.theme.set', false);
+        $response->assertSee('data-ui="chart"', false);
     }
 
     public function test_styleguide_renders_reusable_components(): void
@@ -24,8 +25,22 @@ class DesignSystemTest extends TestCase
         $response->assertOk();
         $response->assertSee('btn btn-primary', false);
         $response->assertSee('class="input"', false);
-        $response->assertSee('window.flatpickr', false);
-        $response->assertSee('window.Sortable', false);
+        $response->assertSee('data-ui="date-picker"', false);
+        $response->assertSee('data-ui="select"', false);
+        $response->assertSee('data-ui="sortable"', false);
+        $response->assertSee('data-ui="dropzone"', false);
+    }
+
+    public function test_heavy_ui_libraries_are_loaded_lazily(): void
+    {
+        $appJs = file_get_contents(resource_path('js/app.js'));
+
+        $this->assertStringNotContainsString("from 'apexcharts'", $appJs);
+        $this->assertStringNotContainsString("from 'flatpickr'", $appJs);
+        $this->assertStringNotContainsString("from 'tom-select'", $appJs);
+        $this->assertStringNotContainsString("from 'sortablejs'", $appJs);
+        $this->assertStringNotContainsString("from 'dropzone'", $appJs);
+        $this->assertStringContainsString("import('./ui/chart')", $appJs);
     }
 
     public function test_application_uses_indonesian_locale_and_jakarta_timezone(): void

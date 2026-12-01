@@ -129,7 +129,19 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - `jenssegers/agent` — tidak dirawat (terakhir 2020); diganti `UserAgentService` berbasis regex.
 - `ext-sodium` / `ext-imagick` — tidak tersedia di mesin; jangan dijadikan hard dependency.
 
-### 3.15 Notifikasi email (brief 4)
+### 3.15 Pemuatan aset & design token (brief 2, 3, 9)
+
+- Global hanya **Alpine + CSS inti**. `ApexCharts`, `Flatpickr`, `Tom Select`, `SortableJS`, `Dropzone` dimuat lewat `import()` dinamis oleh komponen `x-ui` yang memakainya (`x-ui.chart`, `x-ui.date-picker`, `x-ui.select`, `x-ui.sortable`, `x-ui.dropzone`).
+- Target halaman login: **< 150 KB gzip** (aset global).
+- Komponen `x-ui` **tidak boleh** memakai warna hex atau utility warna Tailwind literal; semua lewat CSS variable token (`--primary`, `--secondary`, `--danger`, dst.). Diuji otomatis.
+
+### 3.16 Activity log read-only & redaksi (brief 7)
+
+- Model `App\Models\Activity` menggantikan model Spatie.
+- Field sensitif (`password`, `token`, `secret`, `api_key`, dst.) diredaksi menjadi `[REDACTED]` sebelum disimpan (rekursif, case-insensitive).
+- `update()` dan `delete()` pada activity log **ditolak** (`DomainException`); diuji.
+
+### 3.17 Notifikasi email (brief 4)
 
 - Setting hanya **global** (seluruh sistem) dan **per modul** — **tanpa preferensi per user**.
 - Disimpan di tabel `notification_settings` dengan `module` nullable (`null` = global) dan `email_enabled`.
@@ -183,6 +195,9 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - [x] Layout admin + guest, theming light/dark/system dengan anti-flash & toggle.
 - [x] Dasar settings (`settings` + model `Setting`, secret terenkripsi) + activity log (config & migrasi).
 - [x] Tes Fase 1: theming/anti-flash, komponen inti, settings, locale/timezone; build Vite lulus.
+- [x] Bundle dipecah: global Alpine + CSS inti; library berat via `import()` dinamis per komponen `x-ui` (login < 150 KB gzip).
+- [x] Activity log read-only + redaksi field sensitif beserta tes.
+- [x] Komponen `x-ui` bebas warna literal; diuji otomatis.
 
 ### Fase 2 — Auth, RBAC, master data
 
@@ -256,4 +271,4 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - **Pin PHP 8.3** menahan upgrade paket yang butuh 8.4 (mis. activitylog 5.x) sampai platform dinaikkan.
 - **Restore DB berisiko** menimpa data → hanya CLI + konfirmasi + backup pre-restore.
 - **Maintenance mode** dapat memblokir admin → pastikan jalur login + superadmin selalu terbuka.
-- **Bundle JS awal besar** (±1,3 MB, ±396 KB gzip) karena ApexCharts dkk. → pertimbangkan code-splitting/dynamic import saat modul bertambah.
+- **Chunk ApexCharts besar** (±992 KB, ±298 KB gzip) namun dimuat hanya saat `x-ui.chart` dipakai; halaman tanpa chart tetap ringan.

@@ -37,23 +37,19 @@
 
         <div class="grid gap-6 xl:grid-cols-3">
             <div class="xl:col-span-2">
-                <x-ui.card title="Statistik contoh" description="ApexCharts sudah terpasang dan siap dipakai modul berikutnya.">
-                    <div class="h-64" x-data x-init="new window.ApexCharts($el, {
-                        chart: {
-                            type: 'area',
-                            height: 260,
-                            toolbar: { show: false },
-                            fontFamily: 'inherit',
-                            theme: { mode: document.documentElement.classList.contains('dark') ? 'dark' : 'light' },
-                        },
-                        series: [{ name: 'Kunjungan', data: [12, 18, 15, 24, 30, 26, 38] }],
-                        xaxis: { categories: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'] },
-                        colors: ['#0f766e'],
-                        dataLabels: { enabled: false },
-                        stroke: { curve: 'smooth', width: 2 },
-                        fill: { type: 'gradient', gradient: { opacityFrom: 0.25, opacityTo: 0 } },
-                        grid: { borderColor: 'rgba(148, 163, 184, 0.2)' },
-                    }).render()"></div>
+                <x-ui.card title="Statistik contoh" description="ApexCharts dimuat dinamis oleh komponen x-ui.chart.">
+                    @php
+                        $chartOptions = [
+                            'chart' => ['type' => 'area', 'height' => 260, 'toolbar' => ['show' => false]],
+                            'series' => [['name' => 'Kunjungan', 'data' => [12, 18, 15, 24, 30, 26, 38]]],
+                            'xaxis' => ['categories' => ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']],
+                            'dataLabels' => ['enabled' => false],
+                            'stroke' => ['curve' => 'smooth', 'width' => 2],
+                            'fill' => ['type' => 'gradient', 'gradient' => ['opacityFrom' => 0.25, 'opacityTo' => 0]],
+                        ];
+                    @endphp
+
+                    <x-ui.chart :options="$chartOptions" :height="260" />
                 </x-ui.card>
             </div>
 

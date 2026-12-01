@@ -57,39 +57,31 @@
 
         <x-ui.card title="Komponen JavaScript" description="Library terpasang dan dibundel melalui Vite.">
             <div class="grid gap-6 lg:grid-cols-2">
-                <div>
-                    <label class="label">Flatpickr</label>
-                    <input type="text" class="input" placeholder="Pilih tanggal" x-data
-                        x-init="window.flatpickr($el, { dateFormat: 'Y-m-d' })">
-                </div>
+                <x-ui.date-picker name="tanggal" label="Flatpickr" :options="['dateFormat' => 'Y-m-d']"
+                    placeholder="Pilih tanggal" />
 
-                <div>
-                    <label for="tags" class="label">Tom Select</label>
-                    <select id="tags" multiple class="input" x-data x-init="new window.TomSelect($el)">
-                        <option>Laravel</option>
-                        <option>Tailwind</option>
-                        <option>Alpine</option>
-                    </select>
-                </div>
+                <x-ui.select name="tags[]" label="Tom Select" multiple
+                    :options="['Laravel' => 'Laravel', 'Tailwind' => 'Tailwind', 'Alpine' => 'Alpine']" />
 
                 <div class="lg:col-span-2">
                     <p class="label">Sortable</p>
-                    <ul class="space-y-2" x-data x-init="window.Sortable.create($el)">
+                    <x-ui.sortable class="space-y-2">
                         @foreach (['Dashboard', 'Pengguna', 'Activity log', 'Pengaturan'] as $item)
-                            <li class="flex cursor-grab items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 text-sm">
+                            <div class="flex cursor-grab items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 text-sm">
                                 <x-heroicon-o-bars-3 class="size-4 text-muted-foreground" />
                                 {{ $item }}
-                            </li>
+                            </div>
                         @endforeach
-                    </ul>
+                    </x-ui.sortable>
                 </div>
 
                 <div class="lg:col-span-2">
                     <p class="label">Dropzone</p>
-                    <div class="rounded-lg border-2 border-dashed border-border p-8 text-center text-sm text-muted-foreground"
-                        x-data
-                        x-init="new window.Dropzone($el, { url: '#', maxFiles: 1, dictDefaultMessage: 'Letakkan file di sini atau klik untuk memilih' })">
-                    </div>
+                    <x-ui.dropzone :options="[
+                        'url' => '#',
+                        'maxFiles' => 1,
+                        'dictDefaultMessage' => 'Letakkan file di sini atau klik untuk memilih',
+                    ]" />
                 </div>
             </div>
         </x-ui.card>

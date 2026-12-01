@@ -69,5 +69,8 @@ class CaptchaSettingsTest extends TestCase
         $this->artisan('captcha:disable')->assertSuccessful();
 
         $this->assertFalse((bool) Setting::get('security.captcha_enabled'));
+        $this->assertDatabaseHas('activity_log', ['description' => 'captcha.disabled']);
+        $activity = \Spatie\Activitylog\Models\Activity::query()->where('description', 'captcha.disabled')->firstOrFail();
+        $this->assertSame('System', $activity->properties['actor']);
     }
 }

@@ -168,8 +168,8 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - [x] Dependency di-lock; `composer validate --strict` valid; `check-platform-reqs` semua success.
 - [x] `.env` dev + `.env.testing` + `phpunit.xml` diarahkan ke MySQL Laragon; DB dev & tes dibuat.
 - [x] Migrasi awal berhasil di kedua DB; `php artisan test` lulus (2 tes).
-- [ ] `docs/PROJECT-PLAN.md` dibuat dan ditautkan di README (sedang diselesaikan).
-- [ ] `git init` + commit awal.
+- [x] `docs/PROJECT-PLAN.md` dibuat dan ditautkan di README.
+- [x] `git init` + commit awal (`64df459`).
 
 ### Fase 1 — Fondasi aplikasi
 

@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\ForcePasswordChangeController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\TwoFactorController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -27,6 +28,8 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+Route::get('/two-factor/setup', [TwoFactorController::class, 'setup'])->name('two-factor.setup');
+Route::post('/two-factor/verify', [TwoFactorController::class, 'verify'])->name('two-factor.verify');
 
 Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');

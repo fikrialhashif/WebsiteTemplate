@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\LoginThrottle;
 use App\Services\TurnstileService;
+use App\Services\TwoFactorService;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,7 @@ class LoginController extends Controller
     public function __construct(
         private readonly LoginThrottle $throttle,
         private readonly TurnstileService $turnstile,
+        private readonly TwoFactorService $twoFactor,
     ) {}
 
     public function show(): View
@@ -77,7 +79,7 @@ class LoginController extends Controller
             return redirect()->route('login.captcha');
         }
 
-        return $this->completeLogin($request, $user);
+        return $this->continueAfterCaptcha($request, $user);
     }
 
     public function showCaptcha(Request $request): View|RedirectResponse
@@ -89,7 +91,7 @@ class LoginController extends Controller
         }
 
         if (! $this->turnstile->enabled()) {
-            return $this->completeLogin($request, $user);
+            return $this->continueAfterCaptcha($request, $user);
         }
 
         return view('auth.captcha', [
@@ -119,7 +121,7 @@ class LoginController extends Controller
             ]);
         }
 
-        return $this->completeLogin($request, $user);
+        return $this->continueAfterCaptcha($request, $user);
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -138,6 +140,17 @@ class LoginController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login');
+    }
+
+    private function continueAfterCaptcha(Request $request, User $user): RedirectResponse
+    {
+        if ($this->twoFactor->required($user) && ! $user->two_factor_confirmed_at) {
+            $request->session()->put('login.two_factor_user_id', $user->id);
+
+            return redirect()->route('two-factor.setup');
+        }
+
+        return $this->completeLogin($request, $user);
     }
 
     private function completeLogin(Request $request, User $user): RedirectResponse

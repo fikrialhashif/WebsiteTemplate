@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Audit;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
 use PragmaRX\Google2FAQRCode\Google2FA as QrCodeGenerator;
@@ -33,7 +33,7 @@ class TwoFactorService
         $user->forceFill([
             'two_factor_secret' => encrypt($secret),
             'two_factor_recovery_codes' => $user->two_factor_recovery_codes
-                ?? array_map(fn (string $code): string => Hash::make($code), $codes),
+                ?? array_map(fn (string $code): string => hash('sha256', $code), $codes),
             'two_factor_challenge_expires_at' => now()->addMinutes(10),
         ])->saveQuietly();
 
@@ -59,19 +59,33 @@ class TwoFactorService
 
         $secret = decrypt($user->two_factor_secret);
         $valid = strlen($code) === 6 && app(Google2FA::class)->verifyKey($secret, $code);
+        $recoveryIndex = null;
 
         if (! $valid) {
-            $valid = collect($user->two_factor_recovery_codes ?? [])->contains(
-                fn (string $hash): bool => Hash::check($code, $hash),
-            );
+            foreach ($user->two_factor_recovery_codes ?? [] as $index => $hash) {
+                if (hash_equals($hash, hash('sha256', $code))) {
+                    $recoveryIndex = $index;
+                    $valid = true;
+                    break;
+                }
+            }
         }
 
         if ($valid) {
             Cache::forget($key);
+
+            $codes = $user->two_factor_recovery_codes ?? [];
+
+            if ($recoveryIndex !== null) {
+                unset($codes[$recoveryIndex]);
+                Audit::log('2fa.recovery_code_used', ['email' => $user->email], $user);
+            }
+
             $user->forceFill([
                 'two_factor_confirmed_at' => now(),
                 'two_factor_failed_attempts' => 0,
                 'two_factor_last_code' => $code,
+                'two_factor_recovery_codes' => $recoveryIndex !== null ? array_values($codes) : $codes,
             ])->saveQuietly();
         } else {
             $user->increment('two_factor_failed_attempts');

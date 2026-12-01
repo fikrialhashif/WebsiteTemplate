@@ -26,6 +26,23 @@ class TwoFactorTest extends TestCase
         $this->assertCount(0, app(TwoFactorService::class)->begin($user)['codes']);
     }
 
+    public function test_recovery_code_is_single_use_and_audited(): void
+    {
+        $role = Role::query()->create(['slug' => 'superadmin', 'name' => 'Superadmin', 'permissions' => [], 'is_protected' => true]);
+        $user = User::factory()->forRole($role)->create();
+        $service = app(TwoFactorService::class);
+        $code = $service->begin($user)['codes'][0];
+
+        $this->assertTrue($service->verify($user, $code));
+        $this->assertCount(7, $user->refresh()->two_factor_recovery_codes);
+        $this->assertDatabaseHas('activity_log', ['description' => '2fa.recovery_code_used']);
+
+        $user->forceFill(['two_factor_last_code' => null])->saveQuietly();
+
+        $this->assertFalse($service->verify($user, $code));
+        $this->assertCount(7, $user->refresh()->two_factor_recovery_codes);
+    }
+
     public function test_required_role_redirects_password_login_to_two_factor_setup(): void
     {
         $role = Role::query()->create(['slug' => 'admin', 'name' => 'Admin', 'permissions' => ['dashboard.view']]);

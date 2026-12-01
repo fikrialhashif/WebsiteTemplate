@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\TwoFactorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
 class TwoFactorTest extends TestCase
@@ -41,6 +42,20 @@ class TwoFactorTest extends TestCase
 
         $this->assertFalse($service->verify($user, $code));
         $this->assertCount(7, $user->refresh()->two_factor_recovery_codes);
+    }
+
+    public function test_totp_code_cannot_be_replayed(): void
+    {
+        $role = Role::query()->create(['slug' => 'superadmin', 'name' => 'Superadmin', 'permissions' => [], 'is_protected' => true]);
+        $user = User::factory()->forRole($role)->create();
+        $service = app(TwoFactorService::class);
+        $service->begin($user);
+
+        $code = app(Google2FA::class)->getCurrentOtp(decrypt($user->refresh()->two_factor_secret));
+
+        $this->assertTrue($service->verify($user, $code));
+        $this->assertNotNull($user->refresh()->two_factor_last_used_at);
+        $this->assertFalse($service->verify($user, $code));
     }
 
     public function test_required_role_redirects_password_login_to_two_factor_setup(): void

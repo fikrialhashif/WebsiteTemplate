@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Audit;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
@@ -53,12 +54,19 @@ class TwoFactorService
         Cache::increment($key);
         Cache::put($key, Cache::get($key), now()->addMinute());
 
-        if ($user->two_factor_last_code === $code) {
-            return false;
+        $secret = decrypt($user->two_factor_secret);
+        $verifiedAt = null;
+
+        if (strlen($code) === 6) {
+            $verifiedAt = app(Google2FA::class)->verifyKeyNewer(
+                $secret,
+                $code,
+                $user->two_factor_last_used_at?->getTimestamp(),
+                1,
+            );
         }
 
-        $secret = decrypt($user->two_factor_secret);
-        $valid = strlen($code) === 6 && app(Google2FA::class)->verifyKey($secret, $code);
+        $valid = $verifiedAt === true || is_int($verifiedAt);
         $recoveryIndex = null;
 
         if (! $valid) {
@@ -84,7 +92,9 @@ class TwoFactorService
             $user->forceFill([
                 'two_factor_confirmed_at' => now(),
                 'two_factor_failed_attempts' => 0,
-                'two_factor_last_code' => $code,
+                'two_factor_last_used_at' => is_int($verifiedAt)
+                    ? Carbon::createFromTimestampUTC($verifiedAt)
+                    : ($verifiedAt === true ? now() : $user->two_factor_last_used_at),
                 'two_factor_recovery_codes' => $recoveryIndex !== null ? array_values($codes) : $codes,
             ])->saveQuietly();
         } else {

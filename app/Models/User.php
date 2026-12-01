@@ -39,6 +39,7 @@ class User extends Authenticatable
             'two_factor_recovery_codes' => 'array',
             'two_factor_confirmed_at' => 'datetime',
             'two_factor_challenge_expires_at' => 'datetime',
+            'two_factor_last_used_at' => 'datetime',
         ];
     }
 

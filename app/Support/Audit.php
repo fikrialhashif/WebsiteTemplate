@@ -38,7 +38,7 @@ final class Audit
             'url' => $request->fullUrl(),
             'method' => $request->method(),
             'route' => $request->route()?->getName(),
-            'session_id' => $request->hasSession() ? $request->session()->getId() : null,
+            'session_id' => $request->hasSession() ? hash('sha256', $request->session()->getId()) : null,
         ];
     }
 }

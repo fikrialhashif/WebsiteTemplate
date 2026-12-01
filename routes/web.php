@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\ForcePasswordChangeController;
@@ -61,6 +62,10 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::get('activity-log', [ActivityLogController::class, 'index'])
             ->middleware('permission:activity-log.view')->name('activity-log.index');
 
+        Route::get('sessions', [SessionController::class, 'index'])
+            ->middleware('permission:settings.view')->name('sessions.index');
+        Route::delete('sessions/others', [SessionController::class, 'destroyOthers'])
+            ->middleware('permission:settings.update')->name('sessions.destroy-others');
         Route::get('settings', [SettingsController::class, 'index'])
             ->middleware('permission:settings.view')->name('settings.index');
         Route::post('settings/captcha/test', [SettingsController::class, 'testCaptchaConnection'])

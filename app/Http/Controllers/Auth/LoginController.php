@@ -136,6 +136,13 @@ class LoginController extends Controller
 
         Auth::logout();
 
+        $request->session()->forget([
+            'login.two_factor_user_id',
+            'login.two_factor_expires_at',
+            'login.pending_user_id',
+            'login.remember',
+        ]);
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

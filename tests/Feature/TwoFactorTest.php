@@ -92,6 +92,25 @@ class TwoFactorTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_user_required_to_setup_is_limited_to_setup_and_logout(): void
+    {
+        $role = Role::query()->create(['slug' => 'admin', 'name' => 'Admin', 'permissions' => ['dashboard.view', 'users.view']]);
+        Setting::set('security.two_factor_required_roles', ['admin'], 'security', 'json');
+        Setting::set('security.captcha_enabled', false, 'security', 'boolean');
+        $user = User::factory()->forRole($role)->create(['password' => 'password']);
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('two-factor.setup'));
+
+        $this->get('/dashboard')->assertRedirect(route('two-factor.setup'));
+        $this->get('/admin/users')->assertRedirect(route('two-factor.setup'));
+        $this->get('/two-factor/setup')->assertOk();
+
+        $this->post('/logout')->assertRedirect(route('login'));
+        $this->get('/dashboard')->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
     public function test_two_factor_verify_requires_password_step_session(): void
     {
         $this->confirmedUser();

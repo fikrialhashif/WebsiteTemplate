@@ -28,7 +28,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.update');
 });
 
-Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 Route::get('/two-factor/setup', [TwoFactorController::class, 'setup'])->name('two-factor.setup');
 Route::get('/two-factor/challenge', [TwoFactorController::class, 'challenge'])->name('two-factor.challenge');
 Route::post('/two-factor/verify', [TwoFactorController::class, 'verify'])->name('two-factor.verify');

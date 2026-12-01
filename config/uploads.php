@@ -1,0 +1,25 @@
+<?php
+
+return [
+
+    'disk' => 'local',
+
+    'directory' => 'uploads',
+
+    'keys_path' => storage_path('app/keys/uploads'),
+
+    'active_key_setting' => 'uploads.active_key_id',
+
+    'chunk_size' => 1024 * 1024,
+
+    'key_size' => 32,
+
+    'nonce_prefix_size' => 8,
+
+    'tag_length' => 16,
+
+    'header_magic' => 'FENC',
+
+    'version' => 1,
+
+];

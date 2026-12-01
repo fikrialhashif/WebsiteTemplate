@@ -175,14 +175,14 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - [x] `docs/PROJECT-PLAN.md` dibuat dan ditautkan di README.
 - [x] `git init` + commit awal (`64df459`).
 
-### Fase 1 — Fondasi aplikasi
+### Fase 1 — Fondasi aplikasi ✅ SELESAI
 
-- [ ] Konfigurasi aplikasi, locale `id`, timezone.
-- [ ] **Pasang dependency JS via Vite:** `alpinejs`, `apexcharts`, `flatpickr`, `sortablejs`, `tom-select`, `dropzone`.
-- [ ] Design system: token warna, tipografi, komponen Blade.
-- [ ] Layout admin + auth, theming light/dark/system dengan anti-flash.
-- [ ] Dasar settings + fondasi activity log (instalasi & konfigurasi).
-- [ ] Tes Fase 1: theming/anti-flash, komponen inti, build Vite lulus.
+- [x] Konfigurasi aplikasi, locale `id`, timezone `Asia/Jakarta`.
+- [x] **Dependency JS via Vite:** `alpinejs`, `apexcharts`, `flatpickr`, `sortablejs`, `tom-select`, `dropzone`.
+- [x] Design system: token warna CSS variables, tipografi, komponen Blade (`x-ui.*`).
+- [x] Layout admin + guest, theming light/dark/system dengan anti-flash & toggle.
+- [x] Dasar settings (`settings` + model `Setting`, secret terenkripsi) + activity log (config & migrasi).
+- [x] Tes Fase 1: theming/anti-flash, komponen inti, settings, locale/timezone; build Vite lulus.
 
 ### Fase 2 — Auth, RBAC, master data
 
@@ -256,3 +256,4 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - **Pin PHP 8.3** menahan upgrade paket yang butuh 8.4 (mis. activitylog 5.x) sampai platform dinaikkan.
 - **Restore DB berisiko** menimpa data → hanya CLI + konfirmasi + backup pre-restore.
 - **Maintenance mode** dapat memblokir admin → pastikan jalur login + superadmin selalu terbuka.
+- **Bundle JS awal besar** (±1,3 MB, ±396 KB gzip) karena ApexCharts dkk. → pertimbangkan code-splitting/dynamic import saat modul bertambah.

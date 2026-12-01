@@ -30,6 +30,7 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
 Route::get('/two-factor/setup', [TwoFactorController::class, 'setup'])->name('two-factor.setup');
+Route::get('/two-factor/challenge', [TwoFactorController::class, 'challenge'])->name('two-factor.challenge');
 Route::post('/two-factor/verify', [TwoFactorController::class, 'verify'])->name('two-factor.verify');
 
 Route::middleware(['auth', 'password.changed'])->group(function () {

@@ -58,6 +58,49 @@ class TwoFactorTest extends TestCase
         $this->assertFalse($service->verify($user, $code));
     }
 
+    public function test_wrong_two_factor_code_locks_account_by_setting(): void
+    {
+        [$user] = $this->confirmedUser();
+        Setting::set('security.max_login_attempts', 3, 'security', 'integer');
+        Setting::set('security.lockout_minutes', 15, 'security', 'integer');
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('two-factor.challenge'));
+
+        foreach (range(1, 3) as $ignored) {
+            $this->post('/two-factor/verify', ['code' => '111111']);
+        }
+
+        $user->refresh();
+        $this->assertSame(3, $user->failed_login_attempts);
+        $this->assertNotNull($user->locked_until);
+        $this->assertTrue($user->locked_until->isFuture());
+        $this->assertGuest();
+    }
+
+    public function test_two_factor_challenge_expires_after_five_minutes(): void
+    {
+        [$user] = $this->confirmedUser();
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('two-factor.challenge'));
+
+        $this->travel(6)->minutes();
+
+        $this->post('/two-factor/verify', ['code' => '111111'])
+            ->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
+    public function test_two_factor_verify_requires_password_step_session(): void
+    {
+        $this->confirmedUser();
+
+        $this->post('/two-factor/verify', ['code' => '111111'])
+            ->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
     public function test_required_role_redirects_password_login_to_two_factor_setup(): void
     {
         $role = Role::query()->create(['slug' => 'admin', 'name' => 'Admin', 'permissions' => ['dashboard.view']]);
@@ -68,5 +111,18 @@ class TwoFactorTest extends TestCase
         $this->post('/login', ['email' => $user->email, 'password' => 'password'])
             ->assertRedirect(route('two-factor.setup'));
         $this->assertGuest();
+    }
+
+    private function confirmedUser(): array
+    {
+        $role = Role::query()->create(['slug' => 'admin', 'name' => 'Admin', 'permissions' => ['dashboard.view']]);
+        Setting::set('security.two_factor_required_roles', ['admin'], 'security', 'json');
+        Setting::set('security.captcha_enabled', false, 'security', 'boolean');
+        $user = User::factory()->forRole($role)->create(['password' => 'password']);
+
+        app(TwoFactorService::class)->begin($user);
+        $user->forceFill(['two_factor_confirmed_at' => now()])->saveQuietly();
+
+        return [$user];
     }
 }

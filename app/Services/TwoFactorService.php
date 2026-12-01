@@ -13,6 +13,8 @@ use PragmaRX\Google2FAQRCode\Google2FA as QrCodeGenerator;
 
 class TwoFactorService
 {
+    public function __construct(private readonly LoginThrottle $throttle) {}
+
     public function required(User $user): bool
     {
         $roles = Setting::get('security.two_factor_required_roles', []);
@@ -35,7 +37,7 @@ class TwoFactorService
             'two_factor_secret' => encrypt($secret),
             'two_factor_recovery_codes' => $user->two_factor_recovery_codes
                 ?? array_map(fn (string $code): string => hash('sha256', $code), $codes),
-            'two_factor_challenge_expires_at' => now()->addMinutes(10),
+            'two_factor_challenge_expires_at' => now()->addMinutes(5),
         ])->saveQuietly();
 
         return compact('inline', 'codes');
@@ -44,6 +46,10 @@ class TwoFactorService
     public function verify(User $user, string $code): bool
     {
         if (! $user->two_factor_challenge_expires_at || $user->two_factor_challenge_expires_at->isPast()) {
+            return false;
+        }
+
+        if ($this->throttle->locked($user)) {
             return false;
         }
 
@@ -99,6 +105,8 @@ class TwoFactorService
             ])->saveQuietly();
         } else {
             $user->increment('two_factor_failed_attempts');
+            $this->throttle->recordFailure($user);
+            $this->throttle->recordIpFailure(request()->ip());
         }
 
         return $valid;

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\LoginThrottle;
 use App\Services\TwoFactorService;
+use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,33 +14,126 @@ use Illuminate\View\View;
 
 class TwoFactorController extends Controller
 {
-    public function __construct(private readonly TwoFactorService $service) {}
+    public function __construct(
+        private readonly TwoFactorService $service,
+        private readonly LoginThrottle $throttle,
+    ) {}
 
     public function setup(Request $request): View|RedirectResponse
     {
-        $user = $request->user() ?? User::query()->find($request->session()->get('login.two_factor_user_id'));
+        $user = $this->pendingUser($request);
 
         if (! $user) {
             return redirect()->route('login');
         }
 
+        if ($user->two_factor_confirmed_at) {
+            return redirect()->route('two-factor.challenge');
+        }
+
         return view('auth.two-factor-setup', $this->service->begin($user));
+    }
+
+    public function challenge(Request $request): View|RedirectResponse
+    {
+        $user = $this->pendingUser($request);
+
+        if (! $user) {
+            return redirect()->route('login');
+        }
+
+        if (! $user->two_factor_confirmed_at) {
+            return redirect()->route('two-factor.setup');
+        }
+
+        return view('auth.two-factor-challenge');
     }
 
     public function verify(Request $request): RedirectResponse
     {
-        $user = $request->user() ?? User::query()->find($request->session()->get('login.two_factor_user_id'));
-        abort_unless($user, 403);
+        $user = $this->pendingUser($request);
+
+        if (! $user) {
+            return redirect()->route('login');
+        }
+
         $request->validate(['code' => ['required', 'string', 'min:6', 'max:20']]);
 
+        if ($this->throttle->locked($user)) {
+            $this->forgetPending($request);
+
+            return redirect()->route('login')->withErrors([
+                'email' => __('Akun terkunci sementara. Coba lagi dalam :minutes menit.', [
+                    'minutes' => $this->throttle->minutesRemaining($user),
+                ]),
+            ]);
+        }
+
         if (! $this->service->verify($user, $request->string('code')->toString())) {
+            if ($this->throttle->locked($user)) {
+                $this->forgetPending($request);
+
+                return redirect()->route('login')->withErrors([
+                    'email' => __('Akun terkunci sementara. Coba lagi dalam :minutes menit.', [
+                        'minutes' => $this->throttle->minutesRemaining($user),
+                    ]),
+                ]);
+            }
+
             return back()->withErrors(['code' => __('Kode 2FA tidak valid.')]);
         }
 
-        Auth::login($user, (bool) $request->session()->get('login.remember'));
-        $request->session()->forget(['login.two_factor_user_id', 'login.pending_user_id', 'login.remember']);
+        $request->session()->forget(['login.two_factor_user_id', 'login.two_factor_expires_at', 'login.pending_user_id', 'login.remember']);
         $request->session()->regenerate();
+        Auth::login($user, false);
+
+        $this->throttle->resetIp($request->ip());
+
+        $user->forceFill([
+            'last_login_at' => now(),
+            'last_login_ip' => $request->ip(),
+            'failed_login_attempts' => 0,
+            'locked_until' => null,
+        ])->saveQuietly();
+
+        Audit::log('login.success', ['email' => $user->email], $user, $request);
+
+        if ($user->must_change_password) {
+            return redirect()->route('password.change');
+        }
 
         return redirect()->intended(route('dashboard'));
+    }
+
+    private function pendingUser(Request $request): ?User
+    {
+        $userId = $request->session()->get('login.two_factor_user_id');
+        $expiresAt = $request->session()->get('login.two_factor_expires_at');
+
+        if (! $userId || ! $expiresAt || now()->getTimestamp() > (int) $expiresAt) {
+            $this->forgetPending($request);
+
+            return null;
+        }
+
+        $user = User::query()->find($userId);
+
+        if (! $user || ! $user->is_active) {
+            $this->forgetPending($request);
+
+            return null;
+        }
+
+        return $user;
+    }
+
+    private function forgetPending(Request $request): void
+    {
+        $request->session()->forget([
+            'login.two_factor_user_id',
+            'login.two_factor_expires_at',
+            'login.pending_user_id',
+            'login.remember',
+        ]);
     }
 }

@@ -144,13 +144,25 @@ class LoginController extends Controller
 
     private function continueAfterCaptcha(Request $request, User $user): RedirectResponse
     {
-        if ($this->twoFactor->required($user) && ! $user->two_factor_confirmed_at) {
-            $request->session()->put('login.two_factor_user_id', $user->id);
+        if ($user->two_factor_confirmed_at) {
+            return $this->startTwoFactor($request, $user, 'two-factor.challenge');
+        }
 
-            return redirect()->route('two-factor.setup');
+        if ($this->twoFactor->required($user)) {
+            return $this->startTwoFactor($request, $user, 'two-factor.setup');
         }
 
         return $this->completeLogin($request, $user);
+    }
+
+    private function startTwoFactor(Request $request, User $user, string $route): RedirectResponse
+    {
+        $user->forceFill(['two_factor_challenge_expires_at' => now()->addMinutes(5)])->saveQuietly();
+
+        $request->session()->put('login.two_factor_user_id', $user->id);
+        $request->session()->put('login.two_factor_expires_at', now()->addMinutes(5)->getTimestamp());
+
+        return redirect()->route($route);
     }
 
     private function completeLogin(Request $request, User $user): RedirectResponse

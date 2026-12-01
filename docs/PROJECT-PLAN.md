@@ -2,6 +2,7 @@
 
 > Dokumen ini adalah sumber acuan utama proyek. Setiap perubahan keputusan, asumsi, atau status fase **wajib** diperbarui di sini.
 > Dokumen ini **tidak boleh** memuat password, kunci enkripsi, APP_KEY, atau isi `.env`.
+> Brief asli (kata per kata): [`docs/BRIEF.md`](BRIEF.md).
 
 ---
 
@@ -9,28 +10,9 @@
 
 Membangun satu template website berbasis Laravel yang dapat dipakai ulang untuk proyek-proyek berikutnya. Template harus punya fondasi keamanan, RBAC, design system, dan operasional (backup, audit, konfigurasi) yang siap dipakai tanpa membangun ulang dari nol.
 
-## 2. Kriteria Wajib (ringkasan 20 poin brief)
+## 2. Kriteria Wajib
 
-1. RBAC (role & permission) dengan UI pengelolaan.
-2. Design system reusable (komponen Blade + token desain).
-3. Theming: light / dark / system, tanpa flash saat load.
-4. Toggle notifikasi email global dan per-modul.
-5. Backup database (jadwal + manual + unduh).
-6. Activity log / audit trail yang read-only.
-7. Autentikasi dua faktor (2FA / TOTP).
-8. Captcha pada form login (dapat diaktifkan/matikan).
-9. Enkripsi file upload di storage.
-10. Maintenance mode dengan akses khusus superadmin.
-11. Editor `.env` dari panel admin (allowlist).
-12. Lockout login (akun + opsi IP).
-13. Pengurutan menu (menu order) dari panel.
-14. Pengaturan logo dan nama aplikasi.
-15. Forgot password / reset password.
-16. Master data Users (dan Roles).
-17. Session viewer (sesi aktif + login time).
-18. Go-live checklist / wizard kesiapan produksi.
-19. Pemilihan dependency yang minimal dan tepat guna.
-20. Panduan deploy (VPS + shared hosting) dan handover.
+Seluruh kriteria wajib mengacu **kata per kata** ke brief asli: [`docs/BRIEF.md`](BRIEF.md) poin **1–20**. Dokumen ini tidak mengulang isi brief; setiap keputusan di bawah dirujuk ke nomor brief terkait.
 
 ## 3. Keputusan Final & Alasan
 
@@ -53,11 +35,14 @@ Membangun satu template website berbasis Laravel yang dapat dipakai ulang untuk 
 
 - **VPS** dan **shared hosting**. Fitur backup mendeteksi ketersediaan `mysqldump`; jika tidak ada, memakai dumper PHP per-batch. Restore DB hanya lewat CLI agar kompatibel dengan shared hosting.
 
-### 3.4 RBAC
+### 3.4 RBAC (brief 1)
 
 - Role awal: `superadmin`, `admin`, `user` (di-seed).
 - Permission berupa enum di kode; role dapat dikelola dari master data (slug + daftar permission), role sistem dilindungi (`is_protected`).
-- Middleware `CheckRole` + policy/gate. Superadmin tidak dapat dihapus/diturunkan oleh admin biasa.
+- Middleware `CheckRole` + policy/gate.
+- **Penugasan role: satu `role_id` per user (bukan pivot `role_user`).** Alasan: otorisasi tunggal lebih sederhana dan tidak ambigu, mencegah konflik permission antar-role, dan konsisten dengan pola template sebelumnya. Multi-role dapat ditambahkan lewat migrasi bila benar-benar dibutuhkan.
+- **Superadmin terakhir tidak dapat dihapus, diturunkan, atau dinonaktifkan oleh siapa pun** (termasuk dirinya sendiri).
+- **User tidak dapat mengunci dirinya sendiri** (mis. percobaan login gagal berulang yang memicu lockout pada akunnya sendiri tidak boleh menutup akses pemulihan superadmin).
 
 ### 3.5 Captcha
 
@@ -75,19 +60,22 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - Integritas isi memakai **HMAC-SHA256** (subkey via HKDF) → disimpan sebagai `content_hmac`.
 - Kunci: `storage/app/keys/uploads/{key_id}.key`; rotasi via `php artisan uploads:rotate-key`.
 
-### 3.8 Kunci enkripsi & backup `.env`
+### 3.8 Kunci enkripsi & backup `.env` (brief 12, 13, 14)
 
-- Kunci enkripsi **selalu berada di luar repo** dan tidak pernah dikirim ke server; dibuat ulang di server melalui artisan.
+- Kunci enkripsi hanya berada di environment lokal masing-masing dan **tidak ikut deploy** ke staging/production.
+- **Setiap environment membuat kunci sendiri** (lokal, staging, production) melalui artisan; kunci tidak portabel dan tidak boleh disalin antar-environment.
+- **Paket deploy dan backup database tidak boleh memuat** `storage/app/keys/` (juga tidak boleh memuat `.env`).
 - Backup `.env` memakai kunci terpisah: `storage/app/keys/envbackup.key`.
 - Alur backup `.env`: enkripsi → `config:clear` (+ `config:cache` bila sebelumnya cached) → `queue:restart`. Restore via UI dan `php artisan env:restore`.
 - Editor `.env` memakai allowlist; **`SESSION_DRIVER` dan `QUEUE_CONNECTION` dikecualikan**, **`APP_KEY` dikunci**.
+- **Enkripsi zip backup database tidak memakai `APP_KEY`**: memakai key file terpisah `storage/app/keys/backup.key`, atau **mewajibkan password** yang diberikan saat backup.
 
 ### 3.9 Backup database
 
 - `BackupService` kustom (bukan `spatie/laravel-backup`): `mysqldump` bila tersedia, fallback dumper PHP per-batch.
 - Restore **hanya** via CLI `php artisan db:restore` (tidak diekspos ke UI).
 - Tes wajib: backup → restore.
-- Password zip opsional; fallback enkripsi memakai app-key.
+- Enkripsi zip: **wajib password**, atau memakai key file terpisah `storage/app/keys/backup.key` — **tidak** memakai `APP_KEY`.
 - Unduh/restore tercatat di activity log.
 - Pengaman retensi: **jangan hapus backup terakhir**, simpan minimal N backup terbaru, nilai retensi 0 tidak diizinkan tanpa konfirmasi eksplisit.
 
@@ -125,6 +113,13 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - `intervention/image` 4.4.2 — olah gambar (logo/avatar) via GD
 - `pragmarx/google2fa-laravel` 3.0.1 + `bacon/bacon-qr-code` 3.1.1 — TOTP & QR
 - `blade-ui-kit/blade-heroicons` 2.7.0 — ikon
+- **JS (dibundel via Vite, dipasang Fase 1):** `alpinejs`, `apexcharts`, `flatpickr`, `sortablejs`, `tom-select`, `dropzone`.
+  - `alpinejs` — interaktivitas UI ringan.
+  - `apexcharts` — grafik/statistik untuk modul mendatang.
+  - `flatpickr` — date/time picker.
+  - `sortablejs` — drag-and-drop (mis. menu order).
+  - `tom-select` — select dengan pencarian/tag.
+  - `dropzone` — upload drag-and-drop.
 
 ### 3.14 Dependency yang TIDAK dipakai (dan alasannya)
 
@@ -134,6 +129,12 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - `jenssegers/agent` — tidak dirawat (terakhir 2020); diganti `UserAgentService` berbasis regex.
 - `ext-sodium` / `ext-imagick` — tidak tersedia di mesin; jangan dijadikan hard dependency.
 
+### 3.15 Notifikasi email (brief 4)
+
+- Setting hanya **global** (seluruh sistem) dan **per modul** — **tanpa preferensi per user**.
+- Disimpan di tabel `notification_settings` dengan `module` nullable (`null` = global) dan `email_enabled`.
+- Email transaksional (reset password, verifikasi) tetap dikirim walau notifikasi non-transaksional dimatikan.
+
 ## 4. Asumsi yang Disetujui (7)
 
 1. Bahasa default **Indonesia**, struktur siap i18n.
@@ -141,25 +142,28 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 3. **Master data hanya Users dan Roles** (tanpa Departments).
 4. **Testing memakai PHPUnit**.
 5. **Email transaksional tetap dikirim** walau notifikasi non-transaksional dimatikan.
-6. **Logo bersifat publik** (pengecualian poin 12 enkripsi/akses file).
+6. **Logo bersifat publik** — pengecualian **poin 12 brief** (kewajiban enkripsi semua file upload), karena logo harus dapat diakses tanpa autentikasi. File upload lain tetap terenkripsi.
 7. **Backup harian dengan retensi 7 hari** sebagai default.
 
 ## 5. Skema Database Inti
 
-- `users` — kredensial, `role_id`, `is_active`, kolom 2FA (`two_factor_secret`, `two_factor_recovery_codes`, `two_factor_confirmed_at`, `two_factor_last_used_at`), soft deletes.
+- `users` — kredensial, `role_id` (satu role per user), `is_active`; kolom keamanan: `failed_login_attempts`, `locked_until`, `must_change_password`, `last_login_at`, `last_login_ip`; kolom 2FA (`two_factor_secret`, `two_factor_recovery_codes`, `two_factor_confirmed_at`, `two_factor_last_used_at`); soft deletes.
 - `roles` — `slug`, `name`, `permissions` (JSON), `is_protected`.
 - `settings` — `key`, `value`, `group`, `type`, `is_secret` (nilai secret terenkripsi).
 - `menus` — `parent_id`, `label`, `route`, `icon`, `order`, `is_core`, `is_visible`, `permission`.
-- `notification_preferences` — target global/per-user, `module`, `email_enabled`.
+- `notification_settings` — `module` **nullable** (`null` = global), `email_enabled`; **tanpa** `user_id` (tidak ada preferensi per user).
+- `checklist_states` — `key`, `is_completed`, `note`, `completed_at`, `completed_by` (menyimpan status go-live checklist).
 - `sessions` — tabel sesi Laravel + `login_at`, `ip_address`, `user_agent`.
 - `activity_log` — tabel Spatie + kolom `ip`, `user_agent`, `url`, `method`, `route`, `session_id`.
 - `login_attempts` — `email`, `ip`, `user_agent`, `successful`, `created_at`.
-- `uploaded_files` — `original_name`, `stored_name`, `key_id`, `mime`, `size`, `content_hmac`, `chunk_count`, `status`.
-- `backups` — `filename`, `disk`, `size`, `method`, `checksum`, `encrypted`, `created_by`.
+- `uploaded_files` — `original_name` **terenkripsi**, `stored_name` **terenkripsi**, `key_id`, `mime`, `size`, `content_hmac`, `chunk_count`, `status` (keduanya memakai encrypted cast Laravel).
+- `backups` — `filename`, `disk`, `size`, `method`, `checksum`, `encryption` (password/key-file), `created_by`.
 - `env_backups` — `filename`, `checksum`, `created_by`.
 - Tabel bawaan Laravel: `password_reset_tokens`, `cache`, `jobs`, `job_batches`, `failed_jobs`, `migrations`.
 
 ## 6. Fase 0–8
+
+> **Tes ditulis di setiap fase** (bukan menunggu Fase 8). Fase 8 hanya regresi akhir dan deploy.
 
 ### Fase 0 — Scaffold & lock dependency ✅ SELESAI
 
@@ -174,16 +178,21 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 ### Fase 1 — Fondasi aplikasi
 
 - [ ] Konfigurasi aplikasi, locale `id`, timezone.
+- [ ] **Pasang dependency JS via Vite:** `alpinejs`, `apexcharts`, `flatpickr`, `sortablejs`, `tom-select`, `dropzone`.
 - [ ] Design system: token warna, tipografi, komponen Blade.
 - [ ] Layout admin + auth, theming light/dark/system dengan anti-flash.
 - [ ] Dasar settings + fondasi activity log (instalasi & konfigurasi).
+- [ ] Tes Fase 1: theming/anti-flash, komponen inti, build Vite lulus.
 
 ### Fase 2 — Auth, RBAC, master data
 
 - [ ] Login, forgot/reset password; seed superadmin.
-- [ ] RBAC (role, permission, middleware, policy).
+- [ ] **Lockout login** (akun dinamis + opsi IP, `failed_login_attempts`, `locked_until`, `user:unlock`).
+- [ ] **Captcha Turnstile** pada login (toggle) — dipasang bersama login.
+- [ ] RBAC (role, permission, middleware, policy, proteksi superadmin terakhir, larangan self-lock).
 - [ ] Master data Users + Roles.
 - [ ] Activity log event auth/session + redaksi + kolom tambahan.
+- [ ] Tes Fase 2: login, lockout, captcha, RBAC, forgot password.
 
 ### Fase 3 — Settings lanjutan
 
@@ -191,53 +200,57 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - [ ] Menu order (`is_core` tidak dapat disembunyikan).
 - [ ] Toggle notifikasi email global + per-modul.
 
-### Fase 4 — Keamanan
+### Fase 4 — Keamanan lanjutan
 
 - [ ] 2FA TOTP (anti-replay, recovery codes, reset CLI).
-- [ ] Lockout akun + opsi IP, `user:unlock`.
-- [ ] Captcha Turnstile (toggle, wajib di production).
 - [ ] Session viewer.
 - [ ] Maintenance mode kustom (login + superadmin).
+- [ ] Tes Fase 4: 2FA, session viewer, maintenance mode.
 
 ### Fase 5 — Enkripsi file upload
 
 - [ ] AES-256-GCM + AAD per chunk, HMAC integritas.
 - [ ] Key management + `uploads:rotate-key`.
-- [ ] Tes reorder & truncation harus gagal.
+- [ ] Tes Fase 5: reorder & truncation harus gagal, nama file terenkripsi di DB.
 
 ### Fase 6 — Backup database
 
 - [ ] `BackupService` (mysqldump + fallback PHP per-batch).
 - [ ] Jadwal harian + manual + unduh; restore CLI `db:restore`.
-- [ ] Tes backup → restore; pengaman retensi.
+- [ ] Tes Fase 6: backup → restore, retensi, enkripsi zip tanpa `APP_KEY`.
 
 ### Fase 7 — `.env` editor & go-live
 
 - [ ] Editor `.env` allowlist (tanpa SESSION_DRIVER/QUEUE_CONNECTION, APP_KEY terkunci).
 - [ ] Backup `.env` terenkripsi + `env:restore`.
-- [ ] Go-live checklist otomatis.
+- [ ] Go-live checklist otomatis + `checklist_states`.
+- [ ] Tes Fase 7: editor `.env`, rollback, checklist, backup `.env`.
 
-### Fase 8 — Testing, deploy, handover
+### Fase 8 — Regresi, deploy, handover
 
-- [ ] Uji menyeluruh (fitur + keamanan).
-- [ ] Dokumentasi deploy VPS & shared hosting (kecualikan `storage/app/keys`).
+- [ ] Regresi akhir seluruh fitur + keamanan (tes sudah ditulis per fase).
+- [ ] Dokumentasi deploy VPS & shared hosting (kecualikan `storage/app/keys` dan `.env`).
 - [ ] Handover.
 
 ## 7. Aturan yang Tidak Boleh Dilanggar
 
-1. Kunci enkripsi (upload, env backup, APP_KEY) **tidak pernah** di-commit atau dikirim ke server; dibuat di server.
-2. Backup deploy **wajib mengecualikan** `storage/app/keys`; sertakan langkah generate kunci di server.
-3. `APP_KEY` **terkunci** di editor `.env`.
-4. Restore database **hanya via CLI**, tidak via UI/web.
-5. Activity log bersifat **read-only** dan field sensitif diredaksi.
-6. `SESSION_DRIVER` dan `QUEUE_CONNECTION` **tidak** dapat diubah lewat editor `.env`.
-7. Retensi tidak boleh menghapus backup terakhir; retensi 0 butuh konfirmasi eksplisit.
-8. Jangan menulis password/kunci/isi `.env` ke dokumen ini atau repo.
+1. Kunci enkripsi (upload, env backup, zip backup, APP_KEY) **tidak pernah** di-commit atau dikirim ke server; dibuat di server.
+2. Kunci lokal **tidak ikut deploy**; **setiap environment membuat kunci sendiri** dan kunci tidak portabel.
+3. **Paket deploy dan backup database tidak boleh memuat** `storage/app/keys/` maupun `.env`.
+4. `APP_KEY` **terkunci** di editor `.env`; enkripsi zip backup **tidak** memakai `APP_KEY`.
+5. Restore database **hanya via CLI**, tidak via UI/web.
+6. Activity log bersifat **read-only** dan field sensitif diredaksi.
+7. `SESSION_DRIVER` dan `QUEUE_CONNECTION` **tidak** dapat diubah lewat editor `.env`.
+8. Retensi tidak boleh menghapus backup terakhir; retensi 0 butuh konfirmasi eksplisit.
+9. **Superadmin terakhir** tidak dapat dihapus, diturunkan, atau dinonaktifkan; user tidak dapat mengunci dirinya sendiri.
+10. **Tes ditulis di setiap fase**, bukan ditumpuk di akhir.
+11. Jangan menulis password/kunci/isi `.env` ke dokumen ini atau repo.
 
 ## 8. Risiko Diketahui
 
 - **Editor `.env`** berisiko tinggi → allowlist ketat, APP_KEY terkunci, backup terenkripsi sebelum menulis.
-- **Kunci per-environment** tidak portabel → deploy lintas server perlu generate ulang (data terenkripsi tidak dapat dibuka dengan kunci lain).
+- **Kunci per-environment** tidak portabel → deploy lintas server perlu generate ulang; data terenkripsi (upload, env backup, zip backup) tidak dapat dibuka dengan kunci environment lain.
+- **Superadmin terakhir** dapat terkunci karena kesalahan operasional → proteksi di kode + jalur reset CLI wajib diuji.
 - **Shared hosting** tanpa `mysqldump` → fallback dumper PHP lebih lambat dan rawan timeout untuk DB besar.
 - **`sodium`/`imagick` tidak ada** → hanya OpenSSL + GD yang boleh dipakai.
 - **Pin PHP 8.3** menahan upgrade paket yang butuh 8.4 (mis. activitylog 5.x) sampai platform dinaikkan.

@@ -19,9 +19,9 @@
 /public/storage
 /storage/*.key
 /storage/pail
-/storage/app/keys
-/storage/app/env-backups
-/storage/app/backups
+/storage/app/keys/
+/storage/app/env-backups/
+/storage/app/backups/
 /vendor
 Homestead.json
 Homestead.yaml

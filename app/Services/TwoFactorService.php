@@ -109,6 +109,8 @@ class TwoFactorService
                 Audit::log('2fa.recovery_code_used', ['email' => $user->email], $user);
             }
 
+            $firstConfirmation = $user->two_factor_confirmed_at === null;
+
             $user->forceFill([
                 'two_factor_confirmed_at' => now(),
                 'two_factor_failed_attempts' => 0,
@@ -117,6 +119,10 @@ class TwoFactorService
                     : ($verifiedAt === true ? now() : $user->two_factor_last_used_at),
                 'two_factor_recovery_codes' => $recoveryIndex !== null ? array_values($codes) : $codes,
             ])->saveQuietly();
+
+            if ($firstConfirmation) {
+                Audit::log('2fa.enabled', ['email' => $user->email], $user);
+            }
         } else {
             $user->increment('two_factor_failed_attempts');
             $this->throttle->recordFailure($user);

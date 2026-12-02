@@ -71,4 +71,19 @@ class TwoFactorHardeningTest extends TestCase
         $valid = app(Google2FA::class)->getCurrentOtp(decrypt($user->refresh()->two_factor_secret));
         $this->assertFalse($service->verify($user, $valid));
     }
+
+    public function test_first_successful_verification_is_audited_as_enabled_once(): void
+    {
+        $user = $this->user();
+        $service = app(TwoFactorService::class);
+        $service->begin($user);
+        $google = app(Google2FA::class);
+
+        $this->assertTrue($service->verify($user->refresh(), $google->getCurrentOtp(decrypt($user->two_factor_secret))));
+        $this->assertDatabaseHas('activity_log', ['description' => '2fa.enabled']);
+
+        $user->forceFill(['two_factor_last_used_at' => null])->saveQuietly();
+        $this->assertTrue($service->verify($user->refresh(), $google->getCurrentOtp(decrypt($user->two_factor_secret))));
+        $this->assertSame(1, \DB::table('activity_log')->where('description', '2fa.enabled')->count());
+    }
 }

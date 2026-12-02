@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Role;
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -34,6 +36,16 @@ class SettingsTest extends TestCase
     {
         $this->assertNull(Setting::get('missing.key'));
         $this->assertSame('fallback', Setting::get('missing.key', 'fallback'));
+    }
+
+    public function test_settings_page_links_to_active_sessions(): void
+    {
+        $role = Role::query()->create(['slug' => 'settings-viewer', 'name' => 'Viewer', 'permissions' => ['dashboard.view', 'settings.view']]);
+        $user = User::factory()->forRole($role)->create();
+
+        $this->actingAs($user)->get(route('admin.settings.index'))
+            ->assertOk()
+            ->assertSee(route('admin.sessions.index'), false);
     }
 
     public function test_settings_are_loaded_with_one_query_and_refreshed_after_save(): void

@@ -171,7 +171,7 @@
     }
 
     .alert-warning {
-        @apply border-warning/40 bg-warning/15 text-warning-foreground;
+        @apply border-warning/40 bg-warning/15 text-warning-foreground dark:text-warning;
     }
 
     .alert-danger {
@@ -187,7 +187,7 @@
     }
 
     .badge-secondary {
-        @apply bg-secondary/15 text-secondary-foreground;
+        @apply bg-secondary/15 text-secondary-foreground dark:text-secondary;
     }
 
     .badge-success {
@@ -195,7 +195,7 @@
     }
 
     .badge-warning {
-        @apply bg-warning/20 text-warning-foreground;
+        @apply bg-warning/20 text-warning-foreground dark:text-warning;
     }
 
     .badge-danger {

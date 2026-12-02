@@ -23,6 +23,19 @@ class DesignTokenTest extends TestCase
         }
     }
 
+    public function test_tinted_variants_use_readable_text_in_dark_mode(): void
+    {
+        $css = file_get_contents(resource_path('css/app.css'));
+
+        // Warna *-foreground untuk teks di atas warna solid; di atas tint transparan mode gelap teksnya hampir hitam.
+        foreach (['.badge-secondary', '.badge-warning', '.alert-warning'] as $selector) {
+            preg_match('/'.preg_quote($selector, '/').' \{(.*?)\}/s', $css, $block);
+
+            $this->assertNotEmpty($block, "{$selector} tidak ditemukan.");
+            $this->assertStringContainsString('dark:text-', $block[1], "{$selector} perlu warna teks khusus dark mode.");
+        }
+    }
+
     public function test_app_css_defines_the_theme_tokens(): void
     {
         $css = file_get_contents(resource_path('css/app.css'));

@@ -187,5 +187,9 @@
                 <p class="text-sm text-muted-foreground">Menu core selalu tampil dan tidak dapat disembunyikan.</p>
             </div>
         </x-ui.card>
+
+        <x-ui.card title="Sesi aktif" description="Lihat sesi login aktif, browser, IP, dan percobaan gagal.">
+            <x-ui.button variant="outline" :href="route('admin.sessions.index')">Lihat sesi</x-ui.button>
+        </x-ui.card>
     </div>
 </x-layouts.app>

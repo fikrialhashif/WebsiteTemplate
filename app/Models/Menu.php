@@ -53,7 +53,8 @@ class Menu extends Model
 
     public function isVisibleFor(?User $user): bool
     {
-        if (! $this->is_visible) {
+        // Menu core selalu tampil walau kolom is_visible diubah langsung di database.
+        if (! $this->is_core && ! $this->is_visible) {
             return false;
         }
 

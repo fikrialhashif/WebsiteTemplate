@@ -126,4 +126,13 @@ class MenuTest extends TestCase
         $this->actingAs($admin)->get('/dashboard')
             ->assertSeeInOrder(['Styleguide', 'Dashboard']);
     }
+
+    public function test_core_menu_stays_visible_even_if_hidden_in_database(): void
+    {
+        $menu = Menu::query()->where('is_core', true)->firstOrFail();
+        $menu->forceFill(['is_visible' => false])->save();
+
+        $menu->forceFill(['permission' => null])->save();
+        $this->assertTrue($menu->fresh()->isVisibleFor(null));
+    }
 }

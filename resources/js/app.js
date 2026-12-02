@@ -97,6 +97,26 @@ document.querySelectorAll('table.responsive-table').forEach((table) => {
     });
 });
 
+// Angka ringkasan naik singkat dari 0; nilai akhir tetap ada di HTML bagi yang menonaktifkan animasi.
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('[data-count]').forEach((el) => {
+        const target = Number(el.dataset.count);
+        const start = performance.now();
+        const format = new Intl.NumberFormat('id-ID');
+
+        const tick = (now) => {
+            const progress = Math.min((now - start) / 700, 1);
+            el.textContent = format.format(Math.round(target * (1 - (1 - progress) ** 3)));
+
+            if (progress < 1) {
+                requestAnimationFrame(tick);
+            }
+        };
+
+        requestAnimationFrame(tick);
+    });
+}
+
 Alpine.start();
 
 // PWA: service worker hanya meng-cache aset statis dan menyediakan halaman offline.

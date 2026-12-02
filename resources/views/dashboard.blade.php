@@ -21,11 +21,11 @@
         @if ($stats)
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             @foreach ($stats as $stat)
-                <div class="card p-5">
+                <div class="card card-interactive p-5">
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <p class="text-sm text-muted-foreground">{{ $stat['label'] }}</p>
-                            <p class="mt-2 text-2xl font-semibold tracking-tight">{{ $stat['value'] }}</p>
+                            <p class="mt-2 text-2xl font-semibold tracking-tight tabular-nums" @if (is_int($stat['value'])) data-count="{{ $stat['value'] }}" @endif>{{ $stat['value'] }}</p>
                         </div>
 
                         <div class="grid size-10 place-items-center rounded-lg bg-primary/10 text-primary">

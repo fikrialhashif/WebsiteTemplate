@@ -9,6 +9,7 @@
     $brandLogo = \App\Support\Branding::logoUrl();
     $menuGroups = $menuGroups ?? collect();
     $dropdownGroups = config('navigation.dropdown_groups', []);
+    $paletteItems = $menuGroups->flatten()->map(fn ($menu): array => ['label' => $menu->label, 'group' => (string) $menu->group_name, 'url' => route($menu->route)])->values();
 @endphp
 
 <!DOCTYPE html>
@@ -25,9 +26,10 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-background text-foreground" x-data="{ sidebarOpen: false }">
+<body class="min-h-screen bg-background text-foreground" x-data="{ sidebarOpen: false, palette: false, query: '', active: 0 }"
+    @keydown.window.ctrl.k.prevent="palette = true" @keydown.window.meta.k.prevent="palette = true">
     <div class="min-h-screen lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false"
+        <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false" x-transition.opacity.duration.200ms
             class="fixed inset-0 z-30 bg-foreground/40 lg:hidden"></div>
 
         <aside
@@ -70,7 +72,7 @@
                                 <x-heroicon-o-chevron-down class="size-4 transition-transform" ::class="open ? 'rotate-180' : ''" />
                             </button>
 
-                            <div x-show="open" x-cloak class="mt-1 ml-5 space-y-1 border-l border-border pl-3">
+                            <div x-show="open" x-cloak x-transition.opacity.duration.150ms class="mt-1 ml-5 space-y-1 border-l border-border pl-3">
                                 @foreach ($menus as $menu)
                                     <a href="{{ route($menu->route) }}" data-menu-slug="{{ $menu->slug }}"
                                         class="nav-link {{ $menu->isActive() ? 'nav-link-active' : '' }}">
@@ -105,6 +107,15 @@
                 <h1 class="min-w-0 truncate text-sm font-semibold sm:text-base">{{ $title }}</h1>
 
                 <div class="ml-auto flex items-center gap-2">
+                    @if ($paletteItems->isNotEmpty())
+                        <button type="button" @click="palette = true; $nextTick(() => $refs.paletteInput.focus())"
+                            class="btn btn-outline btn-sm hidden gap-2 text-muted-foreground sm:inline-flex" aria-label="Cari menu">
+                            <x-heroicon-o-magnifying-glass class="size-4" />
+                            Cari menu
+                            <kbd>Ctrl K</kbd>
+                        </button>
+                    @endif
+
                     @include('partials.theme-toggle')
 
                     <div class="hidden h-8 w-px bg-border sm:block"></div>
@@ -125,6 +136,8 @@
                             </button>
 
                             <div x-show="open" x-cloak role="menu"
+                                x-transition:enter="transition duration-150 ease-out" x-transition:enter-start="opacity-0 -translate-y-1 scale-95" x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                                x-transition:leave="transition duration-100 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
                                 class="absolute right-0 z-30 mt-2 w-56 rounded-lg border border-border bg-surface p-1 shadow-lg">
                                 <a href="{{ route('account.security') }}" role="menuitem"
                                     class="nav-link {{ request()->routeIs('account.security', 'password.change*') ? 'nav-link-active' : '' }}">
@@ -147,9 +160,21 @@
                 </div>
             </header>
 
-            <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            <main class="page-enter flex-1 px-4 py-6 sm:px-6 lg:px-8">
                 @if (session('status'))
-                    <x-ui.alert variant="success" class="mb-6">{{ session('status') }}</x-ui.alert>
+                    <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 6000)" x-show="show"
+                        x-transition:leave="transition duration-200 ease-in" x-transition:leave-end="opacity-0 -translate-y-1"
+                        class="relative mb-6 overflow-hidden rounded-lg">
+                        <x-ui.alert variant="success">
+                            <div class="flex items-start justify-between gap-3">
+                                <span>{{ session('status') }}</span>
+                                <button type="button" @click="show = false" class="-m-1 rounded p-1 opacity-70 transition-opacity hover:opacity-100" aria-label="Tutup pesan">
+                                    <x-heroicon-o-x-mark class="size-4" />
+                                </button>
+                            </div>
+                        </x-ui.alert>
+                        <span class="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-success/60 motion-safe:animate-[toast-progress_6s_linear_forwards]"></span>
+                    </div>
                 @endif
 
                 {{ $slot }}
@@ -163,5 +188,47 @@
             </footer>
         </div>
     </div>
+    @if ($paletteItems->isNotEmpty())
+        <div x-show="palette" x-cloak x-effect="if (palette) { query = ''; active = 0; $nextTick(() => $refs.paletteInput.focus()) }"
+            @keydown.escape.window="palette = false" class="fixed inset-0 z-50 grid place-items-start justify-center px-4 pt-[15vh]"
+            role="dialog" aria-modal="true" aria-label="Cari menu"
+            x-data="{
+                items: @js($paletteItems),
+                get results() { const q = this.query.trim().toLowerCase(); return q ? this.items.filter(i => (i.label + ' ' + i.group).toLowerCase().includes(q)) : this.items },
+                go() { const r = this.results[this.active]; if (r) window.location = r.url },
+            }">
+            <div class="absolute inset-0 bg-foreground/40" @click="palette = false" x-show="palette" x-transition.opacity.duration.150ms></div>
+
+            <div class="relative w-full max-w-lg overflow-hidden rounded-xl border border-border bg-surface shadow-xl"
+                x-show="palette" x-transition:enter="transition duration-150 ease-out"
+                x-transition:enter-start="opacity-0 scale-95 -translate-y-2" x-transition:enter-end="opacity-100 scale-100 translate-y-0">
+                <div class="flex items-center gap-3 border-b border-border px-4">
+                    <x-heroicon-o-magnifying-glass class="size-5 text-muted-foreground" />
+                    <input type="text" x-ref="paletteInput" x-model="query" @input="active = 0" placeholder="Cari halaman atau menu"
+                        @keydown.down.prevent="active = Math.min(active + 1, results.length - 1)"
+                        @keydown.up.prevent="active = Math.max(active - 1, 0)" @keydown.enter.prevent="go()"
+                        class="h-12 w-full border-0 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-0">
+                    <kbd>Esc</kbd>
+                </div>
+
+                <ul class="max-h-80 overflow-y-auto p-2" role="listbox">
+                    <template x-for="(item, index) in results" :key="item.url">
+                        <li role="option" :aria-selected="index === active">
+                            <a :href="item.url" @mouseenter="active = index"
+                                class="flex items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors"
+                                :class="index === active ? 'bg-primary/10 text-primary' : 'text-foreground'">
+                                <span x-text="item.label"></span>
+                                <span class="text-xs text-muted-foreground" x-text="item.group"></span>
+                            </a>
+                        </li>
+                    </template>
+
+                    <li x-show="results.length === 0" class="px-3 py-6 text-center text-sm text-muted-foreground">
+                        Tidak ada menu yang cocok.
+                    </li>
+                </ul>
+            </div>
+        </div>
+    @endif
 </body>
 </html>

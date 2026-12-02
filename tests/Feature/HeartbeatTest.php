@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Jobs\HeartbeatJob;
 use App\Services\HeartbeatService;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -76,5 +77,19 @@ class HeartbeatTest extends TestCase
 
         $this->artisan('app:heartbeat')->assertSuccessful();
         $this->assertTrue(app(HeartbeatService::class)->status('scheduler')['fresh']);
+    }
+
+    public function test_scheduler_runs_heartbeat_and_pending_env_rollback_every_minute(): void
+    {
+        $events = collect(app(Schedule::class)->events());
+
+        foreach (['env:rollback-pending', 'app:heartbeat'] as $command) {
+            $event = $events->first(fn ($event) => str_contains((string) $event->command, $command));
+
+            $this->assertNotNull($event, "Jadwal {$command} tidak terdaftar.");
+            $this->assertSame('* * * * *', $event->expression);
+        }
+
+        $this->assertTrue($events->contains(fn ($event) => str_contains((string) $event->description, 'HeartbeatJob') || str_contains((string) $event->getSummaryForDisplay(), 'HeartbeatJob')));
     }
 }

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +24,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        PasswordRule::defaults(fn () => PasswordRule::min(8));
+
         // Worker yang berjalan lama tidak boleh memakai cache setting dari job sebelumnya.
         Queue::before(fn () => app()->forgetInstance('settings.cache'));
 

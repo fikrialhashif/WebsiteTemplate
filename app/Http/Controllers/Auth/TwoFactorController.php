@@ -70,9 +70,7 @@ class TwoFactorController extends Controller
         Audit::log('2fa.disabled', ['email' => $user->email], $user, $request);
 
         if ($this->service->required($user)) {
-            $user->forceFill(['two_factor_challenge_expires_at' => now()->addMinutes(5)])->saveQuietly();
-            $request->session()->put('login.two_factor_user_id', $user->id);
-            $request->session()->put('login.two_factor_expires_at', now()->addMinutes(5)->getTimestamp());
+            $this->service->startChallenge($request, $user);
 
             return redirect()->route('two-factor.setup');
         }

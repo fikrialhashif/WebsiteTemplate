@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Audit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -20,6 +21,17 @@ class TwoFactorService
         $roles = Setting::get('security.two_factor_required_roles', []);
 
         return in_array($user->role?->slug, $roles, true);
+    }
+
+    /**
+     * Membuka sesi tantangan 2FA (5 menit) untuk setup/verifikasi, termasuk bagi pengguna yang sudah login.
+     */
+    public function startChallenge(Request $request, User $user): void
+    {
+        $user->forceFill(['two_factor_challenge_expires_at' => now()->addMinutes(5)])->saveQuietly();
+
+        $request->session()->put('login.two_factor_user_id', $user->id);
+        $request->session()->put('login.two_factor_expires_at', now()->addMinutes(5)->getTimestamp());
     }
 
     public function begin(User $user): array

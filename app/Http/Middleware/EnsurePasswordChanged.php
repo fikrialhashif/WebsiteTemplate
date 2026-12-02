@@ -23,6 +23,8 @@ class EnsurePasswordChanged
         }
 
         if ($user && $this->twoFactor->required($user) && ! $user->two_factor_confirmed_at && ! $request->routeIs('two-factor.setup', 'two-factor.verify', 'logout')) {
+            $this->twoFactor->startChallenge($request, $user);
+
             return redirect()->route('two-factor.setup');
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\RoleSlug;
 use App\Http\Controllers\Controller;
 use App\Models\NotificationSetting;
 use App\Models\Role;
@@ -12,6 +13,7 @@ use App\Support\Branding;
 use App\Support\Theme;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -56,6 +58,12 @@ class SettingsController extends Controller
     {
         return view('admin.settings.system', [
             'maintenanceMode' => (bool) Setting::get('system.maintenance_mode', false),
+            // Sesi yang langsung keluar jika mode pemeliharaan diaktifkan (semua kecuali superadmin).
+            'affectedSessions' => DB::table('sessions')
+                ->join('users', 'users.id', '=', 'sessions.user_id')
+                ->join('roles', 'roles.id', '=', 'users.role_id')
+                ->where('roles.slug', '!=', RoleSlug::SuperAdmin->value)
+                ->count(),
         ]);
     }
 

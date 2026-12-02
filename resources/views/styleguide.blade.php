@@ -55,6 +55,48 @@
             </x-ui.card>
         </div>
 
+        <x-ui.card title="Token warna" description="Semua komponen memakai token ini, jadi mengubah tema di Pengaturan → Tampilan otomatis mengubah seluruh sistem.">
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+                @foreach (['background' => 'Latar', 'surface' => 'Permukaan', 'muted' => 'Redam', 'border' => 'Garis tepi', 'primary' => 'Utama', 'secondary' => 'Sekunder', 'success' => 'Berhasil', 'warning' => 'Peringatan', 'danger' => 'Bahaya', 'info' => 'Info'] as $token => $label)
+                    <div>
+                        <div class="h-12 rounded-lg border border-border" style="background: var(--{{ $token }})"></div>
+                        <p class="mt-1.5 text-xs font-medium">{{ $label }}</p>
+                        <p class="font-mono text-[11px] text-muted-foreground">--{{ $token }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </x-ui.card>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+            <x-ui.card title="Sakelar" description="Untuk pengaturan on/off; tetap berupa checkbox biasa.">
+                <div class="space-y-4">
+                    <x-ui.toggle name="demo_on" label="Notifikasi email" description="Contoh sakelar aktif." :checked="true" />
+                    <x-ui.toggle name="demo_off" label="Mode pemeliharaan" description="Contoh sakelar mati." />
+                    <x-ui.toggle name="demo_disabled" label="Tidak dapat diubah" :disabled="true" />
+                </div>
+            </x-ui.card>
+
+            <x-ui.card title="Dialog konfirmasi & pintasan" description="Beri atribut data-confirm pada form mana pun untuk menampilkan dialog ini.">
+                <form method="GET" action="{{ route('styleguide') }}" data-confirm="Ini contoh dialog konfirmasi. Lanjutkan tindakan?" class="flex flex-wrap items-center gap-3">
+                    <x-ui.button type="submit" variant="danger">Coba dialog hapus</x-ui.button>
+                    <p class="text-xs text-muted-foreground">Tekan <kbd>Ctrl</kbd> <kbd>K</kbd> untuk membuka pencarian menu.</p>
+                </form>
+            </x-ui.card>
+        </div>
+
+        <x-ui.card title="Unggah berkas" description="Pemilih satu berkas dan banyak berkas dengan pratinjau serta tombol batal.">
+            <div class="grid gap-6 lg:grid-cols-2">
+                <div>
+                    <p class="label">Satu berkas (dengan pratinjau gambar)</p>
+                    <x-ui.file name="demo_file" accept=".jpg,.jpeg,.png,.webp" preview />
+                </div>
+                <div>
+                    <p class="label">Banyak berkas</p>
+                    <x-ui.file-list name="files" />
+                </div>
+            </div>
+        </x-ui.card>
+
         <x-ui.card title="Komponen JavaScript" description="Library terpasang dan dibundel melalui Vite.">
             <div class="grid gap-6 lg:grid-cols-2">
                 <x-ui.date-picker name="tanggal" label="Flatpickr" :options="['dateFormat' => 'Y-m-d']"

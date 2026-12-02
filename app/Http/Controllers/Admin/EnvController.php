@@ -92,6 +92,7 @@ class EnvController extends Controller
     public function rollback(Request $request, EnvEditorService $editor): RedirectResponse
     {
         abort_unless((bool) config('env_editor.enabled'), 404);
+        $this->requireProductionTwoFactor($request);
 
         try {
             $editor->rollback($request->user());

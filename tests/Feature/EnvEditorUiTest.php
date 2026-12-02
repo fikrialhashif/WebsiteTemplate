@@ -140,6 +140,19 @@ class EnvEditorUiTest extends TestCase
         $this->assertFalse(app(EnvPendingManager::class)->exists());
     }
 
+    public function test_production_rollback_requires_two_factor(): void
+    {
+        $user = $this->userWith([Permission::EnvView->value, Permission::EnvUpdate->value]);
+        $this->app['env'] = 'production';
+        $this->withoutMiddleware(PreventRequestForgery::class);
+
+        $this->actingAs($user)->post(route('admin.env.rollback'))->assertForbidden();
+
+        $user->forceFill(['two_factor_confirmed_at' => now()])->save();
+
+        $this->actingAs($user->fresh())->post(route('admin.env.rollback'))->assertRedirect(route('admin.env.index'));
+    }
+
     public function test_production_restore_requires_two_factor_and_typed_confirmation(): void
     {
         $user = $this->userWith([

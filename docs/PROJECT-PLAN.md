@@ -171,7 +171,7 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - `activity_log` — tabel Spatie + kolom `ip`, `user_agent`, `url`, `method`, `route`, `session_id` (terisi otomatis dari request).
 - Percobaan login dicatat sebagai event `login.failed`/`login.success` di `activity_log`; lockout IP memakai cache (tanpa tabel `login_attempts`).
 - `uploaded_files` — `original_name` **terenkripsi**, `stored_name` **terenkripsi**, `key_id`, `mime`, `size`, `content_hmac`, `chunk_count`, `status` (keduanya memakai encrypted cast Laravel).
-- `backups` — `filename`, `disk`, `size`, `method`, `checksum`, `encryption` (password/key-file), `created_by`.
+- `backups` — `filename`, `disk`, `size`, `method`, `checksum`, `content_hmac`, `encryption`, `key_id`, `trigger_type`, `status`, `error`, `database_name`, `database_version`, `migration_version`, `created_by`.
 - `env_backups` — `filename`, `checksum`, `created_by`.
 - Tabel bawaan Laravel: `password_reset_tokens`, `cache`, `jobs`, `job_batches`, `failed_jobs`, `migrations`.
 
@@ -241,9 +241,10 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 
 ### Fase 6 — Backup database
 
-- [ ] `BackupService` (mysqldump + fallback PHP per-batch).
-- [ ] Jadwal harian + manual + unduh; restore CLI `db:restore`.
-- [ ] Tes Fase 6: backup → restore, retensi, enkripsi zip tanpa `APP_KEY`.
+- [x] `BackupService` kustom + `DatabaseDumper` (`mysqldump` + fallback PHP per-batch), archive gzip terenkripsi key file terpisah, metadata sidecar, dan `db:backup:sync`.
+- [x] Jadwal harian 02:00 Asia/Jakarta, backup manual via queue, UI daftar/status/unduh dengan password ulang, retensi (min. 3 sukses, 7 hari, pre-restore 30 hari), restore CLI `db:restore` + backup pre-restore.
+- [x] Tes Fase 6: dump → archive → restore (PHP/PDO dan mysqldump/mysql), retensi, sync, UI/permission/download, peringatan backup stale, dan seeder.
+- [x] Validasi: **138 tes lulus (649 assertion)**, Pint lulus, `npm run build` lulus (app JS 117,24 KB / 42,61 KB gzip, app CSS 76,86 KB / 13,99 KB gzip; warning chunk chart lama 991,87 KB / 297,75 KB gzip).
 
 ### Fase 7 — `.env` editor & go-live
 

@@ -8,6 +8,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -23,6 +24,7 @@ class ChecklistUiTest extends TestCase
 
         $this->directory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'checklist-ui-'.Str::uuid();
         File::ensureDirectoryExists($this->directory);
+        Storage::fake('branding');
 
         config([
             'heartbeat.path' => $this->directory.DIRECTORY_SEPARATOR.'heartbeat.json',

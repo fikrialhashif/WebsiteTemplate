@@ -11,6 +11,7 @@ use App\Support\Audit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 use Throwable;
 
@@ -46,6 +47,19 @@ class ChecklistService
         $results[] = $this->result('server.storage', 'Direktori dapat ditulis', 'Server',
             $writable === [] ? 'pass' : 'fail',
             $writable === [] ? 'storage dan bootstrap/cache dapat ditulis.' : 'Tidak dapat ditulis: '.implode(', ', $writable));
+
+        $brandingPath = Storage::disk('branding')->path('');
+        $brandingWritable = is_dir($brandingPath) && is_writable($brandingPath);
+
+        $results[] = $this->result('server.branding', 'Direktori branding', 'Server',
+            $brandingWritable ? 'pass' : 'fail',
+            $brandingWritable ? 'public/branding tersedia dan dapat ditulis.' : 'public/branding tidak tersedia atau tidak dapat ditulis.');
+
+        $webp = function_exists('imagewebp');
+
+        $results[] = $this->result('server.webp', 'Dukungan WebP', 'Server',
+            $webp ? 'pass' : 'warning',
+            $webp ? 'imagewebp tersedia.' : 'imagewebp tidak tersedia; logo memakai fallback PNG.');
 
         $debug = (bool) config('app.debug');
         $debugStatus = app()->environment('production') ? ($debug ? 'fail' : 'pass') : ($debug ? 'warning' : 'pass');

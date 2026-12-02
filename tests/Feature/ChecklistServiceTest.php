@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Tests\TestCase;
@@ -29,6 +30,7 @@ class ChecklistServiceTest extends TestCase
 
         $this->directory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'checklist-'.Str::uuid();
         File::ensureDirectoryExists($this->directory);
+        Storage::fake('branding');
         config([
             'heartbeat.path' => $this->directory.DIRECTORY_SEPARATOR.'heartbeat.json',
             'backup.key_path' => $this->directory.DIRECTORY_SEPARATOR.'backup.key',
@@ -66,6 +68,8 @@ class ChecklistServiceTest extends TestCase
         $this->assertSame(app()->environment(), $run->environment);
         $this->assertSame($user->id, $run->run_by);
         $this->assertSame('pass', $results['server.php']['status']);
+        $this->assertSame('pass', $results['server.branding']['status']);
+        $this->assertSame(function_exists('imagewebp') ? 'pass' : 'warning', $results['server.webp']['status']);
         $this->assertSame('pass', $results['security.two_factor']['status']);
         $this->assertSame('pass', $results['data.backup']['status']);
         $this->assertSame('pass', $results['ops.scheduler']['status']);

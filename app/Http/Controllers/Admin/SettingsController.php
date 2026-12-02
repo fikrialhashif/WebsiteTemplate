@@ -87,7 +87,7 @@ class SettingsController extends Controller
             'roles' => $roles,
         ]);
 
-        return back()->with('status', __('Role yang wajib 2FA diperbarui.'));
+        return back()->with('status', __('Peran yang wajib 2FA diperbarui.'));
     }
 
     public function updateTheme(Request $request): RedirectResponse
@@ -157,7 +157,7 @@ class SettingsController extends Controller
             'enabled' => $request->boolean('maintenance_mode'),
         ]);
 
-        return back()->with('status', __('Mode maintenance diperbarui.'));
+        return back()->with('status', __('Mode pemeliharaan diperbarui.'));
     }
 
     public function updateLockout(Request $request): RedirectResponse
@@ -185,7 +185,7 @@ class SettingsController extends Controller
             'lockout_ip_enabled' => $request->boolean('lockout_ip_enabled'),
         ]);
 
-        return back()->with('status', __('Pengaturan lockout diperbarui.'));
+        return back()->with('status', __('Pengaturan penguncian akun diperbarui.'));
     }
 
     public function updateBranding(Request $request): RedirectResponse
@@ -219,7 +219,7 @@ class SettingsController extends Controller
             'logo_changed' => $request->hasFile('logo') || $request->boolean('remove_logo'),
         ]);
 
-        return back()->with('status', __('Branding berhasil diperbarui.'));
+        return back()->with('status', __('Identitas sistem berhasil diperbarui.'));
     }
 
     public function updateNotifications(Request $request): RedirectResponse

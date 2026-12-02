@@ -41,7 +41,7 @@ class LoginController extends Controller
 
         if ($this->throttle->ipLocked($request->ip())) {
             throw ValidationException::withMessages([
-                'email' => __('Terlalu banyak percobaan login. Coba lagi dalam :minutes menit.', [
+                'email' => __('Terlalu banyak percobaan masuk. Coba lagi dalam :minutes menit.', [
                     'minutes' => $this->throttle->lockoutMinutes(),
                 ]),
             ]);
@@ -65,7 +65,7 @@ class LoginController extends Controller
             $this->logFailed($credentials['email'], $request);
 
             throw ValidationException::withMessages([
-                'email' => __('Email atau password salah.'),
+                'email' => __('Email atau kata sandi salah.'),
             ]);
         }
 
@@ -78,7 +78,7 @@ class LoginController extends Controller
                     ? __('Akun terkunci sementara. Coba lagi dalam :minutes menit.', [
                         'minutes' => $this->throttle->minutesRemaining($user),
                     ])
-                    : __('Email atau password salah.'),
+                    : __('Email atau kata sandi salah.'),
             ]);
         }
 
@@ -88,7 +88,7 @@ class LoginController extends Controller
             $this->logFailed($user->email, $request, $user);
 
             throw ValidationException::withMessages([
-                'email' => __('Email atau password salah.'),
+                'email' => __('Email atau kata sandi salah.'),
             ]);
         }
 
@@ -140,7 +140,7 @@ class LoginController extends Controller
             $request->session()->forget('login.remember');
 
             throw ValidationException::withMessages([
-                'email' => __('Sistem sedang maintenance. Hanya superadmin yang dapat masuk.'),
+                'email' => __('Sistem sedang dalam pemeliharaan. Hanya superadmin yang dapat masuk.'),
             ]);
         }
 

@@ -26,6 +26,6 @@ class TwoFactorSetupRedirectTest extends TestCase
 
         $this->actingAs($user)->get('/dashboard')->assertRedirect(route('two-factor.setup'));
 
-        $this->actingAs($user)->get('/two-factor/setup')->assertOk()->assertSee('Setup authenticator');
+        $this->actingAs($user)->get('/two-factor/setup')->assertOk()->assertSee('Pasang aplikasi autentikator');
     }
 }

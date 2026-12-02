@@ -20,7 +20,7 @@ class DashboardBackupTest extends TestCase
         $this->actingAs($user)
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee('Belum ada backup sukses dalam 2 hari terakhir.')
+            ->assertSee('Belum ada cadangan berhasil dalam 2 hari terakhir.')
             ->assertSee(route('admin.backups.index'), false);
     }
 
@@ -32,7 +32,7 @@ class DashboardBackupTest extends TestCase
         $this->actingAs($user)
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee('Belum ada backup sukses dalam 2 hari terakhir.');
+            ->assertSee('Belum ada cadangan berhasil dalam 2 hari terakhir.');
     }
 
     public function test_dashboard_does_not_warn_for_recent_successful_backup(): void
@@ -43,7 +43,7 @@ class DashboardBackupTest extends TestCase
         $this->actingAs($user)
             ->get('/dashboard')
             ->assertOk()
-            ->assertDontSee('Belum ada backup sukses');
+            ->assertDontSee('Belum ada cadangan berhasil');
     }
 
     public function test_dashboard_warning_is_hidden_without_backup_permission(): void
@@ -53,7 +53,7 @@ class DashboardBackupTest extends TestCase
         $this->actingAs($user)
             ->get('/dashboard')
             ->assertOk()
-            ->assertDontSee('Belum ada backup sukses');
+            ->assertDontSee('Belum ada cadangan berhasil');
     }
 
     public function test_dashboard_shows_real_counts_and_no_development_notes(): void

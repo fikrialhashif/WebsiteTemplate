@@ -124,7 +124,7 @@ class MenuTest extends TestCase
         $styleguide->update(['sort_order' => 5]);
 
         $this->actingAs($admin)->get('/dashboard')
-            ->assertSeeInOrder(['Styleguide', 'Dashboard']);
+            ->assertSeeInOrder(['Panduan gaya', 'Beranda']);
     }
 
     public function test_core_menu_stays_visible_even_if_hidden_in_database(): void

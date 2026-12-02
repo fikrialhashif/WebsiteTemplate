@@ -1,6 +1,6 @@
 <x-layouts.app title="Tambah pengguna">
     <div class="mx-auto max-w-2xl space-y-6">
-        <x-ui.card title="Tambah pengguna" description="Pengguna baru wajib mengganti password saat login pertama.">
+        <x-ui.card title="Tambah pengguna" description="Pengguna baru wajib mengganti kata sandi saat masuk pertama.">
             <form method="POST" action="{{ route('admin.users.store') }}" class="space-y-4">
                 @csrf
 
@@ -8,14 +8,14 @@
 
                 <x-ui.input name="email" type="email" label="Email" :value="old('email')" required />
 
-                <x-ui.input name="password" type="password" label="Password sementara" required
+                <x-ui.input name="password" type="password" label="Kata sandi sementara" required
                     autocomplete="new-password" />
 
-                <x-ui.input name="password_confirmation" type="password" label="Konfirmasi password" required
+                <x-ui.input name="password_confirmation" type="password" label="Konfirmasi kata sandi" required
                     autocomplete="new-password" />
 
-                <x-ui.select name="role_id" label="Role" :options="$roles->pluck('name', 'id')->all()"
-                    :value="old('role_id')" placeholder="Pilih role" required />
+                <x-ui.select name="role_id" label="Peran" :options="$roles->pluck('name', 'id')->all()"
+                    :value="old('role_id')" placeholder="Pilih peran" required />
 
                 <label class="flex items-center gap-2 text-sm">
                     <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true))

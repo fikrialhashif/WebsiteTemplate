@@ -51,7 +51,7 @@ class ChecklistService
         $brandingPath = Storage::disk('branding')->path('');
         $brandingWritable = is_dir($brandingPath) && is_writable($brandingPath);
 
-        $results[] = $this->result('server.branding', 'Direktori branding', 'Server',
+        $results[] = $this->result('server.branding', 'Direktori logo', 'Server',
             $brandingWritable ? 'pass' : 'fail',
             $brandingWritable ? 'public/branding tersedia dan dapat ditulis.' : 'public/branding tidak tersedia atau tidak dapat ditulis.');
 
@@ -98,9 +98,9 @@ class ChecklistService
             ->whereHas('role', fn ($query) => $query->where('slug', RoleSlug::SuperAdmin->value))
             ->exists();
 
-        $results[] = $this->result('security.initial_password', 'Password awal superadmin', 'Keamanan',
+        $results[] = $this->result('security.initial_password', 'Kata sandi awal superadmin', 'Keamanan',
             $mustChange ? 'warning' : 'pass',
-            $mustChange ? 'Masih ada superadmin aktif yang harus mengganti password.' : 'Tidak ada password awal yang tertunda.');
+            $mustChange ? 'Masih ada superadmin aktif yang harus mengganti kata sandi.' : 'Tidak ada kata sandi awal yang tertunda.');
 
         $results[] = $this->databaseCheck();
 
@@ -108,36 +108,36 @@ class ChecklistService
         $staleDays = max(1, (int) config('backup.dashboard_stale_days', 2));
 
         if ($lastBackup === null) {
-            $results[] = $this->result('data.backup', 'Backup database terbaru', 'Data & Backup', 'fail', 'Belum ada backup berhasil.');
+            $results[] = $this->result('data.backup', 'Cadangan basis data terbaru', 'Data & Cadangan', 'fail', 'Belum ada cadangan berhasil.');
         } else {
             $ageDays = max(0, now()->timestamp - $lastBackup->created_at->timestamp) / 86400;
-            $results[] = $this->result('data.backup', 'Backup database terbaru', 'Data & Backup',
+            $results[] = $this->result('data.backup', 'Cadangan basis data terbaru', 'Data & Cadangan',
                 $ageDays > $staleDays ? 'warning' : 'pass',
-                'Backup terakhir '.$lastBackup->created_at->diffForHumans().' ('.$lastBackup->filename.').');
+                'Cadangan terakhir '.$lastBackup->created_at->diffForHumans().' ('.$lastBackup->filename.').');
         }
 
-        $results[] = $this->result('data.backup_key', 'Kunci backup database', 'Data & Backup',
+        $results[] = $this->result('data.backup_key', 'Kunci cadangan basis data', 'Data & Cadangan',
             is_file($this->backupKeys->path()) ? 'pass' : 'fail',
             is_file($this->backupKeys->path()) ? 'Kunci tersedia.' : 'Jalankan backup:generate-key.');
 
-        $results[] = $this->result('data.env_backup_key', 'Kunci backup environment', 'Data & Backup',
+        $results[] = $this->result('data.env_backup_key', 'Kunci cadangan .env', 'Data & Cadangan',
             is_file($this->envKeys->path()) ? 'pass' : 'fail',
             is_file($this->envKeys->path()) ? 'Kunci tersedia.' : 'Jalankan env-key:generate.');
 
         foreach (['scheduler', 'queue'] as $source) {
             $status = $this->heartbeat->status($source);
             $key = 'ops.'.$source;
-            $label = $source === 'scheduler' ? 'Heartbeat scheduler' : 'Heartbeat queue';
+            $label = $source === 'scheduler' ? 'Detak penjadwal' : 'Detak antrean';
 
             $results[] = $this->result($key, $label, 'Operasional',
                 $status['fresh'] ? 'pass' : ($informational ? 'warning' : 'fail'),
                 $status['fresh']
                     ? 'Terakhir '.$status['last_seen']?->diffForHumans()
-                    : 'Belum ada heartbeat segar. Jalankan scheduler/worker.');
+                    : 'Belum ada detak segar. Jalankan penjadwal dan pekerja antrean.');
         }
 
         $queueDriver = (string) config('queue.default');
-        $results[] = $this->result('ops.queue_driver', 'Driver queue', 'Operasional',
+        $results[] = $this->result('ops.queue_driver', 'Driver antrean', 'Operasional',
             $queueDriver === 'sync' && ! $informational ? 'warning' : 'pass',
             'Driver: '.$queueDriver);
 
@@ -283,12 +283,12 @@ class ChecklistService
             DB::connection()->getPdo();
 
             if (! Schema::hasTable('migrations') || ! Schema::hasTable('users')) {
-                return $this->result('data.database', 'Koneksi database', 'Data & Backup', 'fail', 'Tabel migrations/users tidak ditemukan.');
+                return $this->result('data.database', 'Koneksi basis data', 'Data & Cadangan', 'fail', 'Tabel migrations/users tidak ditemukan.');
             }
 
-            return $this->result('data.database', 'Koneksi database', 'Data & Backup', 'pass', 'Koneksi dan tabel wajib valid.');
+            return $this->result('data.database', 'Koneksi basis data', 'Data & Cadangan', 'pass', 'Koneksi dan tabel wajib valid.');
         } catch (Throwable) {
-            return $this->result('data.database', 'Koneksi database', 'Data & Backup', 'fail', 'Koneksi database gagal.');
+            return $this->result('data.database', 'Koneksi basis data', 'Data & Cadangan', 'fail', 'Koneksi basis data gagal.');
         }
     }
 
@@ -315,7 +315,7 @@ class ChecklistService
                     $status = 'fail';
                     $message = $path === '/composer.json'
                         ? 'HTTP 200 pada composer.json; document root kemungkinan salah.'
-                        : 'HTTP 200; file seharusnya tidak dapat diakses.';
+                        : 'HTTP 200; berkas seharusnya tidak dapat diakses.';
                 } else {
                     $status = 'warning';
                     $message = 'HTTP '.$code.'.';

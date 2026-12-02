@@ -38,7 +38,7 @@
 
             <div>
                 <p class="text-lg font-semibold">{{ $brandName }}</p>
-                <p class="text-xs text-muted-foreground">Template website reusable</p>
+                <p class="text-xs text-muted-foreground">Templat situs web yang dapat dipakai ulang</p>
             </div>
         </div>
 

@@ -1,10 +1,10 @@
-<x-layouts.app title="Backup database">
+<x-layouts.app title="Cadangan basis data">
     <div class="space-y-6">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-                <h2 class="text-xl font-semibold tracking-tight">Backup database</h2>
+                <h2 class="text-xl font-semibold tracking-tight">Cadangan basis data</h2>
                 <p class="mt-1 max-w-2xl text-sm text-muted-foreground">
-                    Backup dijalankan lewat antrean, disimpan terenkripsi di disk privat, dan dibersihkan otomatis oleh retensi.
+                    Cadangan dijalankan lewat antrean, disimpan terenkripsi di disk privat, dan dibersihkan otomatis oleh retensi.
                 </p>
             </div>
 
@@ -13,7 +13,7 @@
                     @csrf
                     <x-ui.button type="submit">
                         <x-heroicon-o-circle-stack class="size-4" />
-                        Buat backup
+                        Buat cadangan
                     </x-ui.button>
                 </form>
             @endif
@@ -21,14 +21,14 @@
 
         <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <x-ui.alert variant="info">
-                Backup manual masuk ke antrean. Halaman status akan diperbarui saat proses selesai.
+                Cadangan manual masuk ke antrean. Halaman status akan diperbarui saat proses selesai.
             </x-ui.alert>
 
-            <x-ui.card title="Kunci backup" description="Fingerprint kunci file terpisah dari APP_KEY.">
+            <x-ui.card title="Kunci cadangan" description="Sidik jari kunci berkas terpisah dari APP_KEY.">
                 @if ($fingerprint)
                     <p class="font-mono text-xs leading-relaxed break-all text-muted-foreground">{{ $fingerprint }}</p>
                 @else
-                    <p class="text-sm text-muted-foreground">Belum dibuat. Kunci dibuat otomatis saat backup pertama.</p>
+                    <p class="text-sm text-muted-foreground">Belum dibuat. Kunci dibuat otomatis saat cadangan pertama.</p>
                 @endif
             </x-ui.card>
         </div>
@@ -38,7 +38,7 @@
                 <table class="w-full text-left text-sm">
                     <thead class="border-b border-border bg-muted/50 text-xs tracking-wide text-muted-foreground uppercase">
                         <tr>
-                            <th class="px-6 py-3 font-medium">File</th>
+                            <th class="px-6 py-3 font-medium">Berkas</th>
                             <th class="px-6 py-3 font-medium">Status</th>
                             <th class="px-6 py-3 font-medium">Jenis</th>
                             <th class="px-6 py-3 font-medium">Ukuran</th>
@@ -64,7 +64,7 @@
                                     </p>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <x-ui.badge :variant="$variant">{{ $backup->status }}</x-ui.badge>
+                                    <x-ui.badge :variant="$variant">{{ \App\Support\Label::status($backup->status) }}</x-ui.badge>
                                     @if ($backup->error)
                                         <p class="mt-1 max-w-xs text-xs text-danger">{{ \Illuminate\Support\Str::limit($backup->error, 80) }}</p>
                                     @endif
@@ -77,20 +77,20 @@
                                     {{ $backup->size > 0 ? \App\Support\Format::bytes($backup->size) : '—' }}
                                 </td>
                                 <td class="px-6 py-4 text-muted-foreground">
-                                    {{ $backup->created_at?->format('d M Y H:i') ?? '—' }}
+                                    {{ $backup->created_at?->translatedFormat('d M Y H:i') ?? '—' }}
                                     <span class="block text-xs">{{ $backup->creator?->name ?? 'Sistem' }}</span>
                                 </td>
                                 <td class="px-6 py-4 text-right">
                                     <x-ui.button variant="outline" size="sm" :href="route('admin.backups.show', $backup)">
-                                        Detail
+                                        Rincian
                                     </x-ui.button>
                                 </td>
                             </tr>
                         @empty
                             <tr>
                                 <td colspan="6" class="px-6 py-12 text-center">
-                                    <p class="text-sm font-medium">Belum ada backup.</p>
-                                    <p class="mt-1 text-sm text-muted-foreground">Buat backup pertama untuk memulai riwayat.</p>
+                                    <p class="text-sm font-medium">Belum ada cadangan.</p>
+                                    <p class="mt-1 text-sm text-muted-foreground">Buat cadangan pertama untuk memulai riwayat.</p>
                                 </td>
                             </tr>
                         @endforelse

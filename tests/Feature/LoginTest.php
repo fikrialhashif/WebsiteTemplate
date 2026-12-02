@@ -25,12 +25,12 @@ class LoginTest extends TestCase
         $this->from('/login')->post('/login', [
             'email' => 'tidak-ada@example.com',
             'password' => 'password',
-        ])->assertSessionHasErrors(['email' => 'Email atau password salah.']);
+        ])->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.']);
 
         $this->from('/login')->post('/login', [
             'email' => $user->email,
             'password' => 'salah',
-        ])->assertSessionHasErrors(['email' => 'Email atau password salah.']);
+        ])->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.']);
     }
 
     public function test_user_can_login_when_captcha_is_disabled(): void
@@ -67,7 +67,7 @@ class LoginTest extends TestCase
         $this->from('/login')->post('/login', [
             'email' => $user->email,
             'password' => 'password',
-        ])->assertSessionHasErrors(['email' => 'Email atau password salah.']);
+        ])->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.']);
 
         $this->assertGuest();
     }

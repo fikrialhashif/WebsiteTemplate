@@ -47,7 +47,7 @@ class ChecklistUiTest extends TestCase
 
         $this->actingAs($viewer)->get(route('admin.checklist.index'))
             ->assertOk()
-            ->assertSee('Go-live checklist');
+            ->assertSee('Daftar periksa rilis');
 
         $this->assertDatabaseCount('checklist_runs', 0);
 

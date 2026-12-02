@@ -12,7 +12,7 @@ class MenuSeeder extends Seeder
         $menus = [
             [
                 'slug' => 'dashboard',
-                'label' => 'Dashboard',
+                'label' => 'Beranda',
                 'route' => 'dashboard',
                 'icon' => 'heroicon-o-home',
                 'group_name' => 'Umum',
@@ -34,7 +34,7 @@ class MenuSeeder extends Seeder
             ],
             [
                 'slug' => 'roles',
-                'label' => 'Role',
+                'label' => 'Peran',
                 'route' => 'admin.roles.index',
                 'icon' => 'heroicon-o-shield-check',
                 'group_name' => 'Data Master',
@@ -78,7 +78,7 @@ class MenuSeeder extends Seeder
             ],
             [
                 'slug' => 'activity-log',
-                'label' => 'Activity log',
+                'label' => 'Log aktivitas',
                 'route' => 'admin.activity-log.index',
                 'icon' => 'heroicon-o-document-text',
                 'group_name' => 'Keamanan',
@@ -133,7 +133,7 @@ class MenuSeeder extends Seeder
             ],
             [
                 'slug' => 'backups',
-                'label' => 'Backup database',
+                'label' => 'Cadangan basis data',
                 'route' => 'admin.backups.index',
                 'icon' => 'heroicon-o-circle-stack',
                 'group_name' => 'Sistem',
@@ -144,7 +144,7 @@ class MenuSeeder extends Seeder
             ],
             [
                 'slug' => 'env-editor',
-                'label' => 'Environment',
+                'label' => 'Konfigurasi .env',
                 'route' => 'admin.env.index',
                 'icon' => 'heroicon-o-adjustments-horizontal',
                 'group_name' => 'Sistem',
@@ -155,7 +155,7 @@ class MenuSeeder extends Seeder
             ],
             [
                 'slug' => 'go-live-checklist',
-                'label' => 'Go-live checklist',
+                'label' => 'Daftar periksa rilis',
                 'route' => 'admin.checklist.index',
                 'icon' => 'heroicon-o-clipboard-document-check',
                 'group_name' => 'Sistem',
@@ -166,7 +166,7 @@ class MenuSeeder extends Seeder
             ],
             [
                 'slug' => 'maintenance',
-                'label' => 'Maintenance',
+                'label' => 'Pemeliharaan',
                 'route' => 'admin.system.index',
                 'icon' => 'heroicon-o-wrench-screwdriver',
                 'group_name' => 'Sistem',
@@ -177,7 +177,7 @@ class MenuSeeder extends Seeder
             ],
             [
                 'slug' => 'styleguide',
-                'label' => 'Styleguide',
+                'label' => 'Panduan gaya',
                 'route' => 'styleguide',
                 'icon' => 'heroicon-o-eye',
                 'group_name' => 'Sistem',

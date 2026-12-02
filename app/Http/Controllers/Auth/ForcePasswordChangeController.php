@@ -34,6 +34,6 @@ class ForcePasswordChangeController extends Controller
 
         Audit::log('password.changed', [], $user, $request);
 
-        return redirect()->route('dashboard')->with('status', __('Password berhasil diperbarui.'));
+        return redirect()->route('dashboard')->with('status', __('Kata sandi berhasil diperbarui.'));
     }
 }

@@ -3,7 +3,7 @@
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h2 class="text-xl font-semibold tracking-tight">Pengguna</h2>
-                <p class="mt-1 text-sm text-muted-foreground">Kelola akun, role, dan status aktif pengguna.</p>
+                <p class="mt-1 text-sm text-muted-foreground">Kelola akun, peran, dan status aktif pengguna.</p>
             </div>
 
             @if (auth()->user()->can(\App\Enums\Permission::UsersCreate->value))
@@ -20,9 +20,9 @@
                     <thead class="border-b border-border bg-muted/50 text-xs tracking-wide text-muted-foreground uppercase">
                         <tr>
                             <th class="px-6 py-3 font-medium">Pengguna</th>
-                            <th class="px-6 py-3 font-medium">Role</th>
+                            <th class="px-6 py-3 font-medium">Peran</th>
                             <th class="px-6 py-3 font-medium">Status</th>
-                            <th class="px-6 py-3 font-medium">Login terakhir</th>
+                            <th class="px-6 py-3 font-medium">Masuk terakhir</th>
                             <th class="px-6 py-3 text-right font-medium">Aksi</th>
                         </tr>
                     </thead>
@@ -46,7 +46,7 @@
                                     @endif
                                 </td>
                                 <td class="px-6 py-4 text-muted-foreground">
-                                    {{ $user->last_login_at?->format('d M Y H:i') ?? '—' }}
+                                    {{ $user->last_login_at?->translatedFormat('d M Y H:i') ?? '—' }}
                                 </td>
                                 <td class="px-6 py-4">
                                     <div class="flex items-center justify-end gap-2">

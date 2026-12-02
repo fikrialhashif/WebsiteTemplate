@@ -34,7 +34,7 @@ class BackupService
     public function createPending(string $trigger = 'manual', ?User $actor = null): Backup
     {
         if (! in_array($trigger, self::TRIGGERS, true)) {
-            throw new RuntimeException('Jenis backup tidak dikenal.');
+            throw new RuntimeException('Jenis cadangan tidak dikenal.');
         }
 
         return Backup::query()->create([
@@ -64,7 +64,7 @@ class BackupService
         if ($rawPath === false) {
             $this->markFailed($backup, 'File dump sementara tidak dapat dibuat.', $actor);
 
-            throw new RuntimeException('File dump sementara tidak dapat dibuat.');
+            throw new RuntimeException('Berkas dump sementara tidak dapat dibuat.');
         }
 
         @chmod($rawPath, 0600);
@@ -76,13 +76,13 @@ class BackupService
             $checksum = hash_file('sha256', $archivePath);
 
             if ($checksum === false) {
-                throw new RuntimeException('Checksum backup tidak dapat dihitung.');
+                throw new RuntimeException('Checksum cadangan tidak dapat dihitung.');
             }
 
             $size = filesize($archivePath);
 
             if ($size === false) {
-                throw new RuntimeException('Ukuran backup tidak dapat dibaca.');
+                throw new RuntimeException('Ukuran cadangan tidak dapat dibaca.');
             }
 
             $backup->forceFill([
@@ -135,7 +135,7 @@ class BackupService
         $preRestoreRetentionDays = (int) config('backup.pre_restore_retention_days');
 
         if ($retentionDays < 1 || $minimumSuccessful < 1 || $preRestoreRetentionDays < 1) {
-            throw new RuntimeException('Nilai retensi backup tidak valid.');
+            throw new RuntimeException('Nilai retensi cadangan tidak valid.');
         }
 
         $successful = Backup::query()->successful()->orderByDesc('created_at')->orderByDesc('id')->get();

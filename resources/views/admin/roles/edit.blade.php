@@ -1,6 +1,6 @@
-<x-layouts.app title="Ubah permission role">
+<x-layouts.app title="Ubah izin peran">
     <div class="mx-auto max-w-2xl space-y-6">
-        <x-ui.card :title="'Permission '.$role->name" description="Pilih permission yang dimiliki role ini.">
+        <x-ui.card :title="'Izin '.$role->name" description="Pilih izin yang dimiliki peran ini.">
             <form method="POST" action="{{ route('admin.roles.update', $role) }}" class="space-y-4">
                 @csrf
                 @method('PUT')

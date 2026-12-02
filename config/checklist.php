@@ -39,15 +39,15 @@ return [
         ],
         [
             'key' => 'manual.restore',
-            'label' => 'Restore backup diuji',
+            'label' => 'Pemulihan cadangan diuji',
             'group' => 'Data & Backup',
-            'description' => 'Restore backup terbaru ke database uji dan verifikasi data utama.',
+            'description' => 'Pemulihan cadangan terbaru ke basis data uji dan verifikasi data utama.',
         ],
         [
             'key' => 'manual.rollback',
-            'label' => 'Rollback deploy diuji',
+            'label' => 'Pembatalan rilis diuji',
             'group' => 'Operasional',
-            'description' => 'Pastikan prosedur rollback aplikasi dan database sudah dipahami.',
+            'description' => 'Pastikan prosedur pembatalan aplikasi dan basis data sudah dipahami.',
         ],
     ],
 

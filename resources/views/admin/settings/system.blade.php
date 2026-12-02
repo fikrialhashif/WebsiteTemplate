@@ -1,17 +1,17 @@
-<x-layouts.app title="Maintenance">
+<x-layouts.app title="Pemeliharaan">
     @php
         $canEdit = auth()->user()->can(\App\Enums\Permission::SettingsUpdate->value);
     @endphp
 
     <div class="mx-auto max-w-3xl space-y-6">
         <div>
-            <h2 class="text-xl font-semibold tracking-tight">Maintenance</h2>
+            <h2 class="text-xl font-semibold tracking-tight">Pemeliharaan</h2>
             <p class="mt-1 text-sm text-muted-foreground">Kunci akses sistem untuk pemeliharaan; hanya superadmin yang tetap dapat masuk.</p>
         </div>
 
         @include('admin.settings._errors')
 
-        <x-ui.card title="Maintenance mode" description="Saat aktif, pengguna non-superadmin melihat halaman maintenance dan sesi mereka dikeluarkan.">
+        <x-ui.card title="Mode pemeliharaan" description="Saat aktif, pengguna non-superadmin melihat halaman pemeliharaan dan sesi mereka dikeluarkan.">
             <form method="POST" action="{{ route('admin.settings.maintenance') }}" class="flex items-center justify-between gap-4">
                 @csrf
                 @method('PUT')

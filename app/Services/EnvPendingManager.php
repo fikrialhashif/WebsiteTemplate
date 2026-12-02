@@ -15,7 +15,7 @@ class EnvPendingManager
     public function create(array $payload): void
     {
         if ($this->exists()) {
-            throw new RuntimeException('Masih ada perubahan environment yang menunggu konfirmasi.');
+            throw new RuntimeException('Masih ada perubahan .env yang menunggu konfirmasi.');
         }
 
         $payload['created_at'] ??= now()->toIso8601String();
@@ -32,17 +32,17 @@ class EnvPendingManager
     public function get(): array
     {
         if (! $this->exists()) {
-            throw new RuntimeException('Tidak ada perubahan environment yang menunggu konfirmasi.');
+            throw new RuntimeException('Tidak ada perubahan .env yang menunggu konfirmasi.');
         }
 
         try {
             $payload = json_decode(Crypt::decryptString((string) file_get_contents($this->path())), true);
         } catch (Throwable) {
-            throw new RuntimeException('Data perubahan environment tidak dapat dibaca.');
+            throw new RuntimeException('Data perubahan .env tidak dapat dibaca.');
         }
 
         if (! is_array($payload)) {
-            throw new RuntimeException('Data perubahan environment tidak valid.');
+            throw new RuntimeException('Data perubahan .env tidak valid.');
         }
 
         return $payload;
@@ -90,13 +90,13 @@ class EnvPendingManager
         $directory = dirname($path);
 
         if (! is_dir($directory) && ! mkdir($directory, 0700, true) && ! is_dir($directory)) {
-            throw new RuntimeException('Direktori pending environment tidak dapat dibuat.');
+            throw new RuntimeException('Direktori tertunda .env tidak dapat dibuat.');
         }
 
         $encrypted = Crypt::encryptString(json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
 
         if (file_put_contents($path, $encrypted, LOCK_EX) === false) {
-            throw new RuntimeException('Data pending environment tidak dapat disimpan.');
+            throw new RuntimeException('Data tertunda .env tidak dapat disimpan.');
         }
 
         @chmod($path, 0600);

@@ -1,7 +1,7 @@
-<x-layouts.app title="Styleguide">
+<x-layouts.app title="Panduan gaya">
     <div class="space-y-8">
         <div>
-            <h2 class="text-xl font-semibold tracking-tight">Styleguide</h2>
+            <h2 class="text-xl font-semibold tracking-tight">Panduan gaya</h2>
             <p class="mt-1 text-sm text-muted-foreground">
                 Token desain dan komponen reusable. Semua warna mengikuti variabel CSS sehingga tema dapat diubah.
             </p>
@@ -24,10 +24,10 @@
                 <div class="space-y-4">
                     <x-ui.input name="name" label="Nama lengkap" placeholder="Masukkan nama" />
                     <x-ui.input name="email" type="email" label="Email" placeholder="nama@contoh.com" />
-                    <x-ui.input name="password" type="password" label="Password" placeholder="••••••••" />
+                    <x-ui.input name="password" type="password" label="Kata sandi" placeholder="••••••••" />
 
                     <div>
-                        <label for="role" class="label">Role</label>
+                        <label for="role" class="label">Peran</label>
                         <select id="role" name="role" class="input">
                             <option>superadmin</option>
                             <option>admin</option>
@@ -46,11 +46,11 @@
                 </div>
 
                 <div class="mt-5 flex flex-wrap gap-2">
-                    <x-ui.badge>Primary</x-ui.badge>
-                    <x-ui.badge variant="secondary">Secondary</x-ui.badge>
-                    <x-ui.badge variant="success">Success</x-ui.badge>
-                    <x-ui.badge variant="warning">Warning</x-ui.badge>
-                    <x-ui.badge variant="danger">Danger</x-ui.badge>
+                    <x-ui.badge>Utama</x-ui.badge>
+                    <x-ui.badge variant="secondary">Sekunder</x-ui.badge>
+                    <x-ui.badge variant="success">Berhasil</x-ui.badge>
+                    <x-ui.badge variant="warning">Peringatan</x-ui.badge>
+                    <x-ui.badge variant="danger">Bahaya</x-ui.badge>
                 </div>
             </x-ui.card>
         </div>
@@ -80,7 +80,7 @@
                     <x-ui.dropzone :options="[
                         'url' => '#',
                         'maxFiles' => 1,
-                        'dictDefaultMessage' => 'Letakkan file di sini atau klik untuk memilih',
+                        'dictDefaultMessage' => 'Letakkan berkas di sini atau klik untuk memilih',
                     ]" />
                 </div>
             </div>

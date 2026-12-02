@@ -23,7 +23,7 @@ class EnvFileService
         $content = file_get_contents($this->path());
 
         if ($content === false) {
-            throw new RuntimeException('File environment tidak dapat dibaca.');
+            throw new RuntimeException('Berkas .env tidak dapat dibaca.');
         }
 
         return $content;
@@ -42,7 +42,7 @@ class EnvFileService
         try {
             return Dotenv::parse($content ?? $this->read());
         } catch (Throwable) {
-            throw new RuntimeException('Format file environment tidak valid.');
+            throw new RuntimeException('Format berkas .env tidak valid.');
         }
     }
 
@@ -75,7 +75,7 @@ class EnvFileService
     {
         foreach ($changes as $key => $value) {
             if (! $this->isAllowed($key)) {
-                throw new InvalidArgumentException("Key {$key} tidak boleh diubah melalui editor.");
+                throw new InvalidArgumentException("Kunci {$key} tidak boleh diubah melalui editor.");
             }
 
             if ($value !== null) {
@@ -115,7 +115,7 @@ class EnvFileService
             $expected = $delete ? null : $value;
 
             if (($parsed[$key] ?? null) !== $expected) {
-                throw new RuntimeException("Nilai {$key} gagal ditulis ke file environment.");
+                throw new RuntimeException("Nilai {$key} gagal ditulis ke berkas .env.");
             }
         }
 
@@ -128,7 +128,7 @@ class EnvFileService
         $directory = dirname($path);
 
         if (! is_dir($directory) && ! mkdir($directory, 0700, true) && ! is_dir($directory)) {
-            throw new RuntimeException('Direktori file environment tidak dapat dibuat.');
+            throw new RuntimeException('Direktori berkas .env tidak dapat dibuat.');
         }
 
         // Kunci terpisah agar file bisa diganti lewat rename; tanpa izin tulis direktori, jatuh ke tulis di tempat.
@@ -142,24 +142,24 @@ class EnvFileService
 
         try {
             if (! flock($lock, LOCK_EX)) {
-                throw new RuntimeException('File environment sedang digunakan.');
+                throw new RuntimeException('Berkas .env sedang digunakan.');
             }
 
             if ($expectedHash !== null && ! hash_equals($expectedHash, $this->hash())) {
-                throw new RuntimeException('File environment telah berubah. Muat ulang halaman.');
+                throw new RuntimeException('Berkas .env telah berubah. Muat ulang halaman.');
             }
 
             $temporary = $path.'.tmp-'.bin2hex(random_bytes(4));
 
             try {
                 if (file_put_contents($temporary, $content, LOCK_EX) !== strlen($content)) {
-                    throw new RuntimeException('File environment tidak dapat disimpan.');
+                    throw new RuntimeException('Berkas .env tidak dapat disimpan.');
                 }
 
                 @chmod($temporary, 0600);
 
                 if (! rename($temporary, $path)) {
-                    throw new RuntimeException('File environment tidak dapat disimpan.');
+                    throw new RuntimeException('Berkas .env tidak dapat disimpan.');
                 }
             } catch (Throwable $exception) {
                 @unlink($temporary);
@@ -178,29 +178,29 @@ class EnvFileService
         $handle = fopen($path, 'c+b');
 
         if ($handle === false) {
-            throw new RuntimeException('File environment tidak dapat dibuka.');
+            throw new RuntimeException('Berkas .env tidak dapat dibuka.');
         }
 
         try {
             if (! flock($handle, LOCK_EX)) {
-                throw new RuntimeException('File environment sedang digunakan.');
+                throw new RuntimeException('Berkas .env sedang digunakan.');
             }
 
             rewind($handle);
             $current = stream_get_contents($handle);
 
             if ($current === false) {
-                throw new RuntimeException('File environment tidak dapat dibaca.');
+                throw new RuntimeException('Berkas .env tidak dapat dibaca.');
             }
 
             if ($expectedHash !== null && ! hash_equals($expectedHash, hash('sha256', $current))) {
-                throw new RuntimeException('File environment telah berubah. Muat ulang halaman.');
+                throw new RuntimeException('Berkas .env telah berubah. Muat ulang halaman.');
             }
 
             rewind($handle);
 
             if (! ftruncate($handle, 0) || fwrite($handle, $content) !== strlen($content) || ! fflush($handle)) {
-                throw new RuntimeException('File environment tidak dapat disimpan.');
+                throw new RuntimeException('Berkas .env tidak dapat disimpan.');
             }
         } finally {
             flock($handle, LOCK_UN);
@@ -282,11 +282,11 @@ class EnvFileService
     private function assertSafeValue(string $value): void
     {
         if (str_contains($value, "\0") || preg_match('/[\r\n]/', $value)) {
-            throw new InvalidArgumentException('Nilai environment tidak boleh berisi baris baru.');
+            throw new InvalidArgumentException('Nilai .env tidak boleh berisi baris baru.');
         }
 
         if (preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $value)) {
-            throw new InvalidArgumentException('Nilai environment mengandung karakter kontrol.');
+            throw new InvalidArgumentException('Nilai .env mengandung karakter kontrol.');
         }
     }
 }

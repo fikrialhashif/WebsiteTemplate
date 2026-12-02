@@ -1,8 +1,8 @@
-<x-layouts.app title="Role">
+<x-layouts.app title="Peran">
     <div class="space-y-6">
         <div>
-            <h2 class="text-xl font-semibold tracking-tight">Role</h2>
-            <p class="mt-1 text-sm text-muted-foreground">Role sistem dan permission yang melekat padanya.</p>
+            <h2 class="text-xl font-semibold tracking-tight">Peran</h2>
+            <p class="mt-1 text-sm text-muted-foreground">Peran sistem dan izin yang melekat padanya.</p>
         </div>
 
         <x-ui.card bodyClass="p-0">
@@ -10,9 +10,9 @@
                 <table class="w-full text-left text-sm">
                     <thead class="border-b border-border bg-muted/50 text-xs tracking-wide text-muted-foreground uppercase">
                         <tr>
-                            <th class="px-6 py-3 font-medium">Role</th>
+                            <th class="px-6 py-3 font-medium">Peran</th>
                             <th class="px-6 py-3 font-medium">Pengguna</th>
-                            <th class="px-6 py-3 font-medium">Permission</th>
+                            <th class="px-6 py-3 font-medium">Izin</th>
                             <th class="px-6 py-3 text-right font-medium">Aksi</th>
                         </tr>
                     </thead>
@@ -30,13 +30,13 @@
                                 </td>
                                 <td class="px-6 py-4 text-muted-foreground">{{ $role->users_count }}</td>
                                 <td class="px-6 py-4 text-muted-foreground">
-                                    {{ $role->permissions ? count($role->permissions) : 0 }} permission
+                                    {{ $role->permissions ? count($role->permissions) : 0 }} izin
                                 </td>
                                 <td class="px-6 py-4">
                                     <div class="flex justify-end">
                                         @if (! $role->is_protected && auth()->user()->can(\App\Enums\Permission::RolesManage->value))
                                             <x-ui.button variant="outline" size="sm"
-                                                :href="route('admin.roles.edit', $role)">Ubah permission</x-ui.button>
+                                                :href="route('admin.roles.edit', $role)">Ubah izin</x-ui.button>
                                         @else
                                             <span class="text-xs text-muted-foreground">—</span>
                                         @endif

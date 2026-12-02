@@ -42,6 +42,6 @@ class RoleController extends Controller
             'permissions' => array_values($validated['permissions'] ?? []),
         ]);
 
-        return redirect()->route('admin.roles.index')->with('status', __('Permission role berhasil diperbarui.'));
+        return redirect()->route('admin.roles.index')->with('status', __('Izin peran berhasil diperbarui.'));
     }
 }

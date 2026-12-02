@@ -16,7 +16,7 @@
         <x-ui.card bodyClass="p-0">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
-                    <thead><tr><th class="px-6 py-3">Pengguna</th><th class="px-6 py-3">Browser / OS</th><th class="px-6 py-3">IP</th><th class="px-6 py-3">Aktivitas</th><th class="px-6 py-3">Gagal login</th></tr></thead>
+                    <thead><tr><th class="px-6 py-3">Pengguna</th><th class="px-6 py-3">Peramban / OS</th><th class="px-6 py-3">IP</th><th class="px-6 py-3">Aktivitas</th><th class="px-6 py-3">Gagal masuk</th></tr></thead>
                     <tbody>
                         @foreach ($sessions as $session)
                             <tr class="border-t border-border">

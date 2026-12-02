@@ -1,5 +1,5 @@
 @props([
-    'title' => 'Dashboard',
+    'title' => 'Beranda',
 ])
 
 @php
@@ -44,7 +44,7 @@
 
                 <div class="min-w-0">
                     <p class="truncate text-sm font-semibold">{{ $brandName }}</p>
-                    <p class="truncate text-xs text-muted-foreground">Admin template</p>
+                    <p class="truncate text-xs text-muted-foreground">Templat admin</p>
                 </div>
 
                 <button type="button" @click="sidebarOpen = false" class="btn btn-ghost btn-sm ml-auto lg:hidden"
@@ -156,7 +156,7 @@
 
             <footer class="border-t border-border px-4 py-4 text-xs text-muted-foreground sm:px-6 lg:px-8">
                 <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                    <p>&copy; {{ date('Y') }} {{ $brandName }}. Template reusable.</p>
+                    <p>&copy; {{ date('Y') }} {{ $brandName }}. Templat yang dapat dipakai ulang.</p>
                     <p>Laravel {{ app()->version() }}</p>
                 </div>
             </footer>

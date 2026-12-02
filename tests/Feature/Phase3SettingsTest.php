@@ -203,7 +203,7 @@ class Phase3SettingsTest extends TestCase
         $admin = $this->superAdmin();
 
         // Halaman Pengaturan dipecah per ranah: tiap form kini punya halaman sendiri.
-        $this->actingAs($admin)->get(route('admin.settings.index'))->assertOk()->assertSee('Branding');
+        $this->actingAs($admin)->get(route('admin.settings.index'))->assertOk()->assertSee('Identitas sistem');
         $this->actingAs($admin)->get(route('admin.appearance.index'))->assertOk()->assertSee('value="0.75rem"', false);
         $this->actingAs($admin)->get(route('admin.notifications.index'))->assertOk()
             ->assertSee('Notifikasi email')

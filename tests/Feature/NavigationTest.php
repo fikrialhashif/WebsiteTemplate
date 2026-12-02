@@ -97,11 +97,11 @@ class NavigationTest extends TestCase
         $admin = $this->superAdmin();
 
         $pages = [
-            'admin.settings.index' => [['Branding'], ['Tema', 'Lockout login', 'Maintenance mode']],
-            'admin.appearance.index' => [['Tema'], ['Branding', 'Lockout login']],
-            'admin.notifications.index' => [['Notifikasi email'], ['Tema', 'Branding']],
-            'admin.system.index' => [['Maintenance mode'], ['Tema', 'Lockout login']],
-            'admin.security.index' => [['Verifikasi 2 langkah', 'Captcha login', 'Lockout login'], ['Tema', 'Branding', 'Maintenance mode']],
+            'admin.settings.index' => [['Identitas sistem'], ['Tema', 'Penguncian akun saat gagal masuk', 'Mode pemeliharaan']],
+            'admin.appearance.index' => [['Tema'], ['Identitas sistem', 'Penguncian akun saat gagal masuk']],
+            'admin.notifications.index' => [['Notifikasi email'], ['Tema', 'Identitas sistem']],
+            'admin.system.index' => [['Mode pemeliharaan'], ['Tema', 'Penguncian akun saat gagal masuk']],
+            'admin.security.index' => [['Verifikasi 2 langkah', 'Captcha saat masuk', 'Penguncian akun saat gagal masuk'], ['Tema', 'Identitas sistem', 'Mode pemeliharaan']],
         ];
 
         foreach ($pages as $route => [$present, $absent]) {

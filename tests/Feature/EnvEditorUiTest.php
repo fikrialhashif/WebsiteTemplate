@@ -82,7 +82,7 @@ class EnvEditorUiTest extends TestCase
         $this->actingAs($user)
             ->get(route('admin.env.index'))
             ->assertOk()
-            ->assertSee('Editor environment')
+            ->assertSee('Editor .env')
             ->assertSee('DB_HOST')
             ->assertDontSee('current-secret-value');
 

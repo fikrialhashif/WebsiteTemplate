@@ -41,7 +41,7 @@ class CaptchaSettingsTest extends TestCase
     {
         $this->actingAs($this->superAdmin())->get(route('admin.security.index'))
             ->assertOk()
-            ->assertSee('Captcha login')
+            ->assertSee('Captcha saat masuk')
             ->assertDontSee('Turnstile')
             ->assertDontSee('secret key');
     }

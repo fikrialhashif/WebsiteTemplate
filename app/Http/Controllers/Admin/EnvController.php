@@ -69,7 +69,7 @@ class EnvController extends Controller
 
         return redirect()
             ->route('admin.env.index')
-            ->with('status', __('Perubahan environment disimpan. Konfirmasi dalam batas waktu.'))
+            ->with('status', __('Perubahan .env disimpan. Konfirmasi dalam batas waktu.'))
             ->with('changed_keys', $result['changed_keys'])
             ->with('warnings', $result['warnings'])
             ->with('warning', $result['reload_warning']);
@@ -86,7 +86,7 @@ class EnvController extends Controller
             return redirect()->route('admin.env.index')->withErrors(['env' => $exception->getMessage()]);
         }
 
-        return redirect()->route('admin.env.index')->with('status', __('Perubahan environment dikonfirmasi dan ditandai last-known-good.'));
+        return redirect()->route('admin.env.index')->with('status', __('Perubahan .env dikonfirmasi dan ditandai konfigurasi terakhir yang berfungsi.'));
     }
 
     public function rollback(Request $request, EnvEditorService $editor): RedirectResponse
@@ -100,7 +100,7 @@ class EnvController extends Controller
             return redirect()->route('admin.env.index')->withErrors(['env' => $exception->getMessage()]);
         }
 
-        return redirect()->route('admin.env.index')->with('status', __('Perubahan environment di-rollback.'));
+        return redirect()->route('admin.env.index')->with('status', __('Perubahan .env dibatalkan.'));
     }
 
     public function restore(
@@ -157,7 +157,7 @@ class EnvController extends Controller
 
         return redirect()
             ->route('admin.env.index')
-            ->with('status', __('Backup environment direstore.'))
+            ->with('status', __('Cadangan .env dipulihkan.'))
             ->with('env_restore_changed_keys', $changed)
             ->with('warning', $result['warning']);
     }

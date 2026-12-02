@@ -111,7 +111,7 @@ class CaptchaTest extends TestCase
         $this->loadCaptchaImage('ABCDE');
 
         $this->from('/login')->post('/login', ['email' => $user->email, 'password' => 'salah', 'captcha' => 'ABCDE'])
-            ->assertSessionHasErrors(['email' => 'Email atau password salah.'])
+            ->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.'])
             ->assertSessionDoesntHaveErrors('captcha');
         $this->assertGuest();
     }

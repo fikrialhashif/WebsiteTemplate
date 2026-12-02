@@ -26,7 +26,7 @@ class PasswordResetController extends Controller
 
         Password::sendResetLink($request->only('email'));
 
-        return back()->with('status', __('Jika email terdaftar, tautan reset telah dikirim.'));
+        return back()->with('status', __('Jika email terdaftar, tautan atur ulang telah dikirim.'));
     }
 
     public function reset(Request $request, string $token): View
@@ -60,7 +60,7 @@ class PasswordResetController extends Controller
         );
 
         if ($status === Password::PASSWORD_RESET) {
-            return redirect()->route('login')->with('status', __('Password berhasil diubah. Silakan masuk.'));
+            return redirect()->route('login')->with('status', __('Kata sandi berhasil diubah. Silakan masuk.'));
         }
 
         return back()->withErrors(['email' => __($status)]);

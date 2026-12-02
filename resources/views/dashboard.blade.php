@@ -1,4 +1,4 @@
-<x-layouts.app title="Dashboard">
+<x-layouts.app title="Beranda">
     <div class="space-y-6">
         <div>
             <h2 class="text-xl font-semibold tracking-tight">Selamat datang, {{ auth()->user()->name }}</h2>
@@ -10,9 +10,9 @@
         @if ($backupStale)
             <x-ui.alert variant="warning">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <span>Belum ada backup sukses dalam {{ $backupStaleDays }} hari terakhir.</span>
+                    <span>Belum ada cadangan berhasil dalam {{ $backupStaleDays }} hari terakhir.</span>
                     <a href="{{ route('admin.backups.index') }}" class="font-medium underline underline-offset-4">
-                        Kelola backup
+                        Kelola cadangan
                     </a>
                 </div>
             </x-ui.alert>

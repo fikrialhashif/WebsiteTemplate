@@ -38,7 +38,7 @@ class ChecklistController extends Controller
 
         return redirect()
             ->route('admin.checklist.index')
-            ->with('status', __('Checklist dijalankan: :pass pass, :warning warning, :fail fail.', [
+            ->with('status', __('Daftar periksa dijalankan: :pass lulus, :warning peringatan, :fail gagal.', [
                 'pass' => $counts['pass'],
                 'warning' => $counts['warning'],
                 'fail' => $counts['fail'],
@@ -71,7 +71,7 @@ class ChecklistController extends Controller
             return redirect()->route('admin.checklist.index')->withErrors(['checklist' => $exception->getMessage()]);
         }
 
-        return redirect()->route('admin.checklist.index')->with('status', __('Item manual checklist disimpan.'));
+        return redirect()->route('admin.checklist.index')->with('status', __('Item manual daftar periksa disimpan.'));
     }
 
     public function pdf(ChecklistService $checklists): Response

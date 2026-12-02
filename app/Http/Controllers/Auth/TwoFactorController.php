@@ -132,7 +132,7 @@ class TwoFactorController extends Controller
             $this->forgetPending($request);
 
             return redirect()->route('login')->withErrors([
-                'email' => __('Sistem sedang maintenance. Hanya superadmin yang dapat masuk.'),
+                'email' => __('Sistem sedang dalam pemeliharaan. Hanya superadmin yang dapat masuk.'),
             ]);
         }
 

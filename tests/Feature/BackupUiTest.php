@@ -45,7 +45,7 @@ class BackupUiTest extends TestCase
         $this->actingAs($user)
             ->get(route('admin.backups.index'))
             ->assertOk()
-            ->assertSee('Backup database');
+            ->assertSee('Cadangan basis data');
 
         $this->actingAs($user)
             ->post(route('admin.backups.store'))

@@ -13,7 +13,7 @@
             <x-ui.input name="email" type="email" label="Email" :value="old('email')" required autofocus
                 autocomplete="username" placeholder="nama@contoh.com" />
 
-            <x-ui.input name="password" type="password" label="Password" required
+            <x-ui.input name="password" type="password" label="Kata sandi" required
                 autocomplete="current-password" placeholder="••••••••" />
 
             @if ($captchaEnabled)
@@ -42,7 +42,7 @@
         </form>
 
         <div class="mt-4 text-center text-sm">
-            <a href="{{ route('password.request') }}" class="text-primary hover:underline">Lupa password?</a>
+            <a href="{{ route('password.request') }}" class="text-primary hover:underline">Lupa kata sandi?</a>
         </div>
     </x-ui.card>
 </x-layouts.guest>

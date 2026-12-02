@@ -37,7 +37,7 @@ class EnvBackupService
         $temporary = $directory.DIRECTORY_SEPARATOR.'.tmp-'.bin2hex(random_bytes(8));
 
         if (file_put_contents($temporary, $content, LOCK_EX) !== strlen($content)) {
-            throw new RuntimeException('File environment sementara tidak dapat dibuat.');
+            throw new RuntimeException('Berkas .env sementara tidak dapat dibuat.');
         }
 
         try {
@@ -99,18 +99,18 @@ class EnvBackupService
         $path = $this->metadataPath($filename);
 
         if (! is_file($path)) {
-            throw new RuntimeException('Metadata backup environment tidak ditemukan.');
+            throw new RuntimeException('Metadata cadangan .env tidak ditemukan.');
         }
 
         $metadata = json_decode((string) file_get_contents($path), true);
 
         if (! is_array($metadata)) {
-            throw new RuntimeException('Metadata backup environment tidak valid.');
+            throw new RuntimeException('Metadata cadangan .env tidak valid.');
         }
 
         foreach (['size', 'checksum', 'content_hmac', 'key_id'] as $key) {
             if (! isset($metadata[$key])) {
-                throw new RuntimeException('Metadata backup environment tidak lengkap.');
+                throw new RuntimeException('Metadata cadangan .env tidak lengkap.');
             }
         }
 
@@ -124,7 +124,7 @@ class EnvBackupService
         $source = $this->path($filename);
 
         if (! is_file($source)) {
-            throw new RuntimeException('File backup environment tidak ditemukan.');
+            throw new RuntimeException('Berkas cadangan .env tidak ditemukan.');
         }
 
         $temporary = $this->directory().DIRECTORY_SEPARATOR.'.restore-'.bin2hex(random_bytes(8));
@@ -141,7 +141,7 @@ class EnvBackupService
             $content = file_get_contents($temporary);
 
             if ($content === false || ! hash_equals((string) $metadata['checksum'], hash('sha256', $content))) {
-                throw new RuntimeException('Checksum backup environment tidak cocok.');
+                throw new RuntimeException('Checksum cadangan .env tidak cocok.');
             }
 
             $current = $this->env->values();
@@ -150,7 +150,7 @@ class EnvBackupService
             if (! $forceKeyChange
                 && isset($current['APP_KEY'], $restored['APP_KEY'])
                 && $current['APP_KEY'] !== $restored['APP_KEY']) {
-                throw new RuntimeException('APP_KEY backup berbeda. Gunakan --force-key-change hanya jika disengaja.');
+                throw new RuntimeException('APP_KEY cadangan berbeda. Gunakan --force-key-change hanya jika disengaja.');
             }
 
             $this->env->write($content);
@@ -235,7 +235,7 @@ class EnvBackupService
         $directory = (string) config('env_editor.backup_path');
 
         if (! is_dir($directory) && ! mkdir($directory, 0700, true) && ! is_dir($directory)) {
-            throw new RuntimeException('Direktori backup environment tidak dapat dibuat.');
+            throw new RuntimeException('Direktori cadangan .env tidak dapat dibuat.');
         }
 
         return $directory;
@@ -258,7 +258,7 @@ class EnvBackupService
             json_encode($metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
             LOCK_EX,
         ) === false) {
-            throw new RuntimeException('Metadata backup environment tidak dapat disimpan.');
+            throw new RuntimeException('Metadata cadangan .env tidak dapat disimpan.');
         }
 
         @chmod($path, 0600);
@@ -267,7 +267,7 @@ class EnvBackupService
     private function assertFilename(string $filename): void
     {
         if (! preg_match('/^[A-Za-z0-9._-]+\.enc$/', $filename) || str_contains($filename, '..')) {
-            throw new RuntimeException('Nama file backup environment tidak valid.');
+            throw new RuntimeException('Nama berkas cadangan .env tidak valid.');
         }
     }
 }

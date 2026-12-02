@@ -1,9 +1,9 @@
-<x-layouts.guest title="Setup 2FA">
-    <x-ui.card title="Setup authenticator" description="Scan QR, simpan recovery codes sekali ini, lalu verifikasi.">
+<x-layouts.guest title="Pasang 2FA">
+    <x-ui.card title="Pasang aplikasi autentikator" description="Pindai kode QR, simpan kode pemulihan sekali ini, lalu verifikasi.">
         <div class="space-y-4">
             <div>{!! $inline !!}</div>
             <div class="rounded-lg border border-border p-3 text-sm">
-                <p class="font-medium">Recovery codes</p>
+                <p class="font-medium">Kode pemulihan</p>
                 @foreach ($codes as $code)
                     <code class="mr-2">{{ $code }}</code>
                 @endforeach

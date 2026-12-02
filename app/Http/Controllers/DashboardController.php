@@ -22,11 +22,11 @@ class DashboardController extends Controller
         }
 
         if ($user->can(Permission::RolesView->value)) {
-            $stats['roles'] = ['label' => __('Role'), 'value' => Role::query()->count(), 'icon' => 'heroicon-o-shield-check', 'hint' => __('Total role')];
+            $stats['roles'] = ['label' => __('Peran'), 'value' => Role::query()->count(), 'icon' => 'heroicon-o-shield-check', 'hint' => __('Total peran')];
         }
 
         if ($user->can(Permission::ActivityLogView->value)) {
-            $stats['activity'] = ['label' => __('Activity log'), 'value' => Activity::query()->count(), 'icon' => 'heroicon-o-document-text', 'hint' => __(':count dalam 24 jam', ['count' => Activity::query()->where('created_at', '>=', now()->subDay())->count()])];
+            $stats['activity'] = ['label' => __('Log aktivitas'), 'value' => Activity::query()->count(), 'icon' => 'heroicon-o-document-text', 'hint' => __(':count dalam 24 jam', ['count' => Activity::query()->where('created_at', '>=', now()->subDay())->count()])];
         }
 
         $backupStaleDays = (int) config('backup.dashboard_stale_days', 2);
@@ -37,10 +37,10 @@ class DashboardController extends Controller
             $lastBackup = (clone $successful)->latest('created_at')->first();
             $backupStale = ! $lastBackup || $lastBackup->created_at->lt(now()->subDays($backupStaleDays));
             $stats['backups'] = [
-                'label' => __('Backup'),
+                'label' => __('Cadangan'),
                 'value' => $successful->count(),
                 'icon' => 'heroicon-o-circle-stack',
-                'hint' => $lastBackup ? __('Terakhir :time', ['time' => $lastBackup->created_at->diffForHumans()]) : __('Belum ada backup sukses'),
+                'hint' => $lastBackup ? __('Terakhir :time', ['time' => $lastBackup->created_at->diffForHumans()]) : __('Belum ada cadangan berhasil'),
             ];
         }
 

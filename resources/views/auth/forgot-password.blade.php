@@ -1,8 +1,8 @@
-<x-layouts.guest title="Lupa password">
+<x-layouts.guest title="Lupa kata sandi">
     <x-ui.card>
-        <h1 class="text-xl font-semibold tracking-tight">Lupa password</h1>
+        <h1 class="text-xl font-semibold tracking-tight">Lupa kata sandi</h1>
         <p class="mt-1 text-sm text-muted-foreground">
-            Masukkan email akun Anda. Kami akan mengirim tautan untuk mengatur ulang password.
+            Masukkan email akun Anda. Kami akan mengirim tautan untuk mengatur ulang kata sandi.
         </p>
 
         @if (session('status'))
@@ -15,7 +15,7 @@
             <x-ui.input name="email" type="email" label="Email" :value="old('email')" required autofocus
                 autocomplete="username" placeholder="nama@contoh.com" />
 
-            <x-ui.button type="submit" class="w-full">Kirim tautan reset</x-ui.button>
+            <x-ui.button type="submit" class="w-full">Kirim tautan atur ulang</x-ui.button>
         </form>
 
         <div class="mt-4 text-center text-sm">

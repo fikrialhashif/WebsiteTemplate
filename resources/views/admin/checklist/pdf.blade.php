@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Go-live checklist</title>
+    <title>Daftar periksa rilis</title>
     <style>
         @page { margin: 28px; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #111827; }
@@ -24,17 +24,17 @@
     </style>
 </head>
 <body>
-    <h1>Go-live checklist</h1>
+    <h1>Daftar periksa rilis</h1>
     <p class="muted">
-        Environment: <strong>{{ $latest->environment }}</strong> &middot;
-        Dijalankan: {{ $latest->created_at->format('d M Y H:i:s') }} &middot;
+        Lingkungan: <strong>{{ $latest->environment }}</strong> &middot;
+        Dijalankan: {{ $latest->created_at->translatedFormat('d M Y H:i:s') }} &middot;
         Oleh: {{ $latest->runner?->name ?? 'Sistem' }}
     </p>
 
     <h2>Ringkasan</h2>
     <table>
         <tr>
-            @foreach (['pass' => 'Pass', 'warning' => 'Warning', 'fail' => 'Fail', 'not_applicable' => 'N/A', 'manual' => 'Manual'] as $key => $label)
+            @foreach (['pass' => 'Lulus', 'warning' => 'Peringatan', 'fail' => 'Gagal', 'not_applicable' => 'T/A', 'manual' => 'Manual'] as $key => $label)
                 <th>{{ $label }}</th>
             @endforeach
         </tr>
@@ -60,7 +60,7 @@
                 @foreach ($items as $item)
                     <tr>
                         <td>{{ $item['label'] }}</td>
-                        <td class="status {{ $item['status'] }}">{{ $item['status'] }}</td>
+                        <td class="status {{ $item['status'] }}">{{ \App\Support\Label::status($item['status']) }}</td>
                         <td>{{ $item['message'] }}</td>
                     </tr>
                 @endforeach
@@ -82,10 +82,10 @@
             @foreach ($manualItems as $item)
                 <tr>
                     <td>{{ $item['label'] }}</td>
-                    <td class="status {{ $item['status'] }}">{{ $item['status'] }}</td>
+                    <td class="status {{ $item['status'] }}">{{ \App\Support\Label::status($item['status']) }}</td>
                     <td>{{ $item['note'] ?? '-' }}</td>
                     <td>
-                        {{ $item['checked_at']?->format('d M Y H:i') ?? '-' }}
+                        {{ $item['checked_at']?->translatedFormat('d M Y H:i') ?? '-' }}
                         @if ($item['checked_by'])
                             <br>{{ $item['checked_by'] }}
                         @endif
@@ -109,7 +109,7 @@
             </tr>
         </table>
         <p class="muted">
-            Dokumen ini tidak memuat secret. Verifikasi bukti tambahan (backup, log, email uji) sebelum sign-off.
+            Dokumen ini tidak memuat rahasia. Verifikasi bukti tambahan (cadangan, log, email uji) sebelum pengesahan.
         </p>
     </div>
 </body>

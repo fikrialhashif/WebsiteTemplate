@@ -6,12 +6,12 @@
     <div class="mx-auto max-w-3xl space-y-6">
         <div>
             <h2 class="text-xl font-semibold tracking-tight">Pengaturan umum</h2>
-            <p class="mt-1 text-sm text-muted-foreground">Nama sistem dan logo yang tampil di sidebar, halaman login, dan judul halaman.</p>
+            <p class="mt-1 text-sm text-muted-foreground">Nama sistem dan logo yang tampil di sidebar, halaman masuk, dan judul halaman.</p>
         </div>
 
         @include('admin.settings._errors')
 
-        <x-ui.card title="Branding" description="Nama sistem dan logo publik. Logo tidak dienkripsi karena harus tampil tanpa login.">
+        <x-ui.card title="Identitas sistem" description="Nama sistem dan logo publik. Logo tidak dienkripsi karena harus tampil tanpa masuk.">
             <form method="POST" action="{{ route('admin.settings.branding') }}" enctype="multipart/form-data"
                 class="space-y-4">
                 @csrf
@@ -53,7 +53,7 @@
                 </div>
 
                 @if ($canEdit)
-                    <x-ui.button type="submit">Simpan branding</x-ui.button>
+                    <x-ui.button type="submit">Simpan identitas sistem</x-ui.button>
                 @endif
             </form>
         </x-ui.card>

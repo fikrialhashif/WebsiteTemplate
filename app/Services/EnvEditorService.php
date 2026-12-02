@@ -51,11 +51,11 @@ class EnvEditorService
     public function save(array $input, string $expectedHash, User $user, array $deleteKeys = [], bool $allowEmptyDatabase = false): array
     {
         if ($this->pending->exists()) {
-            throw new RuntimeException('Selesaikan atau rollback perubahan environment yang masih pending terlebih dahulu.');
+            throw new RuntimeException('Selesaikan atau batalkan perubahan .env yang masih tertunda terlebih dahulu.');
         }
 
         if (! hash_equals($this->env->hash(), $expectedHash)) {
-            throw new RuntimeException('File environment telah berubah. Muat ulang halaman.');
+            throw new RuntimeException('Berkas .env telah berubah. Muat ulang halaman.');
         }
 
         $current = $this->env->values();
@@ -64,7 +64,7 @@ class EnvEditorService
         $changedKeys = $this->changedKeys($current, $changes);
 
         if ($changedKeys === []) {
-            throw new InvalidArgumentException('Tidak ada perubahan environment.');
+            throw new InvalidArgumentException('Tidak ada perubahan .env.');
         }
 
         $candidate = $current;
@@ -145,7 +145,7 @@ class EnvEditorService
         }
 
         if ($this->pending->isExpired()) {
-            throw new RuntimeException('Perubahan environment sudah kedaluwarsa. Jalankan rollback.');
+            throw new RuntimeException('Perubahan .env sudah kedaluwarsa. Jalankan pembatalan.');
         }
 
         $filename = (string) ($pending['before_backup'] ?? '');
@@ -169,7 +169,7 @@ class EnvEditorService
         $filename = (string) ($pending['before_backup'] ?? '');
 
         if ((int) ($pending['user_id'] ?? 0) !== $user->id) {
-            throw new RuntimeException('Rollback harus dilakukan oleh pengguna yang menyimpan perubahan.');
+            throw new RuntimeException('Pembatalan harus dilakukan oleh pengguna yang menyimpan perubahan.');
         }
 
         $this->backups->restore($filename, true);
@@ -213,7 +213,7 @@ class EnvEditorService
     {
         foreach ($deleteKeys as $key) {
             if (! $this->env->isAllowed($key)) {
-                throw new InvalidArgumentException("Key {$key} tidak boleh dihapus melalui editor.");
+                throw new InvalidArgumentException("Kunci {$key} tidak boleh dihapus melalui editor.");
             }
         }
 

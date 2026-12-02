@@ -48,7 +48,7 @@
                                 <td class="px-6 py-4">
                                     <div class="flex flex-wrap gap-1">
                                         @if ($menu->is_core)
-                                            <x-ui.badge variant="warning">Core</x-ui.badge>
+                                            <x-ui.badge variant="warning">Inti</x-ui.badge>
                                         @endif
 
                                         <x-ui.badge :variant="$menu->is_visible ? 'success' : 'secondary'">

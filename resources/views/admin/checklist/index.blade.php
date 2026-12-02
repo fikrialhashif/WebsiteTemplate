@@ -9,25 +9,25 @@
     $canManage = auth()->user()->can(\App\Enums\Permission::ChecklistManage->value);
 @endphp
 
-<x-layouts.app title="Go-live checklist">
+<x-layouts.app title="Daftar periksa rilis">
     <div class="space-y-6">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-                <h2 class="text-xl font-semibold tracking-tight">Go-live checklist</h2>
+                <h2 class="text-xl font-semibold tracking-tight">Daftar periksa rilis</h2>
                 <p class="mt-1 max-w-2xl text-sm text-muted-foreground">
-                    Checklist dijalankan manual lewat tombol, bukan saat halaman dibuka. Profil environment:
+                    Daftar periksa dijalankan manual lewat tombol, bukan saat halaman dibuka. Profil lingkungan:
                     <span class="font-medium">{{ $environment }}</span>.
                 </p>
             </div>
 
             <div class="flex flex-wrap gap-2">
                 @if ($latest)
-                    <x-ui.button variant="outline" :href="route('admin.checklist.pdf')">Unduh sign-off PDF</x-ui.button>
+                    <x-ui.button variant="outline" :href="route('admin.checklist.pdf')">Unduh PDF pengesahan</x-ui.button>
                 @endif
 
                 <form method="POST" action="{{ route('admin.checklist.run') }}">
                     @csrf
-                    <x-ui.button type="submit">Jalankan checklist</x-ui.button>
+                    <x-ui.button type="submit">Jalankan daftar periksa</x-ui.button>
                 </form>
             </div>
         </div>
@@ -44,12 +44,12 @@
 
         @if (in_array($environment, ['local', 'testing'], true))
             <x-ui.alert variant="info">
-                Profil local/testing bersifat informasional. Heartbeat dan pemeriksaan URL publik tidak dianggap kegagalan final.
+                Profil lokal/pengujian bersifat informasional. Detak dan pemeriksaan URL publik tidak dianggap kegagalan final.
             </x-ui.alert>
         @endif
 
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            @foreach (['pass' => 'Pass', 'warning' => 'Warning', 'fail' => 'Fail', 'not_applicable' => 'N/A', 'manual' => 'Manual'] as $key => $label)
+            @foreach (['pass' => 'Lulus', 'warning' => 'Peringatan', 'fail' => 'Gagal', 'not_applicable' => 'T/A', 'manual' => 'Manual'] as $key => $label)
                 <x-ui.card bodyClass="p-4">
                     <p class="text-xs tracking-wide text-muted-foreground uppercase">{{ $label }}</p>
                     <p class="mt-1 text-2xl font-semibold">{{ $counts[$key] }}</p>
@@ -59,9 +59,9 @@
 
         <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <x-ui.card title="Hasil otomatis"
-                :description="$latest ? 'Terakhir dijalankan '.$latest->created_at->format('d M Y H:i:s') : 'Belum pernah dijalankan.'">
+                :description="$latest ? 'Terakhir dijalankan '.$latest->created_at->translatedFormat('d M Y H:i:s') : 'Belum pernah dijalankan.'">
                 @if (! $latest)
-                    <p class="text-sm text-muted-foreground">Jalankan checklist untuk membuat hasil pertama.</p>
+                    <p class="text-sm text-muted-foreground">Jalankan daftar periksa untuk membuat hasil pertama.</p>
                 @else
                     <div class="space-y-6">
                         @foreach ($results as $group => $items)
@@ -74,7 +74,7 @@
                                                 <p class="text-sm font-medium">{{ $item['label'] }}</p>
                                                 <p class="mt-1 text-xs text-muted-foreground">{{ $item['message'] }}</p>
                                             </div>
-                                            <x-ui.badge :variant="$variant($item['status'])">{{ $item['status'] }}</x-ui.badge>
+                                            <x-ui.badge :variant="$variant($item['status'])">{{ \App\Support\Label::status($item['status']) }}</x-ui.badge>
                                         </div>
                                     @endforeach
                                 </div>
@@ -85,7 +85,7 @@
             </x-ui.card>
 
             <div class="space-y-4">
-                <x-ui.card title="Heartbeat">
+                <x-ui.card title="Detak sistem">
                     <dl class="space-y-3">
                         @foreach ($heartbeat as $source => $status)
                             <div class="flex items-center justify-between gap-3">
@@ -96,7 +96,7 @@
                                     </dd>
                                 </div>
                                 <x-ui.badge :variant="$status['fresh'] ? 'success' : 'warning'">
-                                    {{ $status['fresh'] ? 'fresh' : 'stale' }}
+                                    {{ \App\Support\Label::status($status['fresh'] ? 'fresh' : 'stale') }}
                                 </x-ui.badge>
                             </div>
                         @endforeach
@@ -115,25 +115,25 @@
                                         <p class="text-sm font-medium">{{ $item['label'] }}</p>
                                         <p class="mt-1 text-xs text-muted-foreground">{{ $item['description'] }}</p>
                                     </div>
-                                    <x-ui.badge :variant="$variant($item['status'])">{{ $item['status'] }}</x-ui.badge>
+                                    <x-ui.badge :variant="$variant($item['status'])">{{ \App\Support\Label::status($item['status']) }}</x-ui.badge>
                                 </div>
 
                                 @if ($item['checked_at'])
                                     <p class="text-xs text-muted-foreground">
                                         {{ $item['checked_by'] ?? 'Pengguna' }} &middot;
-                                        {{ $item['checked_at']->format('d M Y H:i') }}
+                                        {{ $item['checked_at']->translatedFormat('d M Y H:i') }}
                                     </p>
                                 @endif
 
                                 @if ($canManage)
                                     <select name="status" class="input">
-                                        @foreach (['manual' => 'Belum', 'pass' => 'Pass', 'fail' => 'Fail', 'not_applicable' => 'N/A'] as $value => $label)
+                                        @foreach (['manual' => 'Belum', 'pass' => 'Lulus', 'fail' => 'Gagal', 'not_applicable' => 'T/A'] as $value => $label)
                                             <option value="{{ $value }}" @selected($item['status'] === $value)>{{ $label }}</option>
                                         @endforeach
                                     </select>
 
                                     <textarea name="note" rows="2" class="input"
-                                        placeholder="Catatan (tanpa secret)">{{ $item['note'] }}</textarea>
+                                        placeholder="Catatan (tanpa rahasia)">{{ $item['note'] }}</textarea>
 
                                     <x-ui.button type="submit" variant="outline" size="sm">Simpan</x-ui.button>
                                 @endif

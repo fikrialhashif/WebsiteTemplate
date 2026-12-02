@@ -34,8 +34,8 @@ class LoginEnumerationTest extends TestCase
         $locked = $this->from('/login')->post('/login', ['email' => $user->email, 'password' => 'tebakan']);
         $unknown = $this->from('/login')->post('/login', ['email' => 'tidak-ada@example.test', 'password' => 'tebakan']);
 
-        $unknown->assertSessionHasErrors(['email' => 'Email atau password salah.']);
-        $locked->assertSessionHasErrors(['email' => 'Email atau password salah.']);
+        $unknown->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.']);
+        $locked->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.']);
     }
 
     public function test_unknown_email_still_runs_a_password_hash_check(): void

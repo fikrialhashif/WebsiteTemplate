@@ -10,7 +10,7 @@
         <div>
             <h2 class="text-xl font-semibold tracking-tight">Berkas</h2>
             <p class="mt-1 max-w-2xl text-sm text-muted-foreground">
-                Setiap berkas dienkripsi sebelum disimpan; nama aslinya juga terenkripsi di database. Halaman ini adalah contoh pemakaian <code>UploadService</code>.
+                Setiap berkas dienkripsi sebelum disimpan; nama aslinya juga terenkripsi di basis data. Halaman ini adalah contoh pemakaian <code>UploadService</code>.
             </p>
         </div>
 
@@ -49,7 +49,7 @@
                                     <p class="mt-1 text-xs text-muted-foreground">{{ $file->mime }}</p>
                                 </td>
                                 <td class="px-6 py-4 text-muted-foreground">{{ \App\Support\Format::bytes($file->size) }}</td>
-                                <td class="px-6 py-4 text-muted-foreground">{{ $file->created_at?->format('d M Y H:i') }}</td>
+                                <td class="px-6 py-4 text-muted-foreground">{{ $file->created_at?->translatedFormat('d M Y H:i') }}</td>
                                 <td class="px-6 py-4">
                                     <div class="flex justify-end gap-2">
                                         @if ($canDownload)

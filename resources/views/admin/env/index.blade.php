@@ -1,4 +1,4 @@
-<x-layouts.app title="Editor environment">
+<x-layouts.app title="Editor .env">
     @php
         $production = $environment === 'production';
         $fieldGroups = [
@@ -20,9 +20,9 @@
     <div class="space-y-6">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-                <h2 class="text-xl font-semibold tracking-tight">Editor environment</h2>
+                <h2 class="text-xl font-semibold tracking-tight">Editor .env</h2>
                 <p class="mt-1 max-w-2xl text-sm text-muted-foreground">
-                    Perubahan disimpan ke file environment, divalidasi, lalu harus dikonfirmasi sebelum menjadi last-known-good.
+                    Perubahan disimpan ke berkas .env, divalidasi, lalu harus dikonfirmasi sebelum menjadi konfigurasi terakhir yang berfungsi.
                 </p>
             </div>
 
@@ -49,30 +49,30 @@
 
         @if (session('changed_keys'))
             <x-ui.alert variant="info">
-                Key berubah:
+                Kunci berubah:
                 <span class="font-mono text-xs">{{ implode(', ', session('changed_keys')) }}</span>
             </x-ui.alert>
         @endif
 
         @if (session('env_restore_changed_keys'))
             <x-ui.alert variant="info">
-                Key berubah setelah restore:
+                Kunci berubah setelah pemulihan:
                 <span class="font-mono text-xs">{{ implode(', ', session('env_restore_changed_keys')) ?: 'tidak ada' }}</span>
             </x-ui.alert>
         @endif
 
         @if ($environment === 'local')
             <x-ui.alert variant="warning">
-                Anda menjalankan editor di environment local. Salin file <code>.env</code> sebelum menyimpan perubahan.
+                Anda menjalankan editor di lingkungan lokal. Salin berkas <code>.env</code> sebelum menyimpan perubahan.
             </x-ui.alert>
         @endif
 
         @if ($pending)
             <x-ui.card title="Menunggu konfirmasi"
-                description="Konfirmasi harus dilakukan oleh pengguna yang menyimpan perubahan. Tanpa konfirmasi, sistem akan rollback otomatis.">
+                description="Konfirmasi harus dilakukan oleh pengguna yang menyimpan perubahan. Tanpa konfirmasi, sistem akan membatalkannya otomatis.">
                 <div class="space-y-4">
                     <div>
-                        <p class="text-sm font-medium">Key berubah</p>
+                        <p class="text-sm font-medium">Kunci berubah</p>
                         <div class="mt-2 flex flex-wrap gap-1">
                             @foreach ($pending['changed_keys'] as $key)
                                 <x-ui.badge variant="secondary">{{ $key }}</x-ui.badge>
@@ -82,7 +82,7 @@
 
                     <p class="text-sm text-muted-foreground">
                         Kedaluwarsa:
-                        <span class="font-medium">{{ $pending['expires_at']?->format('d M Y H:i:s') ?? '-' }}</span>
+                        <span class="font-medium">{{ $pending['expires_at']?->translatedFormat('d M Y H:i:s') ?? '-' }}</span>
                     </p>
 
                     <div class="flex flex-wrap gap-2">
@@ -93,7 +93,7 @@
 
                         <form method="POST" action="{{ route('admin.env.rollback') }}">
                             @csrf
-                            <x-ui.button type="submit" variant="danger">Rollback sekarang</x-ui.button>
+                            <x-ui.button type="submit" variant="danger">Batalkan sekarang</x-ui.button>
                         </form>
                     </div>
                 </div>
@@ -136,14 +136,14 @@
                                 <input type="checkbox" name="allow_empty_database" value="1"
                                     class="mt-0.5 size-4 rounded border-border text-primary focus:ring-ring"
                                     @disabled(! $canEdit)>
-                                Izinkan database kosong (tanpa tabel <code>migrations</code>/<code>users</code>).
+                                Izinkan basis data kosong (tanpa tabel <code>migrations</code>/<code>users</code>).
                             </label>
                         @endif
                     </x-ui.card>
                 @endforeach
 
                 <x-ui.card title="Runtime terkunci"
-                    description="Key berikut tidak dapat diubah dari editor karena memengaruhi proses aplikasi dan sesi.">
+                    description="Kunci berikut tidak dapat diubah dari editor karena memengaruhi proses aplikasi dan sesi.">
                     <dl class="grid gap-3 sm:grid-cols-2">
                         @foreach ($locked as $key)
                             <div>
@@ -163,23 +163,23 @@
                 @if ($canEdit)
                     <div class="flex flex-wrap gap-2">
                         <x-ui.button type="submit">Simpan dan uji</x-ui.button>
-                        <x-ui.button variant="outline" :href="route('admin.checklist.index')">Buka checklist</x-ui.button>
+                        <x-ui.button variant="outline" :href="route('admin.checklist.index')">Buka daftar periksa</x-ui.button>
                     </div>
                 @endif
             </form>
         @endif
 
         @if (! $pending)
-            <x-ui.card title="Restore backup environment"
-                description="Restore membuat backup pre-restore terlebih dahulu. File backup disimpan terenkripsi.">
+            <x-ui.card title="Pemulihan cadangan .env"
+                description="Pemulihan membuat cadangan pra-pemulihan terlebih dahulu. Berkas cadangan disimpan terenkripsi.">
                 @if ($backups->isEmpty())
-                    <p class="text-sm text-muted-foreground">Belum ada backup environment tercatat.</p>
+                    <p class="text-sm text-muted-foreground">Belum ada cadangan .env tercatat.</p>
                 @else
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm">
                             <thead class="border-b border-border text-xs tracking-wide text-muted-foreground uppercase">
                                 <tr>
-                                    <th class="py-3 pr-4 font-medium">File</th>
+                                    <th class="py-3 pr-4 font-medium">Berkas</th>
                                     <th class="py-3 pr-4 font-medium">Alasan</th>
                                     <th class="py-3 pr-4 font-medium">Dibuat</th>
                                     <th class="py-3 font-medium"></th>
@@ -191,12 +191,12 @@
                                         <td class="py-4 pr-4">
                                             <p class="font-mono text-xs break-all">{{ $backup->filename }}</p>
                                             @if ($backup->is_last_known_good)
-                                                <x-ui.badge variant="success" class="mt-1">Last-known-good</x-ui.badge>
+                                                <x-ui.badge variant="success" class="mt-1">Konfigurasi terakhir yang berfungsi</x-ui.badge>
                                             @endif
                                         </td>
                                         <td class="py-4 pr-4 text-muted-foreground">{{ $backup->reason }}</td>
                                         <td class="py-4 pr-4 text-muted-foreground">
-                                            {{ $backup->created_at?->format('d M Y H:i') }}
+                                            {{ $backup->created_at?->translatedFormat('d M Y H:i') }}
                                         </td>
                                         <td class="py-4">
                                             @if ($canRestore)
@@ -207,7 +207,7 @@
                                                     @if ($production)
                                                         <input name="confirm_environment" placeholder="Ketik production"
                                                             class="input input-sm" required>
-                                                        <input name="confirm_filename" placeholder="Ketik nama file"
+                                                        <input name="confirm_filename" placeholder="Ketik nama berkas"
                                                             class="input input-sm" required>
                                                     @endif
 
@@ -217,7 +217,7 @@
                                                         Izinkan APP_KEY berubah
                                                     </label>
 
-                                                    <x-ui.button type="submit" variant="outline" size="sm">Restore</x-ui.button>
+                                                    <x-ui.button type="submit" variant="outline" size="sm">Pulihkan</x-ui.button>
                                                 </form>
                                             @endif
                                         </td>

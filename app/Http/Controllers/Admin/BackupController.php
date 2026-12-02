@@ -45,7 +45,7 @@ class BackupController extends Controller
 
         return redirect()
             ->route('admin.backups.show', $backup)
-            ->with('status', __('Backup dikirim ke antrean.'));
+            ->with('status', __('Cadangan dikirim ke antrean.'));
     }
 
     public function show(Backup $backup): View
@@ -79,7 +79,7 @@ class BackupController extends Controller
         } catch (Throwable) {
             @unlink($sqlPath);
 
-            return back()->withErrors(['backup' => __('Backup tidak dapat didekripsi atau gagal diverifikasi.')]);
+            return back()->withErrors(['backup' => __('Cadangan tidak dapat didekripsi atau gagal diverifikasi.')]);
         }
 
         Audit::log('backup.downloaded', [

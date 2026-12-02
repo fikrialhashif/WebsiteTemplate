@@ -94,7 +94,7 @@ class TwoFactorActivationTest extends TestCase
         $this->actingAs($user)->post(route('two-factor.enable'), ['password' => 'password'])
             ->assertRedirect(route('two-factor.setup'));
 
-        $this->actingAs($user)->get(route('two-factor.setup'))->assertOk()->assertSee('Setup authenticator');
+        $this->actingAs($user)->get(route('two-factor.setup'))->assertOk()->assertSee('Pasang aplikasi autentikator');
 
         $secret = decrypt($user->refresh()->two_factor_secret);
         $code = app(Google2FA::class)->getCurrentOtp($secret);

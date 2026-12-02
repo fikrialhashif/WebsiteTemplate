@@ -49,7 +49,7 @@ class SettingsTest extends TestCase
 
         $this->actingAs($user)->get(route('admin.settings.index'))
             ->assertSee('Periksa kembali nilai pengaturan:')
-            ->assertSee('max login attempts');
+            ->assertSee('Batas percobaan gagal');
     }
 
     public function test_settings_page_links_to_active_sessions(): void

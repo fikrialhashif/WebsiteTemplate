@@ -22,34 +22,53 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-background text-foreground">
-    <div class="relative flex min-h-screen flex-col items-center justify-center px-4 py-12">
-        <div class="absolute top-4 right-4">
-            @include('partials.theme-toggle')
-        </div>
-
-        <div class="mb-8 flex items-center gap-3">
-            @if ($brandLogo)
-                <img src="{{ $brandLogo }}" alt="Logo {{ $brandName }}"
-                    class="size-10 rounded-xl border border-border object-cover shadow-sm">
-            @else
-                <div class="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-                    <x-heroicon-o-cube class="size-6" />
-                </div>
-            @endif
-
-            <div>
+    <div class="min-h-screen lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <aside class="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-muted/40 p-12 lg:flex">
+            <div class="flex items-center gap-3">
+                @if ($brandLogo)
+                    <img src="{{ $brandLogo }}" alt="Logo {{ $brandName }}" class="size-10 rounded-xl border border-border object-cover">
+                @else
+                    <div class="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
+                        <x-heroicon-o-cube class="size-6" />
+                    </div>
+                @endif
                 <p class="text-lg font-semibold">{{ $brandName }}</p>
-                <p class="text-xs text-muted-foreground">Templat situs web yang dapat dipakai ulang</p>
             </div>
-        </div>
 
-        <div class="w-full max-w-md">
-            {{ $slot }}
-        </div>
+            <div class="max-w-md">
+                <h2 class="text-3xl font-semibold tracking-tight text-balance">Satu panel untuk mengelola pengguna, akses, dan data.</h2>
+                <ul class="mt-8 space-y-4 text-sm text-muted-foreground">
+                    <li class="flex gap-3"><x-heroicon-o-shield-check class="mt-0.5 size-5 shrink-0 text-primary" />Hak akses per peran, lengkap dengan verifikasi dua langkah.</li>
+                    <li class="flex gap-3"><x-heroicon-o-lock-closed class="mt-0.5 size-5 shrink-0 text-primary" />Cadangan dan berkas terenkripsi, dapat dipulihkan kapan saja.</li>
+                    <li class="flex gap-3"><x-heroicon-o-document-text class="mt-0.5 size-5 shrink-0 text-primary" />Setiap perubahan penting tercatat di log aktivitas.</li>
+                </ul>
+            </div>
 
-        <p class="mt-8 text-xs text-muted-foreground">
-            &copy; {{ date('Y') }} {{ $brandName }}
-        </p>
+            <p class="text-xs text-muted-foreground">&copy; {{ date('Y') }} {{ $brandName }}</p>
+        </aside>
+
+        <div class="relative flex min-h-screen flex-col items-center justify-center px-4 py-12">
+            <div class="absolute top-4 right-4">
+                @include('partials.theme-toggle')
+            </div>
+
+            <div class="mb-8 flex items-center gap-3 lg:hidden">
+                @if ($brandLogo)
+                    <img src="{{ $brandLogo }}" alt="Logo {{ $brandName }}" class="size-10 rounded-xl border border-border object-cover shadow-sm">
+                @else
+                    <div class="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+                        <x-heroicon-o-cube class="size-6" />
+                    </div>
+                @endif
+                <p class="text-lg font-semibold">{{ $brandName }}</p>
+            </div>
+
+            <div class="page-enter w-full max-w-md">
+                {{ $slot }}
+            </div>
+
+            <p class="mt-8 text-xs text-muted-foreground lg:hidden">&copy; {{ date('Y') }} {{ $brandName }}</p>
+        </div>
     </div>
 </body>
 </html>

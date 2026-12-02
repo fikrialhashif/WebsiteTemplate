@@ -33,7 +33,7 @@
         <x-ui.card bodyClass="p-0">
             <div class="overflow-x-auto">
                 <table class="responsive-table w-full text-left text-sm">
-                    <thead class="border-b border-border bg-muted/50 text-xs tracking-wide text-muted-foreground uppercase">
+                    <thead class="border-b border-border bg-muted/50 text-xs text-muted-foreground">
                         <tr>
                             <th class="px-6 py-3 font-medium">Nama</th>
                             <th class="px-6 py-3 font-medium">Ukuran</th>

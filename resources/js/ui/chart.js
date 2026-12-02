@@ -29,6 +29,10 @@ export default function initChart(el) {
         fontFamily: 'inherit',
     };
 
+    if (options.xaxis) {
+        options.xaxis.labels = { rotate: 0, hideOverlappingLabels: true, ...options.xaxis.labels };
+    }
+
     options.theme = { mode: isDark() ? 'dark' : 'light' };
     options.colors = options.colors ?? resolveColors(tokens);
     options.grid = { ...options.grid, borderColor: toHex(token('--border')) };

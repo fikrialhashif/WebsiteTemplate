@@ -322,9 +322,7 @@ input[type='color'].input {
         margin-bottom: 0.125rem;
         font-size: 0.6875rem;
         font-weight: 500;
-        letter-spacing: 0.05em;
         color: var(--muted-foreground);
-        text-transform: uppercase;
     }
 
     .responsive-table td[data-label='']::before {
@@ -385,4 +383,13 @@ kbd {
         transition: none;
         transform: none;
     }
+}
+
+/* Tabel: header sticky di dalam wadah gulir, kolom angka rata. */
+.card table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: color-mix(in oklab, var(--muted) 70%, var(--surface));
+    white-space: nowrap;
 }

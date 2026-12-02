@@ -51,7 +51,7 @@
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             @foreach (['pass' => 'Lulus', 'warning' => 'Peringatan', 'fail' => 'Gagal', 'not_applicable' => 'T/A', 'manual' => 'Manual'] as $key => $label)
                 <x-ui.card bodyClass="p-4">
-                    <p class="text-xs tracking-wide text-muted-foreground uppercase">{{ $label }}</p>
+                    <p class="text-xs text-muted-foreground">{{ $label }}</p>
                     <p class="mt-1 text-2xl font-semibold">{{ $counts[$key] }}</p>
                 </x-ui.card>
             @endforeach

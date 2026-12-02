@@ -42,7 +42,7 @@
         @if ($charts)
             <div class="grid gap-6 lg:grid-cols-3">
                 @foreach ($charts as $chart)
-                    <x-ui.card :title="$chart['title']" :description="$chart['description']" class="{{ $chart['span'] }}">
+                    <x-ui.card :title="$chart['title']" :description="$chart['description']" class="min-w-0 {{ $chart['span'] }}">
                         @if (! empty($chart['empty']))
                             <p class="py-10 text-center text-sm text-muted-foreground">{{ $chart['empty'] }}</p>
                         @else

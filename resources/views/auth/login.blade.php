@@ -13,8 +13,15 @@
             <x-ui.input name="email" type="email" label="Email" :value="old('email')" required autofocus
                 autocomplete="username" placeholder="nama@contoh.com" />
 
-            <x-ui.input name="password" type="password" label="Kata sandi" required
-                autocomplete="current-password" placeholder="••••••••" />
+            <div x-data="{ show: false }" class="relative">
+                <x-ui.input name="password" ::type="show ? 'text' : 'password'" type="password" label="Kata sandi" required
+                    autocomplete="current-password" placeholder="••••••••" class="pr-10" />
+                <button type="button" @click="show = ! show" :aria-label="show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
+                    class="absolute right-2 top-[2.1rem] rounded p-1 text-muted-foreground transition-colors hover:text-foreground">
+                    <x-heroicon-o-eye class="size-5" x-show="! show" />
+                    <x-heroicon-o-eye-slash class="size-5" x-show="show" x-cloak />
+                </button>
+            </div>
 
             @if ($captchaEnabled)
                 <div class="space-y-3">
@@ -38,7 +45,7 @@
                 Ingat saya
             </label>
 
-            <x-ui.button type="submit" class="w-full">Masuk</x-ui.button>
+            <x-ui.button type="submit" class="w-full" x-data x-on:click="$el.form.checkValidity() && setTimeout(() => $el.classList.add('opacity-70'), 0)">Masuk</x-ui.button>
         </form>
 
         <div class="mt-4 text-center text-sm">

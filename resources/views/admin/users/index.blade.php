@@ -17,7 +17,7 @@
         <x-ui.card bodyClass="p-0">
             <div class="overflow-x-auto">
                 <table class="responsive-table w-full text-left text-sm">
-                    <thead class="border-b border-border bg-muted/50 text-xs tracking-wide text-muted-foreground uppercase">
+                    <thead class="border-b border-border bg-muted/50 text-xs text-muted-foreground">
                         <tr>
                             <th class="px-6 py-3 font-medium">Pengguna</th>
                             <th class="px-6 py-3 font-medium">Peran</th>
@@ -30,8 +30,13 @@
                         @forelse ($users as $user)
                             <tr>
                                 <td class="px-6 py-4">
-                                    <p class="font-medium">{{ $user->name }}</p>
-                                    <p class="text-xs text-muted-foreground">{{ $user->email }}</p>
+                                    <div class="flex items-center gap-3">
+                                        <span class="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">{{ strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                                        <div class="min-w-0">
+                                            <p class="truncate font-medium">{{ $user->name }}</p>
+                                            <p class="truncate text-xs text-muted-foreground">{{ $user->email }}</p>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td class="px-6 py-4">
                                     <x-ui.badge variant="secondary">{{ $user->role?->name ?? 'Tanpa role' }}</x-ui.badge>

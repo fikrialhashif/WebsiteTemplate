@@ -147,7 +147,7 @@
                     <dl class="grid gap-3 sm:grid-cols-2">
                         @foreach ($locked as $key)
                             <div>
-                                <dt class="text-xs tracking-wide text-muted-foreground uppercase">{{ $key }}</dt>
+                                <dt class="text-xs text-muted-foreground">{{ $key }}</dt>
                                 <dd class="mt-1 font-mono text-sm break-all">
                                     @if (in_array($key, $secretKeys, true))
                                         Tersimpan (disembunyikan)
@@ -177,7 +177,7 @@
                 @else
                     <div class="overflow-x-auto">
                         <table class="responsive-table w-full text-left text-sm">
-                            <thead class="border-b border-border text-xs tracking-wide text-muted-foreground uppercase">
+                            <thead class="border-b border-border text-xs text-muted-foreground">
                                 <tr>
                                     <th class="py-3 pr-4 font-medium">Berkas</th>
                                     <th class="py-3 pr-4 font-medium">Alasan</th>

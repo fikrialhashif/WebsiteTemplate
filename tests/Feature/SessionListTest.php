@@ -45,4 +45,17 @@ class SessionListTest extends TestCase
         $this->assertCount(2, $response->viewData('sessions'));
         $response->assertSee($other->name)->assertSee($other->email)->assertSee('Percobaan gagal: 2');
     }
+
+    public function test_recent_sessions_show_as_active_and_revoking_asks_for_confirmation(): void
+    {
+        $admin = $this->user(['dashboard.view', 'settings.view', 'settings.update']);
+        $this->seedSession('sesi-baru', $admin->id);
+        $this->seedSession('lama', $admin->id);
+        DB::table('sessions')->where('id', 'lama')->update(['last_activity' => now()->subDays(2)->getTimestamp()]);
+
+        $html = $this->actingAs($admin)->get(route('admin.sessions.index'))->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($html, 'Aktif sekarang'));
+        $this->assertStringContainsString('data-confirm="Cabut semua sesi lain', $html);
+    }
 }

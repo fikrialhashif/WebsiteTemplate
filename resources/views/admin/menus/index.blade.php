@@ -8,7 +8,7 @@
             <div>
                 <h2 class="text-xl font-semibold tracking-tight">Menu navigasi</h2>
                 <p class="mt-1 text-sm text-muted-foreground">
-                    Urutkan menu sidebar. Menu core tetap tampil dan tidak dapat disembunyikan.
+                    Urutkan menu sidebar dengan tombol panah. Menu inti tetap tampil dan tidak dapat disembunyikan.
                 </p>
             </div>
 
@@ -33,11 +33,11 @@
                     </thead>
                     <tbody class="divide-y divide-border">
                         @foreach ($menus as $menu)
-                            <tr>
-                                <td class="px-6 py-4 text-muted-foreground">{{ $menu->sort_order }}</td>
+                            <tr class="{{ $menu->is_visible ? '' : 'opacity-60' }}">
+                                <td class="px-6 py-4 font-mono text-xs text-muted-foreground tabular-nums">{{ $menu->sort_order }}</td>
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-2">
-                                        <x-dynamic-component :component="$menu->icon" class="size-4 text-muted-foreground" />
+                                        <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><x-dynamic-component :component="$menu->icon" class="size-4" /></span>
                                         <div>
                                             <p class="font-medium">{{ $menu->label }}</p>
                                             <p class="text-xs text-muted-foreground">{{ $menu->route }}</p>
@@ -57,26 +57,30 @@
                                     </div>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <div class="flex flex-wrap items-center justify-end gap-2">
+                                    <div class="flex items-center justify-end gap-1">
                                         @if ($canEdit)
-                                            <form method="POST" action="{{ route('admin.menus.move', [$menu, 'up']) }}">
-                                                @csrf
-                                                <x-ui.button type="submit" variant="outline" size="sm">Naik</x-ui.button>
-                                            </form>
-
-                                            <form method="POST" action="{{ route('admin.menus.move', [$menu, 'down']) }}">
-                                                @csrf
-                                                <x-ui.button type="submit" variant="outline" size="sm">Turun</x-ui.button>
-                                            </form>
+                                            @foreach (['up' => ['Naik', 'heroicon-o-arrow-up'], 'down' => ['Turun', 'heroicon-o-arrow-down']] as $direction => [$text, $icon])
+                                                <form method="POST" action="{{ route('admin.menus.move', [$menu, $direction]) }}">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-ghost btn-sm px-2" title="{{ $text }}" aria-label="{{ $text }}: {{ $menu->label }}">
+                                                        <x-dynamic-component :component="$icon" class="size-4" />
+                                                    </button>
+                                                </form>
+                                            @endforeach
 
                                             @if (! $menu->is_core)
-                                                <form method="POST" action="{{ route('admin.menus.toggle', $menu) }}">
+                                                <form method="POST" action="{{ route('admin.menus.toggle', $menu) }}" class="ml-2">
                                                     @csrf
                                                     @method('PATCH')
-                                                    <x-ui.button type="submit" variant="outline" size="sm">
+                                                    <button type="submit" class="btn btn-outline btn-sm">
+                                                        <x-dynamic-component :component="$menu->is_visible ? 'heroicon-o-eye-slash' : 'heroicon-o-eye'" class="size-4" />
                                                         {{ $menu->is_visible ? 'Sembunyikan' : 'Tampilkan' }}
-                                                    </x-ui.button>
+                                                    </button>
                                                 </form>
+                                            @else
+                                                <span class="ml-2 inline-flex items-center gap-1 text-xs text-muted-foreground" title="Menu inti selalu tampil">
+                                                    <x-heroicon-o-lock-closed class="size-4" />Terkunci
+                                                </span>
                                             @endif
                                         @else
                                             <span class="text-xs text-muted-foreground">—</span>

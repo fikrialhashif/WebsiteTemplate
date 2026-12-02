@@ -7,7 +7,8 @@
                     Sesi aktif: {{ $sessions->count() }} · Percobaan gagal: {{ $failedAttempts }}
                 </p>
             </div>
-            <form method="POST" action="{{ route('admin.sessions.destroy-others') }}">
+            <form method="POST" action="{{ route('admin.sessions.destroy-others') }}"
+                data-confirm="Cabut semua sesi lain milik akun Anda? Perangkat lain akan keluar dan harus masuk lagi.">
                 @csrf
                 @method('DELETE')
                 <x-ui.button type="submit" variant="outline">Cabut sesi lain</x-ui.button>
@@ -27,12 +28,45 @@
                     </thead>
                     <tbody class="divide-y divide-border">
                         @foreach ($sessions as $session)
+                            @php
+                                $lastSeen = \Illuminate\Support\Carbon::createFromTimestamp($session->last_activity, config('app.timezone'));
+                                $isCurrent = $session->id === session()->getId();
+                                $isActive = $lastSeen->gt(now()->subMinutes(5));
+                            @endphp
                             <tr>
-                                <td class="px-6 py-4"><p class="font-medium">{{ $session->name }}</p><p class="text-xs text-muted-foreground">{{ $session->email }}</p></td>
-                                <td class="px-6 py-4">{{ $session->client['browser'] }} / {{ $session->client['os'] }}</td>
-                                <td class="px-6 py-4">{{ $session->ip_address }}</td>
-                                <td class="px-6 py-4">{{ \Illuminate\Support\Carbon::createFromTimestamp($session->last_activity, config('app.timezone'))->translatedFormat('d M Y H:i') }}</td>
-                                <td class="px-6 py-4">{{ $session->failed_login_attempts }}</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <p class="font-medium">{{ $session->name }}</p>
+                                        @if ($isCurrent)
+                                            <x-ui.badge variant="primary">Sesi ini</x-ui.badge>
+                                        @endif
+                                    </div>
+                                    <p class="text-xs text-muted-foreground">{{ $session->email }}</p>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <x-heroicon-o-computer-desktop class="size-4 shrink-0 text-muted-foreground" />
+                                        {{ $session->client['browser'] }} / {{ $session->client['os'] }}
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 font-mono text-xs text-muted-foreground">{{ $session->ip_address }}</td>
+                                <td class="px-6 py-4">
+                                    @if ($isActive)
+                                        <span class="inline-flex items-center gap-2 text-success">
+                                            <span class="size-2 rounded-full bg-success"></span>Aktif sekarang
+                                        </span>
+                                    @else
+                                        <span class="text-muted-foreground">{{ $lastSeen->diffForHumans() }}</span>
+                                    @endif
+                                    <span class="block text-xs text-muted-foreground">{{ $lastSeen->translatedFormat('d M Y H:i') }}</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    @if ($session->failed_login_attempts > 0)
+                                        <x-ui.badge variant="warning">{{ $session->failed_login_attempts }}</x-ui.badge>
+                                    @else
+                                        <span class="text-muted-foreground">0</span>
+                                    @endif
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\EnvBackup;
+use Illuminate\Support\Carbon;
 use RuntimeException;
 use Throwable;
 
@@ -74,6 +75,8 @@ class EnvBackupService
                     'is_last_known_good' => $lastKnownGood,
                     'created_by' => $userId,
                 ]);
+
+                $this->prune();
             }
 
             return $metadata;
@@ -172,6 +175,52 @@ class EnvBackupService
         }
 
         return $metadata;
+    }
+
+    public function prune(): void
+    {
+        $files = glob($this->directory().DIRECTORY_SEPARATOR.'*.enc') ?: [];
+        $items = [];
+
+        foreach ($files as $file) {
+            $filename = basename($file);
+
+            try {
+                $metadata = $this->metadata($filename);
+            } catch (Throwable) {
+                continue;
+            }
+
+            $items[] = [
+                'filename' => $filename,
+                'created_at' => Carbon::parse((string) ($metadata['created_at'] ?? 'now')),
+                'last_known_good' => (bool) ($metadata['last_known_good'] ?? false),
+            ];
+        }
+
+        usort($items, fn (array $a, array $b): int => $b['created_at']->timestamp <=> $a['created_at']->timestamp);
+
+        $retentionDays = max(0, (int) config('env_editor.backup_retention_days'));
+        $minKeep = max(1, (int) config('env_editor.backup_min_keep'));
+        $regularKept = 0;
+
+        foreach ($items as $item) {
+            if ($item['last_known_good']) {
+                continue;
+            }
+
+            if ($regularKept < $minKeep) {
+                $regularKept++;
+
+                continue;
+            }
+
+            if ($retentionDays > 0 && $item['created_at']->lt(now()->subDays($retentionDays))) {
+                @unlink($this->path($item['filename']));
+                @unlink($this->metadataPath($item['filename']));
+                EnvBackup::query()->where('filename', $item['filename'])->delete();
+            }
+        }
     }
 
     public function path(string $filename): string

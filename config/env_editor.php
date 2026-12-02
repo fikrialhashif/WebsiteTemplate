@@ -62,6 +62,7 @@ return [
     ],
 
     'secret' => [
+        'APP_KEY',
         'DB_PASSWORD',
         'MAIL_PASSWORD',
     ],

@@ -140,6 +140,7 @@ php artisan db:restore --latest             # atau: php artisan db:restore <nama
 php artisan db:backup:sync                  # daftarkan file backup yang ada di disk
 ```
 
+- Di disk server arsip berformat `.sql.gz.enc` (terenkripsi). Tombol **Unduh .sql** di halaman detail backup (butuh izin `backups.download` dan password) mendekripsi lalu mengirim file `.sql` biasa yang siap diimpor; file sementara dihapus setelah terkirim dan unduhan tercatat di activity log.
 - Backup harian 02:00 Asia/Jakarta; retensi 7 hari dan minimal 3 backup sukses tersisa.
 - Restore hanya ke database yang dikonfigurasi, memeriksa checksum, membuat **backup pre-restore** lebih dulu,
   dan di production meminta Anda mengetik nama database.

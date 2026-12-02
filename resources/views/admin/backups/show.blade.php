@@ -84,13 +84,17 @@
         </x-ui.card>
 
         @if ($backup->status === 'success' && auth()->user()->can(\App\Enums\Permission::BackupsDownload->value))
-            <x-ui.card title="Unduh backup" description="Masukkan password akun untuk mengunduh file terenkripsi.">
+            <x-ui.card title="Unduh backup (.sql)" description="File di server tetap terenkripsi; unduhan berupa file .sql biasa yang bisa langsung diimpor. Isinya seluruh data (termasuk hash password), jadi simpan dengan aman. Masukkan password akun untuk mengunduh.">
+                @error('backup')
+                    <x-ui.alert variant="danger" class="mb-4">{{ $message }}</x-ui.alert>
+                @enderror
+
                 <form method="POST" action="{{ route('admin.backups.download', $backup) }}" class="space-y-4">
                     @csrf
                     <x-ui.input name="password" type="password" label="Password saat ini" autocomplete="current-password" required />
                     <x-ui.button type="submit" variant="outline">
                         <x-heroicon-o-arrow-down-tray class="size-4" />
-                        Unduh
+                        Unduh .sql
                     </x-ui.button>
                 </form>
             </x-ui.card>

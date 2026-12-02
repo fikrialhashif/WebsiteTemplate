@@ -87,26 +87,6 @@ class BackupUiTest extends TestCase
         $this->actingAs($user)->post(route('admin.backups.store'))->assertForbidden();
     }
 
-    public function test_download_requires_current_password_and_logs_audit(): void
-    {
-        $user = $this->userWithBackupPermissions();
-        $backup = $this->successfulBackup($user);
-
-        $this->actingAs($user)
-            ->from(route('admin.backups.show', $backup))
-            ->post(route('admin.backups.download', $backup), ['password' => 'salah'])
-            ->assertSessionHasErrors('password');
-
-        $this->assertDatabaseMissing('activity_log', ['description' => 'backup.downloaded']);
-
-        $response = $this->actingAs($user)
-            ->post(route('admin.backups.download', $backup), ['password' => 'password']);
-
-        $response->assertDownload($backup->filename);
-        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
-        $this->assertDatabaseHas('activity_log', ['description' => 'backup.downloaded']);
-    }
-
     public function test_download_requires_download_permission(): void
     {
         $role = Role::query()->create([

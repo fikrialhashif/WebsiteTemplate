@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Menu;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -22,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Worker yang berjalan lama tidak boleh memakai cache setting dari job sebelumnya.
+        Queue::before(fn () => app()->forgetInstance('settings.cache'));
+
         View::composer('components.layouts.app', function ($view): void {
             $user = auth()->user();
             $menus = Menu::query()

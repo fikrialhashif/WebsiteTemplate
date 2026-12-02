@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Crypt;
 
 class Setting extends Model
@@ -29,9 +30,27 @@ class Setting extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saved(fn () => app()->forgetInstance('settings.cache'));
+        static::deleted(fn () => app()->forgetInstance('settings.cache'));
+    }
+
+    /**
+     * Satu query per request; dibuang otomatis saat setting disimpan atau dihapus lewat model.
+     *
+     * @return Collection<string, self>
+     */
+    protected static function loaded(): Collection
+    {
+        return app()->instance('settings.cache', app()->bound('settings.cache')
+            ? app('settings.cache')
+            : static::query()->get()->keyBy('key'));
+    }
+
     public static function get(string $key, mixed $default = null): mixed
     {
-        $setting = static::query()->where('key', $key)->first();
+        $setting = static::loaded()->get($key);
 
         if (! $setting) {
             return $default;

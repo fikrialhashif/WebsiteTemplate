@@ -35,4 +35,22 @@ class SettingsTest extends TestCase
         $this->assertNull(Setting::get('missing.key'));
         $this->assertSame('fallback', Setting::get('missing.key', 'fallback'));
     }
+
+    public function test_settings_are_loaded_with_one_query_and_refreshed_after_save(): void
+    {
+        Setting::set('demo.a', '1');
+        Setting::set('demo.b', '2');
+        app()->forgetInstance('settings.cache');
+
+        DB::enableQueryLog();
+        Setting::get('demo.a');
+        Setting::get('demo.b');
+        Setting::get('demo.missing');
+        $this->assertCount(1, DB::getQueryLog());
+
+        Setting::set('demo.a', 'baru');
+        $this->assertSame('baru', Setting::get('demo.a'));
+        Setting::query()->where('key', 'demo.a')->first()->delete();
+        $this->assertNull(Setting::get('demo.a'));
+    }
 }

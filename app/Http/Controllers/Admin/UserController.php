@@ -88,12 +88,18 @@ class UserController extends Controller
             $user->must_change_password = true;
         }
 
+        $passwordChanged = $user->isDirty('password');
+
         try {
             $user->save();
         } catch (DomainException $exception) {
             throw ValidationException::withMessages([
                 'role_id' => $exception->getMessage(),
             ]);
+        }
+
+        if ($passwordChanged) {
+            $user->revokeOtherSessions($request->user()->is($user) ? $request->session()->getId() : null);
         }
 
         return redirect()->route('admin.users.index')->with('status', __('Pengguna berhasil diperbarui.'));

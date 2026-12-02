@@ -27,7 +27,7 @@ class SessionController extends Controller
 
     public function destroyOthers(Request $request): RedirectResponse
     {
-        DB::table('sessions')->where('user_id', $request->user()->id)->where('id', '!=', $request->session()->getId())->delete();
+        $request->user()->revokeOtherSessions($request->session()->getId());
 
         return back()->with('status', __('Sesi lain dicabut.'));
     }

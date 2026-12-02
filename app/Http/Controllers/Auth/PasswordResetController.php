@@ -53,6 +53,8 @@ class PasswordResetController extends Controller
                     'must_change_password' => false,
                 ])->save();
 
+                $user->revokeOtherSessions();
+
                 Audit::log('password.reset', [], $user, $request);
             },
         );

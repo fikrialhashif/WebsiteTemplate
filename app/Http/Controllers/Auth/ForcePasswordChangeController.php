@@ -30,6 +30,8 @@ class ForcePasswordChangeController extends Controller
             'must_change_password' => false,
         ])->save();
 
+        $user->revokeOtherSessions($request->session()->getId());
+
         Audit::log('password.changed', [], $user, $request);
 
         return redirect()->route('dashboard')->with('status', __('Password berhasil diperbarui.'));

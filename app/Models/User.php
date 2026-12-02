@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -73,6 +74,17 @@ class User extends Authenticatable
         }
 
         return $this->role?->hasPermission($permission) ?? false;
+    }
+
+    /**
+     * Mencabut sesi database milik pengguna ini, kecuali sesi yang sedang dipakai.
+     */
+    public function revokeOtherSessions(?string $exceptSessionId = null): void
+    {
+        DB::table('sessions')
+            ->where('user_id', $this->id)
+            ->when($exceptSessionId, fn ($query) => $query->where('id', '!=', $exceptSessionId))
+            ->delete();
     }
 
     public function isSuperAdmin(): bool

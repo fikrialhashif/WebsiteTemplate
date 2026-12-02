@@ -13,15 +13,20 @@ class SessionController extends Controller
 {
     public function index(Request $request, UserAgentService $userAgent): View
     {
-        $sessions = DB::table('sessions')->where('user_id', $request->user()->id)->get()->map(function (object $session) use ($userAgent): object {
-            $session->client = $userAgent->parse($session->user_agent);
+        $sessions = DB::table('sessions')
+            ->join('users', 'users.id', '=', 'sessions.user_id')
+            ->select('sessions.*', 'users.name', 'users.email', 'users.failed_login_attempts')
+            ->orderByDesc('sessions.last_activity')
+            ->get()
+            ->map(function (object $session) use ($userAgent): object {
+                $session->client = $userAgent->parse($session->user_agent);
 
-            return $session;
-        });
+                return $session;
+            });
 
         return view('admin.sessions.index', [
             'sessions' => $sessions,
-            'failedAttempts' => $request->user()->failed_login_attempts,
+            'failedAttempts' => $sessions->unique('user_id')->sum('failed_login_attempts'),
         ]);
     }
 

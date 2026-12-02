@@ -26,7 +26,10 @@ class EncryptedFilesUiTest extends TestCase
         $this->directory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'files-ui-'.Str::uuid();
         File::ensureDirectoryExists($this->directory);
         Storage::fake('local');
-        config(['uploads.keys_path' => $this->directory.DIRECTORY_SEPARATOR.'keys']);
+        config([
+            'uploads.keys_path' => $this->directory.DIRECTORY_SEPARATOR.'keys',
+            'uploads.tmp_path' => $this->directory.DIRECTORY_SEPARATOR.'tmp',
+        ]);
     }
 
     protected function tearDown(): void
@@ -111,6 +114,10 @@ class EncryptedFilesUiTest extends TestCase
         $this->assertStringContainsString('attachment', (string) $response->headers->get('Content-Disposition'));
         $this->assertStringContainsString('laporan.txt', (string) $response->headers->get('Content-Disposition'));
         $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+        $cache = (string) $response->headers->get('Cache-Control');
+        $this->assertStringContainsString('private', $cache);
+        $this->assertStringContainsString('no-store', $cache);
+        $this->assertStringNotContainsString('public', $cache);
         $this->assertDatabaseHas('activity_log', ['description' => 'upload.downloaded']);
     }
 

@@ -38,7 +38,7 @@ class UploadedFileController extends Controller
 
     public function download(UploadedFile $file, UploadService $uploads): BinaryFileResponse|RedirectResponse
     {
-        $directory = storage_path('app/tmp');
+        $directory = (string) config('uploads.tmp_path');
         File::ensureDirectoryExists($directory, 0700);
         $temporary = $directory.DIRECTORY_SEPARATOR.'download-'.bin2hex(random_bytes(8));
 
@@ -48,12 +48,15 @@ class UploadedFileController extends Controller
             return back()->withErrors(['file' => __('Berkas tidak dapat didekripsi atau gagal diverifikasi.')]);
         }
 
-        return response()
-            ->download($temporary, str_replace(['/', '\\'], '-', $file->original_name), [
-                'X-Content-Type-Options' => 'nosniff',
-                'Cache-Control' => 'no-store, private',
-            ])
+        $response = response()
+            ->download($temporary, str_replace(['/', '\\'], '-', $file->original_name), ['X-Content-Type-Options' => 'nosniff'])
             ->deleteFileAfterSend(true);
+
+        // BinaryFileResponse bawaan bersifat public; isi hasil dekripsi tidak boleh disimpan cache bersama.
+        $response->setPrivate();
+        $response->headers->addCacheControlDirective('no-store');
+
+        return $response;
     }
 
     public function destroy(UploadedFile $file, UploadService $uploads): RedirectResponse

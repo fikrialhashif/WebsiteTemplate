@@ -6,6 +6,9 @@ return [
 
     'directory' => 'uploads',
 
+    // Lokasi file hasil dekripsi sementara sebelum dikirim (dihapus setelah dikirim).
+    'tmp_path' => storage_path('app/tmp'),
+
     // Batas ukuran unggahan lewat halaman Berkas (KB); PHP upload_max_filesize tetap berlaku.
     'max_kb' => 10240,
 

@@ -22,6 +22,8 @@ return [
 
     'php_path' => env('ENV_EDITOR_PHP_PATH', PHP_BINARY),
 
+    'config_cache_path' => base_path('bootstrap/cache/config.php'),
+
     'db_test_timeout' => 5,
 
     'smtp_test_timeout' => 5,

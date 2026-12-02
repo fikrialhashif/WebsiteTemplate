@@ -12,3 +12,7 @@ Schedule::command('db:backup --scheduled')
     ->dailyAt((string) config('backup.daily_at'))
     ->timezone((string) config('backup.timezone'))
     ->withoutOverlapping();
+
+Schedule::command('env:rollback-pending')
+    ->everyMinute()
+    ->withoutOverlapping();

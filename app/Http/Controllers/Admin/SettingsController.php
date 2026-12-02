@@ -20,6 +20,19 @@ class SettingsController extends Controller
 {
     public function index(): View
     {
+        return view('admin.settings.index', [
+            'appName' => Branding::name(),
+            'logoUrl' => Branding::logoUrl(),
+        ]);
+    }
+
+    public function appearance(): View
+    {
+        return view('admin.settings.appearance', ['theme' => Theme::settings()]);
+    }
+
+    public function notifications(): View
+    {
         $global = NotificationSetting::query()->whereNull('module')->value('email_enabled');
 
         $modules = collect(config('notifications.modules', []))
@@ -32,17 +45,26 @@ class SettingsController extends Controller
             ])
             ->values();
 
-        return view('admin.settings.index', [
-            'appName' => Branding::name(),
-            'logoUrl' => Branding::logoUrl(),
+        return view('admin.settings.notifications', [
             'globalEmailEnabled' => $global === null ? true : (bool) $global,
             'notificationModules' => $modules,
-            'theme' => Theme::settings(),
+        ]);
+    }
+
+    public function system(): View
+    {
+        return view('admin.settings.system', [
+            'maintenanceMode' => (bool) Setting::get('system.maintenance_mode', false),
+        ]);
+    }
+
+    public function security(): View
+    {
+        return view('admin.security.index', [
             'captchaEnabled' => (bool) Setting::get('security.captcha_enabled', false),
             'maxLoginAttempts' => (int) Setting::get('security.max_login_attempts', 5),
             'lockoutMinutes' => (int) Setting::get('security.lockout_minutes', 15),
             'lockoutIpEnabled' => (bool) Setting::get('security.lockout_ip_enabled', false),
-            'maintenanceMode' => (bool) Setting::get('system.maintenance_mode', false),
             'roles' => Role::query()->orderBy('name')->get(['slug', 'name']),
             'twoFactorRoles' => (array) Setting::get('security.two_factor_required_roles', []),
         ]);

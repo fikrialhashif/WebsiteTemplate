@@ -8,6 +8,7 @@
     $brandName = \App\Support\Branding::name();
     $brandLogo = \App\Support\Branding::logoUrl();
     $menuGroups = $menuGroups ?? collect();
+    $dropdownGroups = config('navigation.dropdown_groups', []);
 @endphp
 
 <!DOCTYPE html>
@@ -52,28 +53,42 @@
                 </button>
             </div>
 
-            <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+            <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Menu utama">
                 @foreach ($menuGroups as $group => $menus)
-                    <p class="nav-label {{ $loop->first ? 'pt-0' : '' }}">{{ $group }}</p>
+                    @if (isset($dropdownGroups[$group]))
+                        @php($groupActive = $menus->contains(fn ($menu): bool => $menu->isActive()))
 
-                    @foreach ($menus as $menu)
-                        <a href="{{ route($menu->route) }}" data-menu-slug="{{ $menu->slug }}"
-                            class="nav-link {{ $menu->isActive() ? 'nav-link-active' : '' }}">
-                            <x-dynamic-component :component="$menu->icon" class="size-5" />
-                            {{ $menu->label }}
-                        </a>
-                    @endforeach
+                        <div data-nav-group="{{ $group }}" data-open="{{ $groupActive ? 'true' : 'false' }}"
+                            x-data="{ open: {{ $groupActive ? 'true' : 'false' }} }">
+                            <button type="button" @click="open = ! open" :aria-expanded="open"
+                                class="nav-link w-full justify-between {{ $groupActive ? 'text-foreground' : '' }}">
+                                <span class="flex items-center gap-3">
+                                    <x-dynamic-component :component="$dropdownGroups[$group]" class="size-5" />
+                                    {{ $group }}
+                                </span>
+                                <x-heroicon-o-chevron-down class="size-4 transition-transform" ::class="open ? 'rotate-180' : ''" />
+                            </button>
+
+                            <div x-show="open" x-cloak class="mt-1 ml-5 space-y-1 border-l border-border pl-3">
+                                @foreach ($menus as $menu)
+                                    <a href="{{ route($menu->route) }}" data-menu-slug="{{ $menu->slug }}"
+                                        class="nav-link {{ $menu->isActive() ? 'nav-link-active' : '' }}">
+                                        <x-dynamic-component :component="$menu->icon" class="size-4" />
+                                        {{ $menu->label }}
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @else
+                        @foreach ($menus as $menu)
+                            <a href="{{ route($menu->route) }}" data-menu-slug="{{ $menu->slug }}"
+                                class="nav-link {{ $menu->isActive() ? 'nav-link-active' : '' }}">
+                                <x-dynamic-component :component="$menu->icon" class="size-5" />
+                                {{ $menu->label }}
+                            </a>
+                        @endforeach
+                    @endif
                 @endforeach
-
-                @if ($user)
-                    <p class="nav-label">Akun</p>
-
-                    <a href="{{ route('password.change') }}"
-                        class="nav-link {{ request()->routeIs('password.change*') ? 'nav-link-active' : '' }}">
-                        <x-heroicon-o-key class="size-5" />
-                        Ubah password
-                    </a>
-                @endif
             </nav>
 
         </aside>
@@ -94,23 +109,37 @@
                     <div class="hidden h-8 w-px bg-border sm:block"></div>
 
                     @if ($user)
-                        <div class="flex items-center gap-2">
-                            <div class="grid size-8 place-items-center rounded-full bg-muted text-xs font-semibold">
-                                {{ strtoupper(mb_substr($user->name, 0, 1)) }}
-                            </div>
-                            <div class="hidden text-left sm:block">
-                                <p class="text-xs font-medium">{{ $user->name }}</p>
-                                <p class="text-[11px] text-muted-foreground">{{ $user->role?->name ?? 'Tanpa role' }}</p>
+                        <div class="relative" x-data="{ open: false }" @click.outside="open = false"
+                            @keydown.escape.window="open = false">
+                            <button type="button" @click="open = ! open" :aria-expanded="open" aria-haspopup="menu"
+                                class="flex items-center gap-2 rounded-lg px-2 py-1 transition-colors hover:bg-muted">
+                                <span class="grid size-8 place-items-center rounded-full bg-muted text-xs font-semibold">
+                                    {{ strtoupper(mb_substr($user->name, 0, 1)) }}
+                                </span>
+                                <span class="hidden text-left sm:block">
+                                    <span class="block text-xs font-medium">{{ $user->name }}</span>
+                                    <span class="block text-[11px] text-muted-foreground">{{ $user->role?->name ?? 'Tanpa role' }}</span>
+                                </span>
+                                <x-heroicon-o-chevron-down class="hidden size-4 text-muted-foreground sm:block" />
+                            </button>
+
+                            <div x-show="open" x-cloak role="menu"
+                                class="absolute right-0 z-30 mt-2 w-56 rounded-lg border border-border bg-surface p-1 shadow-lg">
+                                <a href="{{ route('account.security') }}" role="menuitem"
+                                    class="nav-link {{ request()->routeIs('account.security', 'password.change*') ? 'nav-link-active' : '' }}">
+                                    <x-heroicon-o-user-circle class="size-5" />
+                                    Keamanan akun
+                                </a>
+
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" role="menuitem" class="nav-link w-full">
+                                        <x-heroicon-o-arrow-right-on-rectangle class="size-5" />
+                                        Keluar
+                                    </button>
+                                </form>
                             </div>
                         </div>
-
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="btn btn-ghost btn-sm" aria-label="Keluar">
-                                <x-heroicon-o-arrow-right-on-rectangle class="size-4" />
-                                <span class="hidden sm:inline">Keluar</span>
-                            </button>
-                        </form>
                     @else
                         <x-ui.button :href="route('login')" size="sm">Masuk</x-ui.button>
                     @endif

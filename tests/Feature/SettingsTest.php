@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
+use Database\Seeders\MenuSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -53,12 +54,15 @@ class SettingsTest extends TestCase
 
     public function test_settings_page_links_to_active_sessions(): void
     {
+        $this->seed(MenuSeeder::class);
         $role = Role::query()->create(['slug' => 'settings-viewer', 'name' => 'Viewer', 'permissions' => ['dashboard.view', 'settings.view']]);
         $user = User::factory()->forRole($role)->create();
 
+        // Sesi aktif kini ada di grup Keamanan pada sidebar, bukan kartu di halaman Pengaturan.
         $this->actingAs($user)->get(route('admin.settings.index'))
             ->assertOk()
-            ->assertSee(route('admin.sessions.index'), false);
+            ->assertSee(route('admin.sessions.index'), false)
+            ->assertSee('data-menu-slug="sessions"', false);
     }
 
     public function test_settings_are_loaded_with_one_query_and_refreshed_after_save(): void

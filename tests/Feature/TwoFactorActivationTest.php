@@ -32,7 +32,7 @@ class TwoFactorActivationTest extends TestCase
         $admin = $this->user(['dashboard.view', 'settings.view', 'security.update'], 'sec');
         Role::query()->create(['slug' => 'ops', 'name' => 'Ops', 'permissions' => []]);
 
-        $this->actingAs($admin)->get(route('admin.settings.index'))
+        $this->actingAs($admin)->get(route('admin.security.index'))
             ->assertOk()
             ->assertSee('name="roles[]" value="ops"', false);
 
@@ -61,18 +61,18 @@ class TwoFactorActivationTest extends TestCase
         $this->assertNull(Setting::get('security.two_factor_required_roles'));
     }
 
-    public function test_dashboard_offers_activation_until_two_factor_is_confirmed(): void
+    public function test_account_page_offers_activation_until_two_factor_is_confirmed(): void
     {
         $user = $this->user();
 
-        $this->actingAs($user)->get(route('dashboard'))
+        $this->actingAs($user)->get(route('account.security'))
             ->assertOk()
             ->assertSee(route('two-factor.enable'), false)
             ->assertDontSee(route('two-factor.disable'), false);
 
         $user->forceFill(['two_factor_confirmed_at' => now()])->saveQuietly();
 
-        $this->actingAs($user->fresh())->get(route('dashboard'))
+        $this->actingAs($user->fresh())->get(route('account.security'))
             ->assertSee(route('two-factor.disable'), false)
             ->assertDontSee(route('two-factor.enable'), false);
     }
@@ -100,7 +100,7 @@ class TwoFactorActivationTest extends TestCase
         $code = app(Google2FA::class)->getCurrentOtp($secret);
 
         $this->actingAs($user)->post(route('two-factor.verify'), ['code' => $code])
-            ->assertRedirect(route('dashboard'))
+            ->assertRedirect(route('account.security'))
             ->assertSessionHas('status');
 
         $this->assertNotNull($user->refresh()->two_factor_confirmed_at);

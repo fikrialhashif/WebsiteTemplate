@@ -140,7 +140,7 @@ class TwoFactorController extends Controller
         if (Auth::id() === $user->id) {
             $this->forgetPending($request);
 
-            return redirect()->route('dashboard')->with('status', __('2FA berhasil diaktifkan.'));
+            return redirect()->route('account.security')->with('status', __('2FA berhasil diaktifkan.'));
         }
 
         $remember = (bool) $request->session()->get('login.remember', false);

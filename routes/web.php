@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UploadedFileController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\AccountController;
 use App\Http\Controllers\Auth\ForcePasswordChangeController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -47,6 +48,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::view('/styleguide', 'styleguide')
         ->middleware('permission:'.Permission::SettingsView->value)->name('styleguide');
 
+    Route::get('/account/security', [AccountController::class, 'security'])->name('account.security');
+
     Route::get('/password/change', [ForcePasswordChangeController::class, 'show'])->name('password.change');
     Route::post('/password/change', [ForcePasswordChangeController::class, 'update'])->name('password.change.update');
 
@@ -82,6 +85,14 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
             ->middleware('permission:'.Permission::SettingsUpdate->value)->name('sessions.destroy-others');
         Route::get('settings', [SettingsController::class, 'index'])
             ->middleware('permission:'.Permission::SettingsView->value)->name('settings.index');
+        Route::get('settings/appearance', [SettingsController::class, 'appearance'])
+            ->middleware('permission:'.Permission::SettingsView->value)->name('appearance.index');
+        Route::get('settings/notifications', [SettingsController::class, 'notifications'])
+            ->middleware('permission:'.Permission::SettingsView->value)->name('notifications.index');
+        Route::get('settings/system', [SettingsController::class, 'system'])
+            ->middleware('permission:'.Permission::SettingsView->value)->name('system.index');
+        Route::get('security', [SettingsController::class, 'security'])
+            ->middleware('permission:'.Permission::SettingsView->value)->name('security.index');
         Route::put('settings/maintenance', [SettingsController::class, 'updateMaintenance'])
             ->middleware('permission:'.Permission::SettingsUpdate->value)->name('settings.maintenance');
         Route::put('settings/two-factor', [SettingsController::class, 'updateTwoFactor'])

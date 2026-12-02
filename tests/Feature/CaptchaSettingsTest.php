@@ -39,7 +39,7 @@ class CaptchaSettingsTest extends TestCase
 
     public function test_settings_page_has_no_turnstile_fields(): void
     {
-        $this->actingAs($this->superAdmin())->get('/admin/settings')
+        $this->actingAs($this->superAdmin())->get(route('admin.security.index'))
             ->assertOk()
             ->assertSee('Captcha login')
             ->assertDontSee('Turnstile')

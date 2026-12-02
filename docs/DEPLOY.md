@@ -69,8 +69,8 @@ php artisan optimize                 # config/route/view cache (opsional)
 4. **Izin tulis** untuk user web server: `storage/`, `bootstrap/cache/`, dan `public/branding/`
    (buat foldernya bila belum ada). Jika editor `.env` dipakai: file `.env` dan direktorinya juga harus writable
    (penulisan atomik memakai file sementara di direktori yang sama; bila tidak writable, jatuh ke tulis di tempat).
-5. Login sebagai superadmin, ganti password (dipaksa saat login pertama), lalu **aktifkan 2FA** dari kartu *Keamanan akun* di Dashboard.
-   Untuk mewajibkan 2FA bagi role tertentu: **Pengaturan → Verifikasi 2 langkah (2FA)**. Disarankan mewajibkannya untuk
+5. Login sebagai superadmin, ganti password (dipaksa saat login pertama), lalu **aktifkan 2FA** dari menu akun di pojok kanan atas → **Keamanan akun**.
+   Untuk mewajibkan 2FA bagi role tertentu: **Keamanan → Autentikasi**. Disarankan mewajibkannya untuk
    `superadmin` (cek checklist "2FA superadmin" lulus bila semua superadmin aktif memakai 2FA).
 
 ## 4. Proses latar belakang
@@ -113,7 +113,7 @@ password awal, koneksi database, backup terbaru, kunci backup, heartbeat schedul
 (`/.env`, `/.git/config`, `/composer.json`, `/artisan`, `/storage/logs/laravel.log`, `/storage/app/keys`).
 Selesaikan item manual (email uji, restore backup, rollback deploy), lalu unduh PDF sign-off.
 
-Pengaturan yang perlu dilakukan sekali di **Pengaturan**: captcha login (captcha gambar lokal; butuh ekstensi GD; sebaiknya aktif di production),
+Pengaturan yang perlu dilakukan sekali (menu **Keamanan** dan **Pengaturan**): captcha login (captcha gambar lokal; butuh ekstensi GD; sebaiknya aktif di production),
 lockout, logo dan nama sistem, tema, dan notifikasi email.
 
 ## 6. Editor `.env` (opsional)

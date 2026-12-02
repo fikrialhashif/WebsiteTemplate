@@ -9,23 +9,32 @@ cara deploy dan operasi di [DEPLOY.md](DEPLOY.md). Dokumen ini tidak memuat pass
 |---|---|---|
 | 1 | RBAC | `app/Enums/Permission.php`, `Role`, middleware `permission:`, menu **Role** |
 | 2 | Design system | `resources/css/app.css` (token), `resources/views/components/ui/*`, `/styleguide` (login + `settings.view`) |
-| 3 | Tema + dark mode | **Pengaturan → Tema** (warna utama, sekunder, radius, mode terang/gelap/sistem), `App\Support\Theme` |
-| 4 | Email on/off (sistem atau modul) | **Pengaturan → Notifikasi**, `App\Support\NotificationGate`, modul di `config/notifications.php` |
+| 3 | Tema + dark mode | **Pengaturan → Tampilan** (warna utama, sekunder, radius, mode terang/gelap/sistem), `App\Support\Theme` |
+| 4 | Email on/off (sistem atau modul) | **Pengaturan → Notifikasi email**, `App\Support\NotificationGate`, modul di `config/notifications.php` |
 | 6 | Backup database penuh | menu **Backup database**, `db:backup`, `db:restore` (CLI) |
 | 7 | Activity log | menu **Activity log**; model User/Role mencatat sebelum/sesudah; setting mencatat `old` |
-| 8 | 2FA | TOTP + recovery code. Aktivasi sukarela dari Dashboard (kartu Keamanan akun, butuh password); kewajiban per role di **Pengaturan → Verifikasi 2 langkah** |
+| 8 | 2FA | TOTP + recovery code. Aktivasi sukarela lewat menu akun → **Keamanan akun** (butuh password); kewajiban per role di **Keamanan → Autentikasi** |
 | 9 | Library dasar | ApexCharts, Flatpickr, Tom Select, Sortable, Dropzone, dompdf, Intervention Image, Heroicons |
 | 10 | Go-live checklist | menu **Go-live checklist** (dijalankan lewat tombol, PDF sign-off) |
-| 11 | Captcha + toggle | Captcha gambar lokal (`CaptchaService`, GD), **Pengaturan → Captcha login**, darurat: `captcha:disable` |
+| 11 | Captcha + toggle | Captcha gambar lokal (`CaptchaService`, GD), **Keamanan → Autentikasi**, darurat: `captcha:disable` |
 | 12 | Upload terenkripsi | `App\Services\UploadService`, contoh pemakaian: menu **Berkas** |
-| 13 | Maintenance mode | **Pengaturan → Maintenance mode**, `MaintenanceMode` middleware |
+| 13 | Maintenance mode | **Sistem → Maintenance**, `MaintenanceMode` middleware |
 | 14 | Editor `.env` + rollback | menu **Environment** (nonaktif default, `ENV_EDITOR_ENABLED=true`) |
-| 15 | Lockout login | **Pengaturan → Lockout login** |
+| 15 | Lockout login | **Keamanan → Autentikasi** |
 | 16 | Urutan menu | menu **Menu** |
-| 17 | Logo + nama sistem | **Pengaturan → Branding** |
+| 17 | Logo + nama sistem | **Pengaturan → Umum** |
 | 18 | Lupa password | `/forgot-password` (butuh `MAIL_*` yang benar) |
 | 19 | Master data user | menu **Pengguna** |
-| 20 | Sesi aktif | `/admin/sessions` (tautan di **Pengaturan**) |
+| 20 | Sesi aktif | **Keamanan → Sesi aktif** (`/admin/sessions`) |
+
+## 1a. Struktur navigasi
+
+Sidebar berisi dropdown per ranah (grup menu pada tabel `menus`, ikon grup di `config/navigation.php`):
+**Data Master** (Pengguna, Role, Berkas), **Keamanan** (Autentikasi, Sesi aktif, Activity log), **Pengaturan**
+(Umum, Tampilan, Notifikasi email, Urutan menu), **Sistem** (Backup, Environment, Go-live checklist, Maintenance, Styleguide).
+Grup tanpa menu yang boleh dilihat pengguna disembunyikan, dan grup halaman aktif terbuka otomatis. Menu akun
+(pojok kanan atas) berisi **Keamanan akun** (ganti password, 2FA pribadi) dan **Keluar**. Menu baru: tambah di `MenuSeeder`
+dengan `group_name` yang sesuai; grup dropdown baru didaftarkan di `config/navigation.php`.
 
 ## 2. Struktur kode
 

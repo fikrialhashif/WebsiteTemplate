@@ -17,6 +17,7 @@ class Backup extends Model
         'size',
         'method',
         'checksum',
+        'content_hmac',
         'encryption',
         'key_id',
         'trigger_type',

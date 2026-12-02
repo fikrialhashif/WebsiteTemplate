@@ -18,14 +18,26 @@ class FileEncryptionService
      */
     public function encryptFile(string $sourcePath, string $destinationPath): array
     {
+        $keyId = $this->keys->activeKeyId();
+
+        return $this->encryptFileWithKey($sourcePath, $destinationPath, $keyId, $this->keys->key($keyId));
+    }
+
+    /**
+     * @return array{key_id: string, size: int, chunk_count: int, content_hmac: string}
+     */
+    public function encryptFileWithKey(string $sourcePath, string $destinationPath, string $keyId, string $key): array
+    {
+        if (! preg_match('/^[a-f0-9]{16}$/', $keyId) || strlen($key) !== 32) {
+            throw new RuntimeException('Kunci enkripsi tidak valid.');
+        }
+
         $sourceSize = filesize($sourcePath);
 
         if ($sourceSize === false) {
             throw new RuntimeException('File upload tidak ditemukan.');
         }
 
-        $keyId = $this->keys->activeKeyId();
-        $key = $this->keys->key($keyId);
         $chunkSize = (int) config('uploads.chunk_size');
         $tagLength = (int) config('uploads.tag_length');
         $noncePrefix = random_bytes((int) config('uploads.nonce_prefix_size'));
@@ -120,7 +132,12 @@ class FileEncryptionService
 
     public function decryptFile(string $sourcePath, string $destinationPath, string $keyId, string $expectedHmac): void
     {
-        if (! preg_match('/^[a-f0-9]{64}$/', $expectedHmac)) {
+        $this->decryptFileWithKey($sourcePath, $destinationPath, $keyId, $this->keys->key($keyId), $expectedHmac);
+    }
+
+    public function decryptFileWithKey(string $sourcePath, string $destinationPath, string $keyId, string $key, string $expectedHmac): void
+    {
+        if (! preg_match('/^[a-f0-9]{64}$/', $expectedHmac) || strlen($key) !== 32) {
             throw new RuntimeException('HMAC upload tidak valid.');
         }
 
@@ -141,7 +158,6 @@ class FileEncryptionService
                 throw new RuntimeException('Kunci upload tidak cocok.');
             }
 
-            $key = $this->keys->key($keyId);
             $hmacKey = hash_hkdf('sha256', $key, 32, 'uploads/content-hmac');
             $hmac = hash_init('sha256', HASH_HMAC, $hmacKey);
             $noncePrefix = $parsed['nonce_prefix'];

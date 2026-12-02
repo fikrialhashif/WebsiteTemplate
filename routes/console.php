@@ -1,5 +1,6 @@
 <?php
 
+use App\Jobs\HeartbeatJob;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -14,5 +15,13 @@ Schedule::command('db:backup --scheduled')
     ->withoutOverlapping();
 
 Schedule::command('env:rollback-pending')
+    ->everyMinute()
+    ->withoutOverlapping();
+
+Schedule::command('app:heartbeat')
+    ->everyMinute()
+    ->withoutOverlapping();
+
+Schedule::job(new HeartbeatJob)
     ->everyMinute()
     ->withoutOverlapping();

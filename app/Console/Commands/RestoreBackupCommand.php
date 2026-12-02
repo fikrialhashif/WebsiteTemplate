@@ -49,6 +49,12 @@ class RestoreBackupCommand extends Command
             }
         }
 
+        $checksum = hash_file('sha256', $archivePath);
+
+        if ($checksum === false || $backup->checksum === null || ! hash_equals((string) $backup->checksum, $checksum)) {
+            throw new RuntimeException('Checksum file backup tidak cocok.');
+        }
+
         if (app()->environment('production')) {
             $this->components->warn("Restore akan menimpa database {$targetDatabase}.");
             $confirmation = $this->input->isInteractive() ? $this->ask('Ketik nama database untuk konfirmasi') : null;

@@ -84,6 +84,7 @@ class DatabaseDumperTest extends TestCase
         }
 
         $this->createBigTable(3);
+        $temporaryFiles = $this->temporaryCredentialFiles();
 
         $path = $this->directory.DIRECTORY_SEPARATOR.'mysqldump.sql';
         $result = $dumper->dump($path, 'mysqldump');
@@ -93,6 +94,50 @@ class DatabaseDumperTest extends TestCase
         $this->assertFileExists($path);
         $this->assertStringContainsString('`dump_big`', $sql);
         $this->assertStringContainsString('Dump completed', $sql);
+        $this->assertNoNewTemporaryCredentialFiles($temporaryFiles);
+    }
+
+    public function test_mysqldump_failure_removes_temporary_credentials(): void
+    {
+        $dumper = app(DatabaseDumper::class);
+
+        if ($dumper->mysqldumpPath() === null) {
+            $this->markTestSkipped('mysqldump tidak tersedia pada lingkungan ini.');
+        }
+
+        $temporaryFiles = $this->temporaryCredentialFiles();
+        $originalConfig = config('database.connections.mysql');
+
+        config(['database.connections.mysql.port' => 1]);
+        DB::purge('mysql');
+
+        try {
+            $dumper->dump($this->directory.DIRECTORY_SEPARATOR.'failed.sql', 'mysqldump');
+            $this->fail('mysqldump dengan koneksi tidak valid seharusnya gagal.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('mysqldump gagal', $exception->getMessage());
+        } finally {
+            config(['database.connections.mysql' => $originalConfig]);
+            DB::purge('mysql');
+        }
+
+        $this->assertNoNewTemporaryCredentialFiles($temporaryFiles);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function temporaryCredentialFiles(): array
+    {
+        return glob(sys_get_temp_dir().DIRECTORY_SEPARATOR.'dbbackup-*') ?: [];
+    }
+
+    /**
+     * @param  list<string>  $before
+     */
+    private function assertNoNewTemporaryCredentialFiles(array $before): void
+    {
+        $this->assertSame([], array_values(array_diff($this->temporaryCredentialFiles(), $before)));
     }
 
     private function createFixtureSchema(): void

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Permission;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\ChecklistController;
@@ -48,86 +49,86 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
 
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('users', [UserController::class, 'index'])
-            ->middleware('permission:users.view')->name('users.index');
+            ->middleware('permission:'.Permission::UsersView->value)->name('users.index');
         Route::get('users/create', [UserController::class, 'create'])
-            ->middleware('permission:users.create')->name('users.create');
+            ->middleware('permission:'.Permission::UsersCreate->value)->name('users.create');
         Route::post('users', [UserController::class, 'store'])
-            ->middleware('permission:users.create')->name('users.store');
+            ->middleware('permission:'.Permission::UsersCreate->value)->name('users.store');
         Route::get('users/{user}/edit', [UserController::class, 'edit'])
-            ->middleware('permission:users.update')->name('users.edit');
+            ->middleware('permission:'.Permission::UsersUpdate->value)->name('users.edit');
         Route::put('users/{user}', [UserController::class, 'update'])
-            ->middleware('permission:users.update')->name('users.update');
+            ->middleware('permission:'.Permission::UsersUpdate->value)->name('users.update');
         Route::post('users/{user}/two-factor/reset', [UserController::class, 'resetTwoFactor'])
-            ->middleware('permission:users.update')->name('users.two-factor.reset');
+            ->middleware('permission:'.Permission::UsersUpdate->value)->name('users.two-factor.reset');
         Route::delete('users/{user}', [UserController::class, 'destroy'])
-            ->middleware('permission:users.delete')->name('users.destroy');
+            ->middleware('permission:'.Permission::UsersDelete->value)->name('users.destroy');
 
         Route::get('roles', [RoleController::class, 'index'])
-            ->middleware('permission:roles.view')->name('roles.index');
+            ->middleware('permission:'.Permission::RolesView->value)->name('roles.index');
         Route::get('roles/{role}/edit', [RoleController::class, 'edit'])
-            ->middleware('permission:roles.manage')->name('roles.edit');
+            ->middleware('permission:'.Permission::RolesManage->value)->name('roles.edit');
         Route::put('roles/{role}', [RoleController::class, 'update'])
-            ->middleware('permission:roles.manage')->name('roles.update');
+            ->middleware('permission:'.Permission::RolesManage->value)->name('roles.update');
 
         Route::get('activity-log', [ActivityLogController::class, 'index'])
-            ->middleware('permission:activity-log.view')->name('activity-log.index');
+            ->middleware('permission:'.Permission::ActivityLogView->value)->name('activity-log.index');
 
         Route::get('sessions', [SessionController::class, 'index'])
-            ->middleware('permission:settings.view')->name('sessions.index');
+            ->middleware('permission:'.Permission::SettingsView->value)->name('sessions.index');
         Route::delete('sessions/others', [SessionController::class, 'destroyOthers'])
-            ->middleware('permission:settings.update')->name('sessions.destroy-others');
+            ->middleware('permission:'.Permission::SettingsUpdate->value)->name('sessions.destroy-others');
         Route::get('settings', [SettingsController::class, 'index'])
-            ->middleware('permission:settings.view')->name('settings.index');
+            ->middleware('permission:'.Permission::SettingsView->value)->name('settings.index');
         Route::post('settings/captcha/test', [SettingsController::class, 'testCaptchaConnection'])
-            ->middleware('permission:security.update')->name('settings.captcha.test');
+            ->middleware('permission:'.Permission::SecurityUpdate->value)->name('settings.captcha.test');
         Route::put('settings/maintenance', [SettingsController::class, 'updateMaintenance'])
-            ->middleware('permission:settings.update')->name('settings.maintenance');
+            ->middleware('permission:'.Permission::SettingsUpdate->value)->name('settings.maintenance');
         Route::put('settings/lockout', [SettingsController::class, 'updateLockout'])
-            ->middleware('permission:security.update')->name('settings.lockout');
+            ->middleware('permission:'.Permission::SecurityUpdate->value)->name('settings.lockout');
         Route::put('settings/captcha', [SettingsController::class, 'updateCaptcha'])
-            ->middleware('permission:security.update')->name('settings.captcha');
+            ->middleware('permission:'.Permission::SecurityUpdate->value)->name('settings.captcha');
         Route::put('settings/theme', [SettingsController::class, 'updateTheme'])
-            ->middleware('permission:settings.update')->name('settings.theme');
+            ->middleware('permission:'.Permission::SettingsUpdate->value)->name('settings.theme');
         Route::put('settings/branding', [SettingsController::class, 'updateBranding'])
-            ->middleware('permission:settings.update')->name('settings.branding');
+            ->middleware('permission:'.Permission::SettingsUpdate->value)->name('settings.branding');
         Route::put('settings/notifications', [SettingsController::class, 'updateNotifications'])
-            ->middleware('permission:settings.update')->name('settings.notifications');
+            ->middleware('permission:'.Permission::SettingsUpdate->value)->name('settings.notifications');
 
         Route::get('backups', [BackupController::class, 'index'])
-            ->middleware('permission:backups.view')->name('backups.index');
+            ->middleware('permission:'.Permission::BackupsView->value)->name('backups.index');
         Route::post('backups', [BackupController::class, 'store'])
-            ->middleware('permission:backups.manage')->name('backups.store');
+            ->middleware('permission:'.Permission::BackupsManage->value)->name('backups.store');
         Route::get('backups/{backup}', [BackupController::class, 'show'])
-            ->middleware('permission:backups.view')->name('backups.show');
+            ->middleware('permission:'.Permission::BackupsView->value)->name('backups.show');
         Route::post('backups/{backup}/download', [BackupController::class, 'download'])
-            ->middleware('permission:backups.download')->name('backups.download');
+            ->middleware('permission:'.Permission::BackupsDownload->value)->name('backups.download');
 
         Route::get('env', [EnvController::class, 'index'])
-            ->middleware('permission:env.view')->name('env.index');
+            ->middleware('permission:'.Permission::EnvView->value)->name('env.index');
         Route::post('env', [EnvController::class, 'update'])
-            ->middleware('permission:env.update')->name('env.update');
+            ->middleware('permission:'.Permission::EnvUpdate->value)->name('env.update');
         Route::post('env/confirm', [EnvController::class, 'confirm'])
-            ->middleware('permission:env.update')->name('env.confirm');
+            ->middleware('permission:'.Permission::EnvUpdate->value)->name('env.confirm');
         Route::post('env/rollback', [EnvController::class, 'rollback'])
-            ->middleware('permission:env.update')->name('env.rollback');
+            ->middleware('permission:'.Permission::EnvUpdate->value)->name('env.rollback');
         Route::post('env/restore', [EnvController::class, 'restore'])
-            ->middleware('permission:env.restore')->name('env.restore');
+            ->middleware('permission:'.Permission::EnvRestore->value)->name('env.restore');
 
         Route::get('checklist', [ChecklistController::class, 'index'])
-            ->middleware('permission:checklist.view')->name('checklist.index');
+            ->middleware('permission:'.Permission::ChecklistView->value)->name('checklist.index');
         Route::post('checklist/run', [ChecklistController::class, 'run'])
-            ->middleware('permission:checklist.view')->name('checklist.run');
+            ->middleware('permission:'.Permission::ChecklistView->value)->name('checklist.run');
         Route::post('checklist/manual', [ChecklistController::class, 'manual'])
-            ->middleware('permission:checklist.manage')->name('checklist.manual');
+            ->middleware('permission:'.Permission::ChecklistManage->value)->name('checklist.manual');
         Route::get('checklist/pdf', [ChecklistController::class, 'pdf'])
-            ->middleware('permission:checklist.view')->name('checklist.pdf');
+            ->middleware('permission:'.Permission::ChecklistView->value)->name('checklist.pdf');
 
         Route::get('menus', [MenuController::class, 'index'])
-            ->middleware('permission:settings.view')->name('menus.index');
+            ->middleware('permission:'.Permission::SettingsView->value)->name('menus.index');
         Route::post('menus/{menu}/move/{direction}', [MenuController::class, 'move'])
             ->whereIn('direction', ['up', 'down'])
-            ->middleware('permission:settings.update')->name('menus.move');
+            ->middleware('permission:'.Permission::SettingsUpdate->value)->name('menus.move');
         Route::patch('menus/{menu}/toggle', [MenuController::class, 'toggle'])
-            ->middleware('permission:settings.update')->name('menus.toggle');
+            ->middleware('permission:'.Permission::SettingsUpdate->value)->name('menus.toggle');
     });
 });

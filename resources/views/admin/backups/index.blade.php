@@ -8,7 +8,7 @@
                 </p>
             </div>
 
-            @if (auth()->user()->can('backups.manage'))
+            @if (auth()->user()->can(\App\Enums\Permission::BackupsManage->value))
                 <form method="POST" action="{{ route('admin.backups.store') }}">
                     @csrf
                     <x-ui.button type="submit">

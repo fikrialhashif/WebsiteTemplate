@@ -13,8 +13,8 @@
             $fieldGroups['Lainnya'] = $remaining;
         }
 
-        $canEdit = auth()->user()->can('env.update');
-        $canRestore = auth()->user()->can('env.restore');
+        $canEdit = auth()->user()->can(\App\Enums\Permission::EnvUpdate->value);
+        $canRestore = auth()->user()->can(\App\Enums\Permission::EnvRestore->value);
     @endphp
 
     <div class="space-y-6">

@@ -83,7 +83,7 @@
             </dl>
         </x-ui.card>
 
-        @if ($backup->status === 'success' && auth()->user()->can('backups.download'))
+        @if ($backup->status === 'success' && auth()->user()->can(\App\Enums\Permission::BackupsDownload->value))
             <x-ui.card title="Unduh backup" description="Masukkan password akun untuk mengunduh file terenkripsi.">
                 <form method="POST" action="{{ route('admin.backups.download', $backup) }}" class="space-y-4">
                     @csrf

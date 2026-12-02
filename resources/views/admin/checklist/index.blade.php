@@ -6,7 +6,7 @@
         'not_applicable' => 'secondary',
         default => 'info',
     };
-    $canManage = auth()->user()->can('checklist.manage');
+    $canManage = auth()->user()->can(\App\Enums\Permission::ChecklistManage->value);
 @endphp
 
 <x-layouts.app title="Go-live checklist">

@@ -62,4 +62,16 @@ class AccountUiTest extends TestCase
             ->assertSee('autocomplete="one-time-code"', false)
             ->assertSee('Pakai kode pemulihan', false);
     }
+
+    public function test_sidebar_stays_fixed_on_desktop_while_the_page_scrolls(): void
+    {
+        $html = $this->actingAs($this->user())->get(route('dashboard'))->assertOk()->getContent();
+
+        preg_match('/<aside\s+class="([^"]*)"/', $html, $match);
+
+        $this->assertStringContainsString('lg:sticky', $match[1]);
+        $this->assertStringContainsString('lg:top-0', $match[1]);
+        $this->assertStringContainsString('lg:h-screen', $match[1]);
+        $this->assertStringNotContainsString('lg:static', $match[1]);
+    }
 }

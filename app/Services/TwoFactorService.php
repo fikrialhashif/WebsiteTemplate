@@ -29,14 +29,16 @@ class TwoFactorService
             : app(Google2FA::class)->generateSecretKey();
         $issuer = config('app.name');
         $inline = (new QrCodeGenerator)->getQRCodeInline($issuer, $user->email, $secret);
-        $codes = $user->two_factor_recovery_codes
+        // Sebelum dikonfirmasi, kode dibuat ulang tiap setup dibuka agar pengguna selalu melihat kode yang berlaku.
+        $codes = $user->two_factor_confirmed_at
             ? []
             : collect(range(1, 8))->map(fn (): string => Str::random(10))->all();
 
         $user->forceFill([
             'two_factor_secret' => encrypt($secret),
-            'two_factor_recovery_codes' => $user->two_factor_recovery_codes
-                ?? array_map(fn (string $code): string => hash('sha256', $code), $codes),
+            'two_factor_recovery_codes' => $user->two_factor_confirmed_at
+                ? $user->two_factor_recovery_codes
+                : array_map(fn (string $code): string => hash('sha256', $code), $codes),
             'two_factor_challenge_expires_at' => now()->addMinutes(5),
         ])->saveQuietly();
 
@@ -45,7 +47,7 @@ class TwoFactorService
 
     public function verify(User $user, string $code): bool
     {
-        if (! $user->two_factor_challenge_expires_at || $user->two_factor_challenge_expires_at->isPast()) {
+        if (! $user->two_factor_secret || ! $user->two_factor_challenge_expires_at || $user->two_factor_challenge_expires_at->isPast()) {
             return false;
         }
 
@@ -54,11 +56,11 @@ class TwoFactorService
         }
 
         $key = '2fa:attempts:'.$user->id;
-        if (Cache::get($key, 0) >= 5) {
+        Cache::add($key, 0, now()->addMinute());
+
+        if (Cache::increment($key) > 5) {
             return false;
         }
-        Cache::increment($key);
-        Cache::put($key, Cache::get($key), now()->addMinute());
 
         $secret = decrypt($user->two_factor_secret);
         $verifiedAt = null;

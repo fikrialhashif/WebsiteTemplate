@@ -1,0 +1,74 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Role;
+use App\Models\Setting;
+use App\Models\User;
+use App\Services\TwoFactorService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PragmaRX\Google2FA\Google2FA;
+use Tests\TestCase;
+
+class TwoFactorHardeningTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function user(): User
+    {
+        $role = Role::query()->create(['slug' => 'superadmin', 'name' => 'Superadmin', 'permissions' => [], 'is_protected' => true]);
+
+        return User::factory()->forRole($role)->create();
+    }
+
+    public function test_reloading_setup_before_confirmation_shows_fresh_recovery_codes(): void
+    {
+        $user = $this->user();
+        $service = app(TwoFactorService::class);
+
+        $first = $service->begin($user)['codes'];
+        $second = $service->begin($user->refresh())['codes'];
+
+        $this->assertCount(8, $second);
+        $this->assertNotSame($first, $second);
+        // Kode dari tampilan pertama tidak boleh tetap berlaku.
+        $this->assertNotContains(hash('sha256', $first[0]), $user->refresh()->two_factor_recovery_codes);
+        $this->assertContains(hash('sha256', $second[0]), $user->two_factor_recovery_codes);
+    }
+
+    public function test_confirmed_user_does_not_get_codes_regenerated(): void
+    {
+        $user = $this->user();
+        $service = app(TwoFactorService::class);
+        $service->begin($user);
+        $user->forceFill(['two_factor_confirmed_at' => now()])->saveQuietly();
+        $hashes = $user->refresh()->two_factor_recovery_codes;
+
+        $this->assertSame([], $service->begin($user)['codes']);
+        $this->assertSame($hashes, $user->refresh()->two_factor_recovery_codes);
+    }
+
+    public function test_verify_without_secret_fails_instead_of_crashing(): void
+    {
+        $user = $this->user();
+        $user->forceFill(['two_factor_challenge_expires_at' => now()->addMinutes(5)])->saveQuietly();
+
+        $this->assertFalse(app(TwoFactorService::class)->verify($user, '123456'));
+    }
+
+    public function test_attempt_counter_blocks_after_five_wrong_codes(): void
+    {
+        Setting::set('security.max_login_attempts', 100, 'security', 'integer');
+        $user = $this->user();
+        $service = app(TwoFactorService::class);
+        $service->begin($user);
+
+        foreach (range(1, 5) as $ignored) {
+            $this->assertFalse($service->verify($user->refresh(), '000000'));
+        }
+
+        // Percobaan ke-6 ditolak walau kodenya benar.
+        $valid = app(Google2FA::class)->getCurrentOtp(decrypt($user->refresh()->two_factor_secret));
+        $this->assertFalse($service->verify($user, $valid));
+    }
+}

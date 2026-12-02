@@ -25,7 +25,8 @@ class TwoFactorTest extends TestCase
         $this->assertNotSame($result['codes'][0], $user->two_factor_recovery_codes[0]);
         $this->assertNotSame('two_factor_secret', $user->getRawOriginal('two_factor_secret'));
         $this->assertCount(8, $result['codes']);
-        $this->assertCount(0, app(TwoFactorService::class)->begin($user)['codes']);
+        // Sebelum konfirmasi, memuat ulang setup harus menampilkan kode baru (bukan menyembunyikannya).
+        $this->assertCount(8, app(TwoFactorService::class)->begin($user)['codes']);
     }
 
     public function test_recovery_code_is_single_use_and_audited(): void

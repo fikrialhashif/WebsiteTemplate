@@ -99,6 +99,25 @@ document.addEventListener('submit', (event) => {
     });
 });
 
+// Form ber-atribut data-track: tombol simpan baru aktif setelah ada perubahan.
+document.querySelectorAll('form[data-track]').forEach((form) => {
+    const buttons = form.querySelectorAll('button[type="submit"]');
+    const set = (disabled) => buttons.forEach((button) => {
+        button.disabled = disabled;
+        button.classList.toggle('opacity-60', disabled);
+    });
+
+    set(true);
+    ['input', 'change'].forEach((type) => form.addEventListener(type, () => set(false)));
+});
+
+// Halaman dengan data-auto-refresh dimuat ulang berkala (mis. cadangan yang masih diproses).
+const refresh = document.querySelector('[data-auto-refresh]');
+
+if (refresh) {
+    setTimeout(() => window.location.reload(), Number(refresh.dataset.autoRefresh) * 1000);
+}
+
 const loaders = {
     chart: () => import('./ui/chart'),
     'date-picker': () => import('./ui/date-picker'),

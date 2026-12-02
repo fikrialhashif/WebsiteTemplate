@@ -15,10 +15,7 @@
             <form method="POST" action="{{ route('admin.settings.maintenance') }}" class="flex items-center justify-between gap-4">
                 @csrf
                 @method('PUT')
-                <label class="flex items-center gap-3 text-sm">
-                    <input type="checkbox" name="maintenance_mode" value="1" class="size-4 rounded border-border text-primary focus:ring-ring" @checked($maintenanceMode)>
-                    <span>{{ $maintenanceMode ? 'Aktif' : 'Nonaktif' }}</span>
-                </label>
+                <x-ui.toggle name="maintenance_mode" :label="$maintenanceMode ? 'Aktif' : 'Nonaktif'" :checked="$maintenanceMode" />
                 <x-ui.button type="submit" variant="outline">Simpan</x-ui.button>
             </form>
         </x-ui.card>

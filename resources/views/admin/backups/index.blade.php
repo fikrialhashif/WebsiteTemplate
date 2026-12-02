@@ -1,5 +1,5 @@
 <x-layouts.app title="Cadangan basis data">
-    <div class="space-y-6">
+    <div class="space-y-6" @if ($backups->contains(fn ($backup) => $backup->status === 'pending')) data-auto-refresh="5" @endif>
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
                 <h2 class="text-xl font-semibold tracking-tight">Cadangan basis data</h2>
@@ -20,13 +20,30 @@
         </div>
 
         <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <x-ui.alert variant="info">
-                Cadangan manual masuk ke antrean. Halaman status akan diperbarui saat proses selesai.
-            </x-ui.alert>
+            @if ($backups->contains(fn ($backup) => $backup->status === 'pending'))
+                <x-ui.alert variant="info">
+                    <span class="flex items-center gap-2">
+                        <span class="size-2 animate-pulse rounded-full bg-info motion-reduce:animate-none"></span>
+                        Ada cadangan yang sedang diproses. Halaman ini memuat ulang otomatis tiap 5 detik.
+                    </span>
+                </x-ui.alert>
+            @else
+                <x-ui.alert variant="info">
+                    Cadangan manual masuk ke antrean dan berjalan di latar belakang. Daftar di bawah menunjukkan hasilnya.
+                </x-ui.alert>
+            @endif
 
             <x-ui.card title="Kunci cadangan" description="Sidik jari kunci berkas terpisah dari APP_KEY.">
                 @if ($fingerprint)
-                    <p class="font-mono text-xs leading-relaxed break-all text-muted-foreground">{{ $fingerprint }}</p>
+                    <div x-data="{ copied: false }" class="flex items-start justify-between gap-3">
+                        <p class="font-mono text-xs leading-relaxed break-all text-muted-foreground">{{ $fingerprint }}</p>
+                        <button type="button" class="btn btn-outline btn-sm shrink-0"
+                            @click="navigator.clipboard.writeText('{{ $fingerprint }}').then(() => { copied = true; setTimeout(() => copied = false, 1800) })"
+                            :aria-label="copied ? 'Tersalin' : 'Salin sidik jari'">
+                            <x-heroicon-o-clipboard class="size-4" x-show="! copied" />
+                            <x-heroicon-o-check class="size-4 text-success" x-show="copied" x-cloak />
+                        </button>
+                    </div>
                 @else
                     <p class="text-sm text-muted-foreground">Belum dibuat. Kunci dibuat otomatis saat cadangan pertama.</p>
                 @endif
@@ -64,7 +81,10 @@
                                     </p>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <x-ui.badge :variant="$variant">{{ \App\Support\Label::status($backup->status) }}</x-ui.badge>
+                                    <x-ui.badge :variant="$variant">
+                                        <span class="size-1.5 rounded-full bg-current {{ $backup->status === 'pending' ? 'animate-pulse motion-reduce:animate-none' : '' }}"></span>
+                                        {{ \App\Support\Label::status($backup->status) }}
+                                    </x-ui.badge>
                                     @if ($backup->error)
                                         <p class="mt-1 max-w-xs text-xs text-danger">{{ \Illuminate\Support\Str::limit($backup->error, 80) }}</p>
                                     @endif
@@ -77,8 +97,8 @@
                                     {{ $backup->size > 0 ? \App\Support\Format::bytes($backup->size) : '—' }}
                                 </td>
                                 <td class="px-6 py-4 text-muted-foreground">
-                                    {{ $backup->created_at?->translatedFormat('d M Y H:i') ?? '—' }}
-                                    <span class="block text-xs">{{ $backup->creator?->name ?? 'Sistem' }}</span>
+                                    <span title="{{ $backup->created_at?->translatedFormat('d M Y H:i') }}">{{ $backup->created_at?->translatedFormat('d M Y H:i') ?? '—' }}</span>
+                                    <span class="block text-xs">{{ $backup->created_at?->diffForHumans() }} &middot; {{ $backup->creator?->name ?? 'Sistem' }}</span>
                                 </td>
                                 <td class="px-6 py-4 text-right">
                                     <x-ui.button variant="outline" size="sm" :href="route('admin.backups.show', $backup)">

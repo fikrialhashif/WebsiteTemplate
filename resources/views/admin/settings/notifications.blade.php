@@ -12,38 +12,29 @@
         @include('admin.settings._errors')
 
         <x-ui.card title="Notifikasi email" description="Matikan seluruh email non-transaksional atau hanya untuk modul tertentu.">
-            <form method="POST" action="{{ route('admin.settings.notifications') }}" class="space-y-4">
+            <form method="POST" action="{{ route('admin.settings.notifications') }}" class="space-y-5" data-track
+                x-data="{ global: {{ $globalEmailEnabled ? 'true' : 'false' }} }">
                 @csrf
                 @method('PUT')
 
-                <label class="flex items-start gap-3 rounded-lg border border-border px-4 py-3 text-sm">
-                    <input type="checkbox" name="global" value="1"
-                        class="mt-0.5 size-4 rounded border-border text-primary focus:ring-ring"
-                        @checked($globalEmailEnabled) @disabled(! $canEdit)>
+                <div class="rounded-lg border border-border px-4 py-4">
+                    <x-ui.toggle name="global" label="Aktifkan email untuk seluruh sistem"
+                        description="Jika dimatikan, semua modul berhenti mengirim email non-transaksional."
+                        :checked="$globalEmailEnabled" :disabled="! $canEdit" x-model="global" />
+                </div>
 
-                    <span>
-                        <span class="block font-medium">Aktifkan email untuk seluruh sistem</span>
-                        <span class="block text-xs text-muted-foreground">
-                            Jika dimatikan, semua modul berhenti mengirim email non-transaksional.
-                        </span>
-                    </span>
-                </label>
-
-                <div class="space-y-2">
+                <div class="space-y-1 transition-opacity duration-200" :class="global ? '' : 'opacity-50'">
                     <p class="text-sm font-medium">Per modul</p>
+                    <p class="text-xs text-muted-foreground" x-show="! global" x-cloak>Dinonaktifkan oleh pengaturan seluruh sistem di atas.</p>
 
-                    @foreach ($notificationModules as $module)
-                        <label class="flex items-start gap-3 rounded-lg border border-border px-4 py-3 text-sm">
-                            <input type="checkbox" name="modules[{{ $module['module'] }}]" value="1"
-                                class="mt-0.5 size-4 rounded border-border text-primary focus:ring-ring"
-                                @checked($module['enabled']) @disabled(! $canEdit)>
-
-                            <span>
-                                <span class="block font-medium">{{ $module['label'] }}</span>
-                                <span class="block text-xs text-muted-foreground">{{ $module['module'] }}</span>
-                            </span>
-                        </label>
-                    @endforeach
+                    <div class="mt-2 divide-y divide-border rounded-lg border border-border">
+                        @foreach ($notificationModules as $module)
+                            <div class="px-4 py-3">
+                                <x-ui.toggle :name="'modules['.$module['module'].']'" :label="$module['label']"
+                                    :description="$module['module']" :checked="$module['enabled']" :disabled="! $canEdit" />
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
 
                 @if ($canEdit)

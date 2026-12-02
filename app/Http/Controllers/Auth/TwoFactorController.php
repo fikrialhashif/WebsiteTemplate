@@ -50,6 +50,22 @@ class TwoFactorController extends Controller
         return view('auth.two-factor-challenge');
     }
 
+    public function enable(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->two_factor_confirmed_at) {
+            return back()->with('status', __('2FA sudah aktif.'));
+        }
+
+        // Password diminta agar sesi yang dibajak tidak bisa memasang perangkat 2FA milik penyerang.
+        $request->validate(['password' => ['required', 'current_password']]);
+
+        $this->service->startChallenge($request, $user);
+
+        return redirect()->route('two-factor.setup');
+    }
+
     public function disable(Request $request): RedirectResponse
     {
         $user = $request->user();
@@ -118,6 +134,13 @@ class TwoFactorController extends Controller
             return redirect()->route('login')->withErrors([
                 'email' => __('Sistem sedang maintenance. Hanya superadmin yang dapat masuk.'),
             ]);
+        }
+
+        // Pengguna yang sudah login hanya mengaktifkan 2FA; ini bukan login baru.
+        if (Auth::id() === $user->id) {
+            $this->forgetPending($request);
+
+            return redirect()->route('dashboard')->with('status', __('2FA berhasil diaktifkan.'));
         }
 
         $remember = (bool) $request->session()->get('login.remember', false);

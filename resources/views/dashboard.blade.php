@@ -47,6 +47,14 @@
                     <x-ui.button type="submit" variant="outline">Nonaktifkan 2FA</x-ui.button>
                 </form>
             </x-ui.card>
+        @else
+            <x-ui.card title="Keamanan akun" description="Lindungi akun dengan verifikasi 2 langkah (aplikasi authenticator). Konfirmasi password untuk memulai.">
+                <form method="POST" action="{{ route('two-factor.enable') }}" class="space-y-4">
+                    @csrf
+                    <x-ui.input name="password" type="password" label="Password saat ini" autocomplete="current-password" required />
+                    <x-ui.button type="submit">Aktifkan 2FA</x-ui.button>
+                </form>
+            </x-ui.card>
         @endif
     </div>
 </x-layouts.app>

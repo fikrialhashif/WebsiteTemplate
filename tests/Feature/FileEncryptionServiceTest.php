@@ -96,7 +96,9 @@ class FileEncryptionServiceTest extends TestCase
         try {
             $service->decryptFile($encrypted, $output, $metadata['key_id'], $metadata['content_hmac']);
             $this->fail('Chunk yang ditukar seharusnya gagal diverifikasi.');
-        } catch (RuntimeException) {
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('gagal diverifikasi', $e->getMessage());
+            $this->assertNoTemporaryFiles();
             $this->assertFileDoesNotExist($output);
         }
     }
@@ -114,7 +116,9 @@ class FileEncryptionServiceTest extends TestCase
         try {
             $service->decryptFile($encrypted, $output, $metadata['key_id'], $metadata['content_hmac']);
             $this->fail('File terpotong seharusnya gagal diverifikasi.');
-        } catch (RuntimeException) {
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('terpotong', $e->getMessage());
+            $this->assertNoTemporaryFiles();
             $this->assertFileDoesNotExist($output);
         }
     }
@@ -130,7 +134,9 @@ class FileEncryptionServiceTest extends TestCase
         try {
             $service->decryptFile($encrypted, $output, $metadata['key_id'], str_repeat('0', 64));
             $this->fail('HMAC yang salah seharusnya gagal diverifikasi.');
-        } catch (RuntimeException) {
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('HMAC upload tidak cocok', $e->getMessage());
+            $this->assertNoTemporaryFiles();
             $this->assertFileDoesNotExist($output);
         }
     }
@@ -150,9 +156,55 @@ class FileEncryptionServiceTest extends TestCase
         try {
             $service->decryptFile($encrypted, $output, $metadata['key_id'], $metadata['content_hmac']);
             $this->fail('Header yang diubah seharusnya gagal diverifikasi.');
-        } catch (RuntimeException) {
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('gagal diverifikasi', $e->getMessage());
+            $this->assertNoTemporaryFiles();
             $this->assertFileDoesNotExist($output);
         }
+    }
+
+    public function test_flipped_ciphertext_bit_fails_gcm_verification(): void
+    {
+        [$encrypted, $output, $metadata] = $this->encrypted('flip', str_repeat('e', 40));
+
+        $data = file_get_contents($encrypted);
+        $data[FileEncryptionService::HEADER_SIZE + 3] = chr(ord($data[FileEncryptionService::HEADER_SIZE + 3]) ^ 0x01);
+        file_put_contents($encrypted, $data);
+
+        $this->assertDecryptFails('gagal diverifikasi', $encrypted, $output, $metadata);
+    }
+
+    public function test_dropping_whole_last_chunk_is_detected(): void
+    {
+        [$encrypted, $output, $metadata] = $this->encrypted('droplast', str_repeat('f', 48));
+
+        $payloadSize = 16 + (int) config('uploads.tag_length');
+        file_put_contents($encrypted, substr(file_get_contents($encrypted), 0, -$payloadSize));
+
+        $this->assertDecryptFails('terpotong', $encrypted, $output, $metadata);
+    }
+
+    public function test_trailing_data_is_rejected(): void
+    {
+        [$encrypted, $output, $metadata] = $this->encrypted('trailing', str_repeat('g', 32));
+
+        file_put_contents($encrypted, 'x', FILE_APPEND);
+
+        $this->assertDecryptFails('berlebih', $encrypted, $output, $metadata);
+    }
+
+    public function test_every_encryption_uses_a_fresh_nonce_prefix(): void
+    {
+        $service = app(FileEncryptionService::class);
+        $source = $this->write('nonce.txt', str_repeat('h', 32));
+        $prefixes = [];
+
+        foreach (range(1, 5) as $i) {
+            $service->encryptFile($source, $this->path("nonce-$i.fenc"));
+            $prefixes[] = substr(file_get_contents($this->path("nonce-$i.fenc")), 34, 8);
+        }
+
+        $this->assertCount(5, array_unique($prefixes));
     }
 
     public function test_real_fase_5_fixture_decrypts_with_same_content(): void
@@ -187,6 +239,34 @@ class FileEncryptionServiceTest extends TestCase
             file_get_contents($directory.'/plaintext.txt'),
             file_get_contents($output),
         );
+    }
+
+    /**
+     * @return array{0: string, 1: string, 2: array<string, mixed>}
+     */
+    private function encrypted(string $name, string $plaintext): array
+    {
+        $encrypted = $this->path("$name.fenc");
+        $metadata = app(FileEncryptionService::class)->encryptFile($this->write("$name.txt", $plaintext), $encrypted);
+
+        return [$encrypted, $this->path("$name-output.txt"), $metadata];
+    }
+
+    private function assertDecryptFails(string $message, string $encrypted, string $output, array $metadata): void
+    {
+        try {
+            app(FileEncryptionService::class)->decryptFile($encrypted, $output, $metadata['key_id'], $metadata['content_hmac']);
+            $this->fail('Dekripsi seharusnya gagal.');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString($message, $e->getMessage());
+            $this->assertFileDoesNotExist($output);
+            $this->assertNoTemporaryFiles();
+        }
+    }
+
+    private function assertNoTemporaryFiles(): void
+    {
+        $this->assertSame([], glob($this->directory.DIRECTORY_SEPARATOR.'*.tmp-*') ?: []);
     }
 
     private function path(string $name): string

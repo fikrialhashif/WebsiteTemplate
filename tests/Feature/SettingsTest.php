@@ -38,6 +38,18 @@ class SettingsTest extends TestCase
         $this->assertSame('fallback', Setting::get('missing.key', 'fallback'));
     }
 
+    public function test_settings_page_shows_the_specific_validation_error(): void
+    {
+        $role = Role::query()->create(['slug' => 'sec', 'name' => 'Sec', 'permissions' => ['dashboard.view', 'settings.view', 'security.update']]);
+        $user = User::factory()->forRole($role)->create();
+
+        $this->actingAs($user)->from(route('admin.settings.index'))
+            ->put(route('admin.settings.captcha'), ['captcha_enabled' => 1]);
+
+        $this->actingAs($user)->get(route('admin.settings.index'))
+            ->assertSee('Captcha tidak dapat diaktifkan tanpa site key dan secret key.');
+    }
+
     public function test_settings_page_links_to_active_sessions(): void
     {
         $role = Role::query()->create(['slug' => 'settings-viewer', 'name' => 'Viewer', 'permissions' => ['dashboard.view', 'settings.view']]);

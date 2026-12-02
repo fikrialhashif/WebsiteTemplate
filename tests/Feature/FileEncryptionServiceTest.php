@@ -155,6 +155,96 @@ class FileEncryptionServiceTest extends TestCase
         }
     }
 
+    public function test_file_encrypted_with_fase_5_format_still_decrypts(): void
+    {
+        $key = str_repeat("\x5a", 32);
+        $keyId = '0123456789abcdef';
+        $plaintext = 'Fase 5 compatibility: 0123456789abcdefghijklmnop';
+        $legacy = $this->encryptWithFase5Format($plaintext, $keyId, $key);
+        $encrypted = $this->path('fase-5.fenc');
+        $output = $this->path('fase-5-output.txt');
+
+        file_put_contents($encrypted, $legacy['data']);
+
+        $header = substr($legacy['data'], 0, FileEncryptionService::HEADER_SIZE);
+
+        $this->assertSame('FENC', substr($header, 0, 4));
+        $this->assertSame(1, ord($header[4]));
+        $this->assertSame(16, ord($header[5]));
+        $this->assertSame($keyId, substr($header, 6, 16));
+        $this->assertSame((int) config('uploads.chunk_size'), unpack('N', substr($header, 22, 4))[1]);
+        $this->assertSame(strlen($plaintext), unpack('J', substr($header, 26, 8))[1]);
+        $this->assertSame("\x01\x02\x03\x04\x05\x06\x07\x08", substr($header, 34, 8));
+
+        app(FileEncryptionService::class)->decryptFileWithKey(
+            $encrypted,
+            $output,
+            $keyId,
+            $key,
+            $legacy['content_hmac'],
+        );
+
+        $this->assertSame($plaintext, file_get_contents($output));
+    }
+
+    /**
+     * @return array{data: string, content_hmac: string}
+     */
+    private function encryptWithFase5Format(string $plaintext, string $keyId, string $key): array
+    {
+        $chunkSize = (int) config('uploads.chunk_size');
+        $tagLength = (int) config('uploads.tag_length');
+        $noncePrefix = "\x01\x02\x03\x04\x05\x06\x07\x08";
+        $header = pack(
+            'a4CCa16NJa8',
+            'FENC',
+            1,
+            16,
+            $keyId,
+            $chunkSize,
+            strlen($plaintext),
+            $noncePrefix,
+        );
+        $hmacKey = hash_hkdf('sha256', $key, 32, 'uploads/content-hmac');
+        $hmac = hash_init('sha256', HASH_HMAC, $hmacKey);
+        $data = $header;
+
+        hash_update($hmac, $header);
+
+        $remaining = strlen($plaintext);
+        $chunkCount = $remaining === 0 ? 1 : intdiv($remaining - 1, $chunkSize) + 1;
+
+        for ($chunkIndex = 0; $chunkIndex < $chunkCount; $chunkIndex++) {
+            $length = min($chunkSize, $remaining);
+            $chunk = $length > 0 ? substr($plaintext, $chunkIndex * $chunkSize, $length) : '';
+            $final = $remaining === $length;
+            $nonce = $noncePrefix.pack('N', $chunkIndex);
+            $aad = $header.pack('N', $chunkIndex).($final ? "\x01" : "\x00");
+            $tag = '';
+            $ciphertext = openssl_encrypt(
+                $chunk,
+                'aes-256-gcm',
+                $key,
+                OPENSSL_RAW_DATA,
+                $nonce,
+                $tag,
+                $aad,
+                $tagLength,
+            );
+
+            if ($ciphertext === false) {
+                throw new RuntimeException('Gagal membuat fixture Fase 5.');
+            }
+
+            $payload = $ciphertext.$tag;
+            $data .= $payload;
+            hash_update($hmac, $payload);
+            $remaining -= $length;
+        }
+
+        return ['data' => $data, 'content_hmac' => hash_final($hmac)];
+    }
+
     private function path(string $name): string
     {
         return $this->directory.DIRECTORY_SEPARATOR.$name;

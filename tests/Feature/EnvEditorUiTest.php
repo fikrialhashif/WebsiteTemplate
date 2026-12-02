@@ -140,6 +140,34 @@ class EnvEditorUiTest extends TestCase
         $this->assertFalse(app(EnvPendingManager::class)->exists());
     }
 
+    public function test_locked_keys_cannot_be_changed_through_the_editor_request(): void
+    {
+        $user = $this->userWith([Permission::EnvView->value, Permission::EnvUpdate->value]);
+        $before = file_get_contents($this->envPath);
+
+        $this->actingAs($user)->post(route('admin.env.update'), [
+            'expected_hash' => app(EnvFileService::class)->hash(),
+            'values' => [
+                'APP_KEY' => 'base64:diganti',
+                'APP_ENV' => 'production',
+                'SESSION_DRIVER' => 'array',
+                'QUEUE_CONNECTION' => 'database',
+                'CACHE_STORE' => 'array',
+                'DB_CONNECTION' => 'sqlite',
+            ],
+        ])->assertSessionHasErrors('env');
+
+        $this->assertSame($before, file_get_contents($this->envPath));
+        $this->assertFalse(app(EnvPendingManager::class)->exists());
+
+        $this->actingAs($user)->post(route('admin.env.update'), [
+            'expected_hash' => app(EnvFileService::class)->hash(),
+            'delete' => ['APP_KEY'],
+        ])->assertSessionHasErrors('env');
+
+        $this->assertSame($before, file_get_contents($this->envPath));
+    }
+
     public function test_production_rollback_requires_two_factor(): void
     {
         $user = $this->userWith([Permission::EnvView->value, Permission::EnvUpdate->value]);

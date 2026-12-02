@@ -114,7 +114,10 @@ class EnvBackupServiceTest extends TestCase
         try {
             $service->restore($metadata['filename']);
             $this->fail('Backup yang diubah seharusnya ditolak.');
-        } catch (RuntimeException) {
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('gagal diverifikasi', $e->getMessage());
+            // Hasil dekripsi sementara tidak boleh tersisa di direktori backup.
+            $this->assertSame([], glob($service->directory().DIRECTORY_SEPARATOR.'.restore-*') ?: []);
             $this->assertSame("APP_ENV=testing\nAPP_KEY=base64:baru\nDB_PASSWORD=baru\n", file_get_contents($this->envPath));
         }
     }

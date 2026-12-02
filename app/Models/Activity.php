@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Spatie\Activitylog\Models\Activity as SpatieActivity;
 
 class Activity extends SpatieActivity
@@ -22,6 +23,25 @@ class Activity extends SpatieActivity
         static::deleting(function (): void {
             throw new DomainException('Activity log bersifat read-only.');
         });
+    }
+
+    /**
+     * Query builder yang menolak update/delete massal (event model tidak terpicu di jalur ini).
+     */
+    public function newEloquentBuilder($query): Builder
+    {
+        return new class($query) extends Builder
+        {
+            public function update(array $values): never
+            {
+                throw new DomainException('Activity log bersifat read-only.');
+            }
+
+            public function delete(): never
+            {
+                throw new DomainException('Activity log bersifat read-only.');
+            }
+        };
     }
 
     /**

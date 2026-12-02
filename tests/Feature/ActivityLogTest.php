@@ -68,4 +68,23 @@ class ActivityLogTest extends TestCase
 
         $activity->delete();
     }
+
+    public function test_bulk_update_and_delete_are_blocked(): void
+    {
+        activity()->log('contoh');
+
+        try {
+            Activity::query()->delete();
+            $this->fail('Hapus massal seharusnya ditolak.');
+        } catch (DomainException) {
+        }
+
+        try {
+            Activity::query()->update(['description' => 'diubah']);
+            $this->fail('Ubah massal seharusnya ditolak.');
+        } catch (DomainException) {
+        }
+
+        $this->assertSame(1, Activity::query()->where('description', 'contoh')->count());
+    }
 }

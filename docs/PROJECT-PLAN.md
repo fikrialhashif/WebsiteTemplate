@@ -53,7 +53,12 @@ Seluruh kriteria wajib mengacu **kata per kata** ke brief asli: [`docs/BRIEF.md`
 
 ### 3.6 Go-live checklist
 
-Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan berada di luar `public/`, GD/Imagick tersedia, captcha aktif di production, `SESSION_DRIVER=database`, metode backup aktif. **Gagal** bila `DB_USERNAME=root` atau `DB_PASSWORD` kosong di production.
+- Dijalankan **manual lewat tombol**, bukan saat halaman dibuka. Profil `local`/`testing` bersifat informasional; staging/production memakai hasil final.
+- Grup **Server**: PHP ≥ 8.3, ekstensi `openssl`/`pdo`/`mbstring`, `storage` + `bootstrap/cache` writable, `public/branding` tersedia/writable, dukungan `imagewebp` (fallback PNG = warning).
+- Grup **Keamanan**: `APP_DEBUG` mati di production, `APP_KEY` tersedia, `APP_URL` HTTPS di production, 2FA seluruh superadmin, email seeder bawaan, password awal superadmin, dan probe URL `/.env`, `/.git/config`, `/composer.json`, `/artisan`, `/storage/logs/laravel.log`, `/storage/app/keys` (403/404 pass, 200 fail, 200 `composer.json` = document root salah, unreachable warning).
+- Grup **Data & Backup**: koneksi database + tabel `migrations`/`users`, backup sukses terbaru tidak stale, kunci backup database dan kunci backup `.env` tersedia.
+- Grup **Operasional**: heartbeat scheduler/queue, driver queue, dan item manual (email uji, restore backup, rollback deploy).
+- Hasil disimpan di `checklist_runs`, status manual per environment di `checklist_states`, audit `checklist.run`, dan sign-off PDF tanpa secret tersedia dari halaman checklist.
 
 ### 3.7 Enkripsi file upload
 
@@ -68,9 +73,12 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - Kunci enkripsi hanya berada di environment lokal masing-masing dan **tidak ikut deploy** ke staging/production.
 - **Setiap environment membuat kunci sendiri** (lokal, staging, production) melalui artisan; kunci tidak portabel dan tidak boleh disalin antar-environment.
 - **Paket deploy dan backup database tidak boleh memuat** `storage/app/keys/` (juga tidak boleh memuat `.env`).
-- Backup `.env` memakai kunci terpisah: `storage/app/keys/envbackup.key`.
-- Alur backup `.env`: enkripsi → `config:clear` (+ `config:cache` bila sebelumnya cached) → `queue:restart`. Restore via UI dan `php artisan env:restore`.
-- Editor `.env` memakai allowlist; **`SESSION_DRIVER` dan `QUEUE_CONNECTION` dikecualikan**, **`APP_KEY` dikunci**.
+- Backup `.env` memakai kunci terpisah: `storage/app/keys/envbackup.key`, dibuat eksplisit di staging/production via `php artisan env-key:generate`.
+- Backup `.env` terenkripsi dengan metadata sidecar tanpa secret; retensi 30 hari + minimal 5 terbaru, dan last-known-good tidak pernah dihapus.
+- Editor `.env` memakai allowlist; **`SESSION_DRIVER` dan `QUEUE_CONNECTION` dikecualikan**, **`APP_KEY` dikunci**. Secret (`APP_KEY`, `DB_PASSWORD`, `MAIL_PASSWORD`) dimask; kosong = tidak berubah, hapus harus eksplisit.
+- Simpan `.env`: cek pending + hash versi file → validasi nilai → uji koneksi DB/SMTP jika key terkait berubah → backup pre-change → tulis file → buat pending terenkripsi (TTL 10 menit) → `config:clear`.
+- Konfirmasi harus request baru oleh user yang sama; backup yang dikonfirmasi menjadi last-known-good. Tanpa konfirmasi, `env:rollback-pending` (scheduler tiap menit) mengembalikan file dan membersihkan pending.
+- Restore manual via UI atau `php artisan env:restore`; di production wajib mengetik nama environment + nama file, membuat backup pre-restore, dan mendukung `--force-key-change`. Reload hanya menghapus `bootstrap/cache/config.php` + `config:clear`; tidak menjalankan `config:cache` di dalam proses.
 - **Enkripsi zip backup database tidak memakai `APP_KEY`**: memakai key file terpisah `storage/app/keys/backup.key`, atau **mewajibkan password** yang diberikan saat backup.
 
 ### 3.9 Backup database
@@ -168,13 +176,14 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - `settings` — `key`, `value`, `group`, `type`, `is_secret` (nilai secret terenkripsi).
 - `menus` — `slug` (unik), `label`, `route`, `icon`, `group_name`, `sort_order`, `is_core`, `is_visible`, `permission` (sidebar dirender dari DB, difilter permission, `is_core` selalu tampil).
 - `notification_settings` — `module` **nullable** (`null` = global), `email_enabled`; **tanpa** `user_id` (tidak ada preferensi per user).
-- `checklist_states` — `key`, `is_completed`, `note`, `completed_at`, `completed_by` (menyimpan status go-live checklist).
+- `checklist_runs` — `environment`, `results` (JSON), `run_by` (hasil checklist otomatis).
+- `checklist_states` — `environment`, `key`, `status`, `note`, `checked_at`, `checked_by` (status item manual per environment).
 - `sessions` — tabel sesi Laravel + `login_at`, `ip_address`, `user_agent`.
 - `activity_log` — tabel Spatie + kolom `ip`, `user_agent`, `url`, `method`, `route`, `session_id` (terisi otomatis dari request).
 - Percobaan login dicatat sebagai event `login.failed`/`login.success` di `activity_log`; lockout IP memakai cache (tanpa tabel `login_attempts`).
 - `uploaded_files` — `original_name` **terenkripsi**, `stored_name` **terenkripsi**, `key_id`, `mime`, `size`, `content_hmac`, `chunk_count`, `status` (keduanya memakai encrypted cast Laravel).
 - `backups` — `filename`, `disk`, `size`, `method`, `checksum`, `content_hmac`, `encryption`, `key_id`, `trigger_type`, `status`, `error`, `database_name`, `database_version`, `migration_version`, `created_by`.
-- `env_backups` — `filename`, `checksum`, `created_by`.
+- `env_backups` — `filename`, `environment`, `size`, `checksum`, `key_id`, `reason`, `is_last_known_good`, `created_by`.
 - Tabel bawaan Laravel: `password_reset_tokens`, `cache`, `jobs`, `job_batches`, `failed_jobs`, `migrations`.
 
 ## 6. Fase 0–8
@@ -249,12 +258,18 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - [x] Kunci backup wajib dibuat eksplisit di staging/production lewat `backup:generate-key`; kunci tidak dibuat otomatis di luar `local`/`testing`, dan backup/restore tanpa kunci gagal dengan pesan jelas.
 - [x] Validasi: **138 tes lulus (649 assertion)**, Pint lulus, `npm run build` lulus (app JS 117,24 KB / 42,61 KB gzip, app CSS 76,86 KB / 13,99 KB gzip; warning chunk chart lama 991,87 KB / 297,75 KB gzip).
 
-### Fase 7 — `.env` editor & go-live
+### Fase 7 — `.env` editor & go-live — SELESAI
 
-- [ ] Editor `.env` allowlist (tanpa SESSION_DRIVER/QUEUE_CONNECTION, APP_KEY terkunci).
-- [ ] Backup `.env` terenkripsi + `env:restore`.
-- [ ] Go-live checklist otomatis + `checklist_states` (cek direktori `public/branding/` tersedia/writable dan `imagewebp` tersedia; fallback PNG tetap diuji).
-- [ ] Tes Fase 7: editor `.env`, rollback, checklist, backup `.env`.
+- [x] Editor `.env` dengan allowlist, key terkunci, masking secret, cek hash versi file, validasi nilai, dan UI permission (`env.view`, `env.update`, `env.restore`).
+- [x] Uji koneksi database kandidat (tabel `migrations`/`users`, opsi database kosong, timeout) dan SMTP kandidat sebelum menulis; pesan error tidak membocorkan kredensial.
+- [x] Backup `.env` terenkripsi (`envbackup.key`, metadata sidecar tanpa secret), restore via UI/`env:restore` dengan konfirmasi production, backup pre-restore, dan `--force-key-change`.
+- [x] Pending confirmation terenkripsi (TTL 10 menit, hanya user yang sama), last-known-good, rollback manual, serta `env:rollback-pending` terjadwal setiap menit.
+- [x] Reload aman: hapus config cache + `config:clear` via subprocess bila tersedia; warning bila tidak.
+- [x] Heartbeat scheduler/queue file-based (`app:heartbeat`, `app:heartbeat --status`) dan job queue.
+- [x] Go-live checklist otomatis + `checklist_runs`/`checklist_states` (termasuk `public/branding` writable, `imagewebp`/fallback PNG, heartbeat, probe URL, 2FA, backup, kunci), tombol manual, item manual, audit, dan sign-off PDF via dompdf.
+- [x] Menu/route editor dan checklist; editor disabled = 404 dan menu tersembunyi.
+- [x] Tes Fase 7: editor `.env`, parser/writer, backup/restore, pending/rollback, koneksi DB/SMTP, heartbeat, checklist service/UI/PDF, permission, dan restore production 2FA.
+- [x] Validasi: **194 tes lulus (936 assertion)**, Pint lulus, `npm run build` lulus (app JS 117,24 KB / 42,61 KB gzip, app CSS 78,43 KB / 14,26 KB gzip; warning chunk chart lama 991,87 KB / 297,75 KB gzip).
 
 ### Fase 8 — Regresi, deploy, handover
 

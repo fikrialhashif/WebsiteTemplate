@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureUserActive;
 use App\Http\Middleware\MaintenanceMode;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [EnsureUserActive::class, MaintenanceMode::class]);
+        // Tamu yang membuka URL terlindungi harus melihat halaman maintenance, bukan dialihkan ke login.
+        $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: MaintenanceMode::class);
         $middleware->redirectGuestsTo(fn (Request $request) => $request->session()->has('login.two_factor_user_id')
             ? route('two-factor.setup')
             : route('login'));

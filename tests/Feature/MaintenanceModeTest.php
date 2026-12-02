@@ -78,4 +78,15 @@ class MaintenanceModeTest extends TestCase
         $this->actingAs($user)->post('/two-factor/disable', ['password' => 'password'])->assertStatus(503);
         $this->assertGuest();
     }
+
+    public function test_guests_see_the_maintenance_page_on_protected_urls_but_can_reach_login(): void
+    {
+        Setting::set('system.maintenance_mode', true, 'system', 'boolean');
+
+        foreach (['/dashboard', '/admin/users', '/styleguide', '/'] as $url) {
+            $this->get($url)->assertStatus(503)->assertSee('Sistem sedang maintenance');
+        }
+
+        $this->get('/login')->assertOk();
+    }
 }

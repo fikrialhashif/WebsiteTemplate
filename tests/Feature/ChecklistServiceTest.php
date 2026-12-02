@@ -41,6 +41,20 @@ class ChecklistServiceTest extends TestCase
         File::put(config('env_editor.key_path'), random_bytes(32));
     }
 
+    public function test_default_superadmin_email_check_uses_configured_email(): void
+    {
+        $role = Role::query()->create(['slug' => RoleSlug::SuperAdmin->value, 'name' => 'Superadmin', 'permissions' => [], 'is_protected' => true]);
+        User::factory()->forRole($role)->create(['email' => 'pemilik@contoh.test']);
+
+        config(['checklist.default_superadmin_email' => 'pemilik@contoh.test']);
+        $results = collect(app(ChecklistService::class)->run()->results)->keyBy('key');
+        $this->assertSame('warning', $results['security.default_email']['status']);
+
+        config(['checklist.default_superadmin_email' => 'lain@contoh.test']);
+        $results = collect(app(ChecklistService::class)->run()->results)->keyBy('key');
+        $this->assertSame('pass', $results['security.default_email']['status']);
+    }
+
     protected function tearDown(): void
     {
         File::deleteDirectory($this->directory);

@@ -4,6 +4,9 @@ return [
 
     'url_timeout' => 4,
 
+    // Dibaca lewat config agar tetap benar saat config:cache aktif.
+    'default_superadmin_email' => env('SUPERADMIN_EMAIL', 'superadmin@example.com'),
+
     'production_urls' => [
         '/.env',
         '/.git/config',

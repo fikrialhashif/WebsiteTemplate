@@ -85,7 +85,7 @@ class ChecklistService
         $twoFactor = $this->twoFactorCheck();
         $results[] = $this->result('security.two_factor', '2FA superadmin', 'Keamanan', $twoFactor['status'], $twoFactor['message']);
 
-        $defaultEmail = (string) env('SUPERADMIN_EMAIL', 'superadmin@example.com');
+        $defaultEmail = (string) config('checklist.default_superadmin_email');
         $defaultEmailExists = User::query()->where('email', $defaultEmail)->exists();
 
         $results[] = $this->result('security.default_email', 'Email superadmin bawaan', 'Keamanan',

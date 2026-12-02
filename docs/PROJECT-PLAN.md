@@ -150,7 +150,7 @@ Seluruh kriteria wajib mengacu **kata per kata** ke brief asli: [`docs/BRIEF.md`
 
 - Model `App\Models\Activity` menggantikan model Spatie.
 - Field sensitif (`password`, `token`, `secret`, `api_key`, dst.) diredaksi menjadi `[REDACTED]` sebelum disimpan (rekursif, case-insensitive).
-- `update()` dan `delete()` pada activity log **ditolak** (`DomainException`); diuji.
+- `update()` dan `delete()` pada activity log, termasuk lewat query massal (`Activity::query()->delete()/update()`), **ditolak** (`DomainException`); diuji.
 
 ### 3.17 Notifikasi email (brief 4)
 
@@ -237,9 +237,9 @@ Seluruh kriteria wajib mengacu **kata per kata** ke brief asli: [`docs/BRIEF.md`
 - [x] Jika Turnstile tidak terjangkau, verifikasi gagal secara fail-closed dan login menampilkan pesan aman; `captcha:disable` adalah jalur darurat operasional.
 - [x] UI pengaturan lockout login (brief poin 15): percobaan 3–20, durasi 1–1440 menit, opsi IP, nol ditolak, audit perubahan.
 - [x] Fase 3 tidak mencakup UI captcha/lockout; UI diselesaikan pada Fase 4.
-- [x] 2FA TOTP: secret terenkripsi, QR dibuat di server tanpa layanan eksternal, recovery codes di-hash (`hash_equals`) dan hanya sekali tampil, anti-replay via `two_factor_last_used_at`, kode salah ikut lockout, tantangan kedaluwarsa 5 menit dan rate-limited, disable butuh konfirmasi password, regenerasi session setelah login, urutan password → captcha → 2FA, kewajiban per role, setup-only/logout sebelum setup, `2fa:reset {user}` dan reset admin tercatat.
+- [x] 2FA TOTP: secret terenkripsi, QR dibuat di server tanpa layanan eksternal, recovery codes di-hash (`hash_equals`); sebelum 2FA dikonfirmasi kode dibuat ulang setiap halaman setup dimuat (kode lama batal), setelah itu tidak tampil lagi, anti-replay via `two_factor_last_used_at`, kode salah ikut lockout, tantangan kedaluwarsa 5 menit dan rate-limited, disable butuh konfirmasi password, regenerasi session setelah login, urutan password → captcha → 2FA, kewajiban per role, setup-only/logout sebelum setup, `2fa:reset {user}` dan reset admin tercatat.
 - [x] Session viewer: waktu aktivitas, hash ID sesi di activity log, browser/OS via UserAgentService dengan tes, sesi aktif, failed attempts, cabut sesi lain; sesi saat ini tidak dapat dicabut dari daftar yang sama.
-- [x] Maintenance mode: setting DB, login/logout/2FA/assets tetap terbuka, non-superadmin ditolak saat login dan sesi dikeluarkan, halaman 503 + Retry-After, **fail-open saat database tidak terjangkau**, scheduler/Artisan tetap berjalan, status jelas di Pengaturan.
+- [x] Maintenance mode: setting DB, login/logout/`two-factor/setup|challenge|verify`/assets tetap terbuka (`two-factor/disable` tidak), non-superadmin ditolak saat login dan sesi dikeluarkan, halaman 503 + Retry-After, **fail-open saat database tidak terjangkau**, scheduler/Artisan tetap berjalan, status jelas di Pengaturan.
 - [x] Tes Fase 4: 2FA, session viewer, maintenance mode.
 
 ### Fase 5 — Enkripsi file upload
@@ -270,6 +270,18 @@ Seluruh kriteria wajib mengacu **kata per kata** ke brief asli: [`docs/BRIEF.md`
 - [x] Menu/route editor dan checklist; editor disabled = 404 dan menu tersembunyi.
 - [x] Tes Fase 7: editor `.env`, parser/writer, backup/restore, pending/rollback, koneksi DB/SMTP, heartbeat, checklist service/UI/PDF, permission, dan restore production 2FA.
 - [x] Validasi: **194 tes lulus (936 assertion)**, Pint lulus, `npm run build` lulus (app JS 117,24 KB / 42,61 KB gzip, app CSS 78,43 KB / 14,26 KB gzip; warning chunk chart lama 991,87 KB / 297,75 KB gzip).
+
+### Audit kualitas kode (tag `audit-1` … `audit-5`, `fase-7-audit`)
+
+Audit dilakukan karena Fase 0–7 dikerjakan agent yang laporannya tidak boleh dipercaya begitu saja. Tag fase lama tidak dipindahkan.
+
+- **Bug/keamanan diperbaiki (dengan tes):** recovery code 2FA hilang saat setup dimuat ulang; verifikasi 2FA tanpa secret; penghitung percobaan 2FA tidak atomik; pesan/waktu login membocorkan email terdaftar; `two-factor/disable` lolos maintenance; hapus/ubah massal activity log; redirect loop pengguna login yang wajib setup 2FA; akun nonaktif tetap memakai sesi lama (`EnsureUserActive`); `env()` di luar config pada checklist; penulisan `.env` tidak atomik (kini lock file + rename, fallback tulis di tempat bila direktori tidak writable).
+- **Kualitas:** dashboard memakai data nyata dari `DashboardController`; `Setting::get` satu query per request (cache dibuang saat simpan dan sebelum tiap job queue); menu core selalu tampil; satu aturan password (`Password::defaults()`); route/Blade memakai enum `Permission`; tes enkripsi memeriksa alasan kegagalan; tes bergantung urutan/waktu diperbaiki (`RefreshDatabase`, `freezeTime`).
+- **Keputusan disetujui:** password berubah mencabut sesi lain; halaman Sesi menampilkan sesi semua pengguna dengan gagal login per akun; rollback `.env` di production wajib 2FA; `2fa.enabled` dicatat; skala warna tema tidak lagi disimpan (dihitung saat render); log `settings.*.updated` menyimpan nilai lama di `old`.
+- **Utang yang ditunda (disetujui):** restore PDO memuat seluruh SQL ke memori (jalur utama `mysql` streaming); teks Blade belum lewat `__()`; fitur regenerate recovery code (di luar brief).
+- **Catatan:** `MAIL_SENDMAIL_PATH` ada di allowlist editor `.env` (menentukan binary yang dijalankan transport sendmail); dibatasi oleh permission `env.update` dan 2FA di production, belum diubah.
+- **Belum disisir penuh:** tes longgar di luar enkripsi, tampilan Blade secara visual, `UserAgentService`.
+- **Validasi:** **224 tes lulus (1054 assertion)**, juga pada urutan acak; Pint lulus; `npm run build` lulus.
 
 ### Fase 8 — Regresi, deploy, handover
 

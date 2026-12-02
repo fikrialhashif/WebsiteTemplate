@@ -68,4 +68,14 @@ class MaintenanceModeTest extends TestCase
         $this->assertAuthenticatedAs($user);
         $this->get('/dashboard')->assertOk();
     }
+
+    public function test_two_factor_disable_is_blocked_for_non_superadmin_during_maintenance(): void
+    {
+        $role = Role::query()->create(['slug' => 'user', 'name' => 'User', 'permissions' => ['dashboard.view']]);
+        $user = User::factory()->forRole($role)->create();
+        Setting::set('system.maintenance_mode', true, 'system', 'boolean');
+
+        $this->actingAs($user)->post('/two-factor/disable', ['password' => 'password'])->assertStatus(503);
+        $this->assertGuest();
+    }
 }

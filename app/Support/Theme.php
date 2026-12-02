@@ -104,8 +104,6 @@ final class Theme
 
         Setting::set('theme.primary', $primary, 'theme');
         Setting::set('theme.secondary', $secondary, 'theme');
-        Setting::set('theme.primary_scale', self::scale($primary), 'theme', 'json');
-        Setting::set('theme.secondary_scale', self::scale($secondary), 'theme', 'json');
         Setting::set('theme.radius', $radius, 'theme');
         Setting::set('theme.mode', $mode, 'theme');
     }

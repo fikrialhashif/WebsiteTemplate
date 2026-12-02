@@ -210,4 +210,12 @@ class Phase3SettingsTest extends TestCase
             ->assertSee('value="0.75rem"', false)
             ->assertSee('Sistem');
     }
+
+    public function test_saving_theme_does_not_store_unused_color_scales(): void
+    {
+        Theme::save(['primary' => '#112233', 'secondary' => '#445566', 'radius' => '0.5rem', 'mode' => 'dark']);
+
+        $this->assertSame('#112233', Setting::get('theme.primary'));
+        $this->assertNull(Setting::query()->where('key', 'like', 'theme.%_scale')->first());
+    }
 }

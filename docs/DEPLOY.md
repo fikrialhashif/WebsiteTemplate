@@ -113,7 +113,7 @@ password awal, koneksi database, backup terbaru, kunci backup, heartbeat schedul
 (`/.env`, `/.git/config`, `/composer.json`, `/artisan`, `/storage/logs/laravel.log`, `/storage/app/keys`).
 Selesaikan item manual (email uji, restore backup, rollback deploy), lalu unduh PDF sign-off.
 
-Pengaturan yang perlu dilakukan sekali di **Pengaturan**: captcha Turnstile (site key + secret key; wajib aktif di production),
+Pengaturan yang perlu dilakukan sekali di **Pengaturan**: captcha login (captcha gambar lokal; butuh ekstensi GD; sebaiknya aktif di production),
 lockout, logo dan nama sistem, tema, dan notifikasi email.
 
 ## 6. Editor `.env` (opsional)
@@ -152,7 +152,7 @@ php artisan db:backup:sync                  # daftarkan file backup yang ada di 
 |---|---|
 | Pengguna terkunci karena gagal login | `php artisan user:unlock email@contoh.com` |
 | Pengguna kehilangan perangkat 2FA | `php artisan 2fa:reset email@contoh.com` (atau ID) |
-| Captcha/Turnstile tidak terjangkau, login terblokir | `php artisan captcha:disable` |
+| Captcha menghalangi login (mis. gambar tidak tampil) | `php artisan captcha:disable` |
 | Perubahan `.env` merusak aplikasi | `php artisan env:rollback-pending --force` atau `php artisan env:restore` |
 | Mode maintenance mengunci semua orang | superadmin tetap bisa login; atau nonaktifkan di Pengaturan |
 | Kunci upload perlu diganti | `php artisan uploads:rotate-key` (kunci lama tetap dipakai untuk berkas lama) |

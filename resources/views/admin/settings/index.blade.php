@@ -71,7 +71,7 @@
             </form>
         </x-ui.card>
 
-        <x-ui.card title="Captcha login" description="Turnstile aktif pada alur login. Jika layanan tidak terjangkau, login ditolak dengan pesan aman; gunakan captcha:disable untuk keadaan darurat.">
+        <x-ui.card title="Captcha login" description="Captcha gambar lokal (tanpa layanan luar) pada alur login, setelah password benar. Gunakan perintah captcha:disable untuk keadaan darurat.">
             <form method="POST" action="{{ route('admin.settings.captcha') }}" class="space-y-4">
                 @csrf
                 @method('PUT')
@@ -80,19 +80,8 @@
                         @checked($captchaEnabled) @disabled(! $canEdit)>
                     Captcha wajib bagi login
                 </label>
-                <x-ui.input name="turnstile_site_key" label="Turnstile site key" :value="$turnstileSiteKey" :disabled="! $canEdit" />
-                <div>
-                    <label class="label">Turnstile secret key</label>
-                    <input name="turnstile_secret_key" type="password" class="input" placeholder="{{ $turnstileSecretConfigured ? 'Tersimpan; isi hanya untuk mengganti' : 'Belum tersimpan' }}" autocomplete="new-password" @disabled(! $canEdit)>
-                </div>
                 @if ($canEdit)
-                    <div class="flex flex-wrap gap-2">
-                        <x-ui.button type="submit">Simpan captcha</x-ui.button>
-                        <form method="POST" action="{{ route('admin.settings.captcha.test') }}">
-                            @csrf
-                            <x-ui.button type="submit" variant="outline">Uji koneksi Turnstile</x-ui.button>
-                        </form>
-                    </div>
+                    <x-ui.button type="submit">Simpan captcha</x-ui.button>
                 @endif
             </form>
         </x-ui.card>

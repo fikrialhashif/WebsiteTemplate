@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\NotificationSetting;
 use App\Models\Role;
 use App\Models\Setting;
-use App\Services\TurnstileService;
+use App\Services\CaptchaService;
 use App\Support\Audit;
 use App\Support\Branding;
 use App\Support\Theme;
@@ -39,8 +39,6 @@ class SettingsController extends Controller
             'notificationModules' => $modules,
             'theme' => Theme::settings(),
             'captchaEnabled' => (bool) Setting::get('security.captcha_enabled', false),
-            'turnstileSiteKey' => (string) Setting::get('security.turnstile_site_key', ''),
-            'turnstileSecretConfigured' => filled(Setting::get('security.turnstile_secret_key')),
             'maxLoginAttempts' => (int) Setting::get('security.max_login_attempts', 5),
             'lockoutMinutes' => (int) Setting::get('security.lockout_minutes', 15),
             'lockoutIpEnabled' => (bool) Setting::get('security.lockout_ip_enabled', false),
@@ -105,52 +103,26 @@ class SettingsController extends Controller
         return back()->with('status', __('Tema berhasil diperbarui.'));
     }
 
-    public function updateCaptcha(Request $request): RedirectResponse
+    public function updateCaptcha(Request $request, CaptchaService $captcha): RedirectResponse
     {
-        $validated = $request->validate([
-            'captcha_enabled' => ['nullable', 'boolean'],
-            'turnstile_site_key' => ['nullable', 'string', 'max:255'],
-            'turnstile_secret_key' => ['nullable', 'string', 'max:255'],
-        ]);
+        $request->validate(['captcha_enabled' => ['nullable', 'boolean']]);
 
         $enabled = $request->boolean('captcha_enabled');
-        $siteKey = $validated['turnstile_site_key'] ?? '';
-        $secret = $validated['turnstile_secret_key'] ?? null;
-        $hasSecret = filled($secret) || filled(Setting::get('security.turnstile_secret_key'));
 
-        if ($enabled && (blank($siteKey) || ! $hasSecret)) {
-            return back()->withErrors(['captcha' => __('Captcha tidak dapat diaktifkan tanpa site key dan secret key.')]);
+        if ($enabled && ! $captcha->available()) {
+            return back()->withErrors(['captcha' => __('Captcha tidak dapat diaktifkan: ekstensi GD tidak tersedia di server.')]);
         }
 
-        $old = [
-            'enabled' => (bool) Setting::get('security.captcha_enabled', false),
-            'site_key' => (string) Setting::get('security.turnstile_site_key', ''),
-        ];
+        $old = (bool) Setting::get('security.captcha_enabled', false);
 
         Setting::set('security.captcha_enabled', $enabled, 'security', 'boolean');
-        Setting::set('security.turnstile_site_key', $siteKey, 'security');
-
-        if (filled($validated['turnstile_secret_key'] ?? null)) {
-            Setting::set('security.turnstile_secret_key', $validated['turnstile_secret_key'], 'security', 'string', true);
-        }
 
         Audit::log('settings.captcha.updated', [
-            'old' => $old,
-            'site_key' => $siteKey,
-            'enabled' => $request->boolean('captcha_enabled'),
-            'secret_changed' => filled($validated['turnstile_secret_key'] ?? null),
+            'old' => ['enabled' => $old],
+            'enabled' => $enabled,
         ]);
 
         return back()->with('status', __('Pengaturan captcha diperbarui.'));
-    }
-
-    public function testCaptchaConnection(TurnstileService $turnstile): RedirectResponse
-    {
-        $connected = $turnstile->testConnection();
-
-        return back()->with($connected ? 'status' : 'error', $connected
-            ? __('Koneksi Turnstile berhasil.')
-            : __('Koneksi Turnstile gagal.'));
     }
 
     public function updateMaintenance(Request $request): RedirectResponse

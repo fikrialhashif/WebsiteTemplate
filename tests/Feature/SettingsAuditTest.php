@@ -58,7 +58,7 @@ class SettingsAuditTest extends TestCase
         ])->assertSessionHasNoErrors();
         $this->assertSame('#112233', $this->logged('settings.theme.updated')['old']['primary']);
 
-        $this->actingAs($admin)->put(route('admin.settings.captcha'), ['captcha_enabled' => 0, 'turnstile_site_key' => 'kunci-baru']);
+        $this->actingAs($admin)->put(route('admin.settings.captcha'), ['captcha_enabled' => 0]);
         $this->assertFalse($this->logged('settings.captcha.updated')['old']['enabled']);
 
         $this->actingAs($admin)->put(route('admin.settings.notifications'), ['global' => 0])->assertSessionHasNoErrors();

@@ -44,10 +44,11 @@ class SettingsTest extends TestCase
         $user = User::factory()->forRole($role)->create();
 
         $this->actingAs($user)->from(route('admin.settings.index'))
-            ->put(route('admin.settings.captcha'), ['captcha_enabled' => 1]);
+            ->put(route('admin.settings.lockout'), ['max_login_attempts' => 1, 'lockout_minutes' => 15]);
 
         $this->actingAs($user)->get(route('admin.settings.index'))
-            ->assertSee('Captcha tidak dapat diaktifkan tanpa site key dan secret key.');
+            ->assertSee('Periksa kembali nilai pengaturan:')
+            ->assertSee('max login attempts');
     }
 
     public function test_settings_page_links_to_active_sessions(): void

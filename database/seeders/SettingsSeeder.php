@@ -18,8 +18,6 @@ class SettingsSeeder extends Seeder
             'security.max_login_attempts' => [5, 'integer', 'security'],
             'security.lockout_minutes' => [15, 'integer', 'security'],
             'security.captcha_enabled' => [false, 'boolean', 'security'],
-            'security.turnstile_site_key' => ['', 'string', 'security'],
-            'security.turnstile_secret_key' => ['', 'string', 'security', true],
             'security.lockout_ip_enabled' => [false, 'boolean', 'security'],
             'system.maintenance_mode' => [false, 'boolean', 'system'],
         ];

@@ -16,7 +16,7 @@ cara deploy dan operasi di [DEPLOY.md](DEPLOY.md). Dokumen ini tidak memuat pass
 | 8 | 2FA | TOTP + recovery code. Aktivasi sukarela dari Dashboard (kartu Keamanan akun, butuh password); kewajiban per role di **Pengaturan → Verifikasi 2 langkah** |
 | 9 | Library dasar | ApexCharts, Flatpickr, Tom Select, Sortable, Dropzone, dompdf, Intervention Image, Heroicons |
 | 10 | Go-live checklist | menu **Go-live checklist** (dijalankan lewat tombol, PDF sign-off) |
-| 11 | Captcha + toggle | Cloudflare Turnstile, **Pengaturan → Captcha**, darurat: `captcha:disable` |
+| 11 | Captcha + toggle | Captcha gambar lokal (`CaptchaService`, GD), **Pengaturan → Captcha login**, darurat: `captcha:disable` |
 | 12 | Upload terenkripsi | `App\Services\UploadService`, contoh pemakaian: menu **Berkas** |
 | 13 | Maintenance mode | **Pengaturan → Maintenance mode**, `MaintenanceMode` middleware |
 | 14 | Editor `.env` + rollback | menu **Environment** (nonaktif default, `ENV_EDITOR_ENABLED=true`) |
@@ -57,7 +57,7 @@ Lihat bagian 7 di PROJECT-PLAN.md. Yang paling sering terlupa:
 - Tes dijalankan juga dengan urutan acak (`--order-by=random`) tanpa kegagalan; jaga agar tes baru memakai
   `RefreshDatabase` dan `freezeTime()` bila bergantung pada waktu.
 - Tes hanya membuktikan perilaku kode. Belum diuji dengan layanan nyata: pengiriman email ke SMTP sungguhan,
-  verifikasi Turnstile dengan akun sungguhan, dan backup/restore pada database besar.
+  dan backup/restore pada database besar.
 
 ## 5. Utang dan keterbatasan yang diketahui
 

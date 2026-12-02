@@ -24,6 +24,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
     Route::get('/login/captcha', [LoginController::class, 'showCaptcha'])->name('login.captcha');
+    Route::get('/login/captcha/image', [LoginController::class, 'captchaImage'])->name('login.captcha.image');
     Route::post('/login/captcha', [LoginController::class, 'verifyCaptcha'])->name('login.captcha.verify');
 
     Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
@@ -83,8 +84,6 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
             ->middleware('permission:'.Permission::SettingsUpdate->value)->name('sessions.destroy-others');
         Route::get('settings', [SettingsController::class, 'index'])
             ->middleware('permission:'.Permission::SettingsView->value)->name('settings.index');
-        Route::post('settings/captcha/test', [SettingsController::class, 'testCaptchaConnection'])
-            ->middleware('permission:'.Permission::SecurityUpdate->value)->name('settings.captcha.test');
         Route::put('settings/maintenance', [SettingsController::class, 'updateMaintenance'])
             ->middleware('permission:'.Permission::SettingsUpdate->value)->name('settings.maintenance');
         Route::put('settings/two-factor', [SettingsController::class, 'updateTwoFactor'])

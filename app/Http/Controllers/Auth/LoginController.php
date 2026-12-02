@@ -4,13 +4,14 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\CaptchaService;
 use App\Services\LoginThrottle;
-use App\Services\TurnstileService;
 use App\Services\TwoFactorService;
 use App\Support\Audit;
 use App\Support\Maintenance;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -22,7 +23,7 @@ class LoginController extends Controller
 
     public function __construct(
         private readonly LoginThrottle $throttle,
-        private readonly TurnstileService $turnstile,
+        private readonly CaptchaService $captcha,
         private readonly TwoFactorService $twoFactor,
     ) {}
 
@@ -85,7 +86,7 @@ class LoginController extends Controller
         $request->session()->put('login.pending_user_id', $user->id);
         $request->session()->put('login.remember', $request->boolean('remember'));
 
-        if ($this->turnstile->enabled()) {
+        if ($this->captcha->enabled()) {
             return redirect()->route('login.captcha');
         }
 
@@ -100,12 +101,23 @@ class LoginController extends Controller
             return redirect()->route('login');
         }
 
-        if (! $this->turnstile->enabled()) {
+        if (! $this->captcha->enabled()) {
             return $this->continueAfterCaptcha($request, $user);
         }
 
-        return view('auth.captcha', [
-            'siteKey' => $this->turnstile->siteKey(),
+        return view('auth.captcha');
+    }
+
+    public function captchaImage(Request $request): Response|RedirectResponse
+    {
+        if (! $this->pendingUser($request) || ! $this->captcha->enabled()) {
+            return redirect()->route('login');
+        }
+
+        return response($this->captcha->issue($request), 200, [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
+            'Pragma' => 'no-cache',
         ]);
     }
 
@@ -118,16 +130,16 @@ class LoginController extends Controller
         }
 
         $request->validate([
-            'cf-turnstile-response' => ['required', 'string'],
+            'captcha' => ['required', 'string', 'max:10'],
         ]);
 
-        if (! $this->turnstile->verify($request->input('cf-turnstile-response'), $request->ip())) {
+        if (! $this->captcha->verify($request, $request->string('captcha')->toString())) {
             Audit::log('login.captcha_failed', [
                 'email' => $user->email,
             ], $user, $request);
 
             throw ValidationException::withMessages([
-                'cf-turnstile-response' => __('Verifikasi captcha gagal.'),
+                'captcha' => __('Kode captcha salah atau kedaluwarsa. Coba lagi dengan gambar baru.'),
             ]);
         }
 

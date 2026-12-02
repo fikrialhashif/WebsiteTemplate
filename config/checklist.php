@@ -25,6 +25,7 @@ return [
         'openssl',
         'pdo',
         'mbstring',
+        'gd',
     ],
 
     'php_min_version' => '8.3.0',

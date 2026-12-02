@@ -48,7 +48,7 @@ Seluruh kriteria wajib mengacu **kata per kata** ke brief asli: [`docs/BRIEF.md`
 
 ### 3.5 Captcha
 
-- **Cloudflare Turnstile** (gratis, dapat dimatikan). Site key plaintext; secret key disimpan **terenkripsi** di settings. Wajib aktif di production (divalidasi go-live checklist).
+- **Captcha gambar lokal** (GD, tanpa layanan luar; dapat dimatikan). Kode 5 karakter tanpa karakter yang mudah tertukar, hanya hash HMAC yang disimpan di sesi, berlaku 5 menit, sekali pakai (setiap tebakan menghabiskan kode). Menggantikan Cloudflare Turnstile atas permintaan pemilik proyek; lebih lemah daripada layanan eksternal tetapi tanpa ketergantungan luar, dan dicatat sebagai `shortcut:` di `CaptchaService`.
 - Alur login: password → captcha (jika aktif) → sesi. 2FA ditambahkan di Fase 4.
 
 ### 3.6 Go-live checklist
@@ -216,7 +216,7 @@ Seluruh kriteria wajib mengacu **kata per kata** ke brief asli: [`docs/BRIEF.md`
 
 - [x] Login, forgot/reset password; seed superadmin + role awal.
 - [x] **Lockout login** (akun dinamis + opsi IP, `failed_login_attempts`, `locked_until`, `user:unlock`).
-- [x] **Captcha Turnstile** pada login (toggle) — dipasang bersama login.
+- [x] **Captcha** pada login (toggle) — semula Turnstile, kini captcha gambar lokal (lihat 3.5).
 - [x] RBAC (role, permission, middleware, proteksi superadmin terakhir, larangan self-deactivate/self-delete).
 - [x] Master data Users + Roles; activity log read-only dengan filter permission.
 - [x] Activity log event auth (`login.*`, `logout`, `password.*`) + redaksi + kolom konteks request.
@@ -233,8 +233,8 @@ Seluruh kriteria wajib mengacu **kata per kata** ke brief asli: [`docs/BRIEF.md`
 
 ### Fase 4 — Keamanan lanjutan
 
-- [x] UI pengaturan captcha Turnstile (brief poin 11), termasuk toggle, site key plaintext, secret terenkripsi, dan command darurat `captcha:disable`.
-- [x] Jika Turnstile tidak terjangkau, verifikasi gagal secara fail-closed dan login menampilkan pesan aman; `captcha:disable` adalah jalur darurat operasional.
+- [x] UI pengaturan captcha (brief poin 11): toggle dan command darurat `captcha:disable` (kunci Turnstile dihapus oleh migrasi).
+- [x] Captcha tidak dapat diaktifkan bila ekstensi GD tidak ada; `captcha:disable` tetap jalur darurat operasional.
 - [x] UI pengaturan lockout login (brief poin 15): percobaan 3–20, durasi 1–1440 menit, opsi IP, nol ditolak, audit perubahan.
 - [x] Fase 3 tidak mencakup UI captcha/lockout; UI diselesaikan pada Fase 4.
 - [x] 2FA TOTP: secret terenkripsi, QR dibuat di server tanpa layanan eksternal, recovery codes di-hash (`hash_equals`); sebelum 2FA dikonfirmasi kode dibuat ulang setiap halaman setup dimuat (kode lama batal), setelah itu tidak tampil lagi, anti-replay via `two_factor_last_used_at`, kode salah ikut lockout, tantangan kedaluwarsa 5 menit dan rate-limited, disable butuh konfirmasi password, regenerasi session setelah login, urutan password → captcha → 2FA, kewajiban per role, setup-only/logout sebelum setup, `2fa:reset {user}` dan reset admin tercatat.
@@ -293,7 +293,7 @@ Audit dilakukan karena Fase 0–7 dikerjakan agent yang laporannya tidak boleh d
 - [x] Handover: [`docs/HANDOVER.md`](HANDOVER.md).
 - [x] Aktivasi 2FA lewat UI (role wajib di Pengaturan + aktivasi sukarela di Dashboard), diverifikasi di browser dari awal sampai tantangan kode saat login.
 - [x] `/styleguide` dipertahankan sebagai acuan design system (brief 2) tetapi hanya untuk pengguna login dengan `settings.view`; menunya mengikuti permission yang sama.
-- [ ] **Terbuka:** uji dengan SMTP/Turnstile/database besar nyata.
+- [ ] **Terbuka:** uji dengan SMTP dan database besar nyata.
 
 ## 7. Aturan yang Tidak Boleh Dilanggar
 

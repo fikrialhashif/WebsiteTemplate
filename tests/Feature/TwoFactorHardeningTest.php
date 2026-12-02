@@ -86,4 +86,53 @@ class TwoFactorHardeningTest extends TestCase
         $this->assertTrue($service->verify($user->refresh(), $google->getCurrentOtp(decrypt($user->two_factor_secret))));
         $this->assertSame(1, \DB::table('activity_log')->where('description', '2fa.enabled')->count());
     }
+
+    private function otp(string $secret): string
+    {
+        // Kode untuk jendela 30 detik pada jam aplikasi (mengikuti freezeTime/travel).
+        return app(Google2FA::class)->oathTotp($secret, intdiv(now()->getTimestamp(), 30));
+    }
+
+    public function test_next_window_code_is_accepted_after_the_first_successful_use(): void
+    {
+        $this->freezeTime();
+        $user = $this->user();
+        $service = app(TwoFactorService::class);
+        $google = app(Google2FA::class);
+        $service->begin($user);
+        $secret = decrypt($user->refresh()->two_factor_secret);
+
+        $this->assertTrue($service->verify($user, $this->otp($secret)));
+
+        // Kode berikutnya (jendela 30 detik baru) harus lolos, kode yang sama tidak.
+        $usedCode = $this->otp($secret);
+        $this->travel(31)->seconds();
+        $newCode = $this->otp($secret);
+
+        $this->assertNotSame($usedCode, $newCode);
+        $this->assertFalse($service->verify($user->refresh(), $usedCode));
+        $this->assertTrue($service->verify($user->refresh(), $newCode));
+        $this->assertFalse($service->verify($user->refresh(), $newCode));
+    }
+
+    public function test_totp_login_works_over_http_after_two_factor_was_enabled(): void
+    {
+        $this->freezeTime();
+        $user = $this->user();
+        $user->forceFill(['password' => 'password'])->save();
+        $service = app(TwoFactorService::class);
+        $google = app(Google2FA::class);
+        $service->begin($user);
+        $secret = decrypt($user->refresh()->two_factor_secret);
+        $service->verify($user, $this->otp($secret));
+
+        $this->travel(65)->seconds();
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('two-factor.challenge'));
+        $this->post('/two-factor/verify', ['code' => $this->otp($secret)])
+            ->assertRedirect();
+
+        $this->assertAuthenticatedAs($user);
+    }
 }

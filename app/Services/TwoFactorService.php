@@ -75,18 +75,18 @@ class TwoFactorService
         }
 
         $secret = decrypt($user->two_factor_secret);
-        $verifiedAt = null;
+        $verifiedSlice = false;
+        $google = app(Google2FA::class);
+        $interval = $google->getKeyRegeneration();
 
         if (strlen($code) === 6) {
-            $verifiedAt = app(Google2FA::class)->verifyKeyNewer(
-                $secret,
-                $code,
-                $user->two_factor_last_used_at?->getTimestamp(),
-                1,
-            );
+            // Pustaka membandingkan "jendela waktu" (detik / interval), bukan detik; 0 = belum pernah dipakai.
+            $lastSlice = $user->two_factor_last_used_at ? intdiv($user->two_factor_last_used_at->getTimestamp(), $interval) : 0;
+            // Waktu diambil dari now() (bukan time()) agar konsisten dengan jam aplikasi dan bisa diuji.
+            $verifiedSlice = $google->verifyKeyNewer($secret, $code, $lastSlice, 1, intdiv(now()->getTimestamp(), $interval));
         }
 
-        $valid = $verifiedAt === true || is_int($verifiedAt);
+        $valid = is_int($verifiedSlice);
         $recoveryIndex = null;
 
         if (! $valid) {
@@ -112,11 +112,11 @@ class TwoFactorService
             $firstConfirmation = $user->two_factor_confirmed_at === null;
 
             $user->forceFill([
-                'two_factor_confirmed_at' => now(),
+                'two_factor_confirmed_at' => $user->two_factor_confirmed_at ?? now(),
                 'two_factor_failed_attempts' => 0,
-                'two_factor_last_used_at' => is_int($verifiedAt)
-                    ? Carbon::createFromTimestampUTC($verifiedAt)
-                    : ($verifiedAt === true ? now() : $user->two_factor_last_used_at),
+                'two_factor_last_used_at' => is_int($verifiedSlice)
+                    ? Carbon::createFromTimestamp($verifiedSlice * $interval, config('app.timezone'))
+                    : $user->two_factor_last_used_at,
                 'two_factor_recovery_codes' => $recoveryIndex !== null ? array_values($codes) : $codes,
             ])->saveQuietly();
 

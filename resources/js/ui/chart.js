@@ -23,6 +23,7 @@ export default function initChart(el) {
 
     options.chart = {
         ...options.chart,
+        height: '100%',
         background: 'transparent',
         theme: { mode: isDark() ? 'dark' : 'light' },
         fontFamily: 'inherit',

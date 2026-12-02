@@ -24,4 +24,27 @@ return [
         'mbstring',
     ],
 
+    'php_min_version' => '8.3.0',
+
+    'manual_items' => [
+        [
+            'key' => 'manual.mail',
+            'label' => 'Email uji berhasil dikirim',
+            'group' => 'Operasional',
+            'description' => 'Kirim email uji dari server production/staging ke akun yang dikendalikan.',
+        ],
+        [
+            'key' => 'manual.restore',
+            'label' => 'Restore backup diuji',
+            'group' => 'Data & Backup',
+            'description' => 'Restore backup terbaru ke database uji dan verifikasi data utama.',
+        ],
+        [
+            'key' => 'manual.rollback',
+            'label' => 'Rollback deploy diuji',
+            'group' => 'Operasional',
+            'description' => 'Pastikan prosedur rollback aplikasi dan database sudah dipahami.',
+        ],
+    ],
+
 ];

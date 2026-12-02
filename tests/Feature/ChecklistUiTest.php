@@ -81,6 +81,18 @@ class ChecklistUiTest extends TestCase
             ->assertSee('Email uji diterima oleh tim operasi.');
     }
 
+    public function test_results_show_a_summary_bar_and_a_problems_only_filter(): void
+    {
+        $viewer = $this->userWith([Permission::ChecklistView->value]);
+        $this->actingAs($viewer)->post(route('admin.checklist.run'));
+
+        $html = $this->actingAs($viewer)->get(route('admin.checklist.index'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('data-checklist-bar', $html);
+        $this->assertStringContainsString('Hanya yang perlu perhatian', $html);
+        $this->assertStringContainsString('data-status=', $html);
+    }
+
     public function test_user_without_view_permission_is_forbidden(): void
     {
         $user = $this->userWith([Permission::DashboardView->value]);

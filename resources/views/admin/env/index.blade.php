@@ -80,10 +80,18 @@
                         </div>
                     </div>
 
-                    <p class="text-sm text-muted-foreground">
-                        Kedaluwarsa:
-                        <span class="font-medium">{{ $pending['expires_at']?->translatedFormat('d M Y H:i:s') ?? '-' }}</span>
-                    </p>
+                    <div data-expires-at="{{ $pending['expires_at']?->toIso8601String() }}"
+                        x-data="{ left: 0, tick() { const end = Date.parse($el.dataset.expiresAt); this.left = Number.isNaN(end) ? 0 : Math.max(0, Math.round((end - Date.now()) / 1000)) } }"
+                        x-init="tick(); setInterval(() => tick(), 1000)" class="space-y-2">
+                        <p class="text-sm text-muted-foreground">
+                            Kedaluwarsa pukul
+                            <span class="font-medium">{{ $pending['expires_at']?->translatedFormat('H:i:s') ?? '-' }}</span>
+                            &middot; sisa waktu
+                            <span class="font-mono font-medium tabular-nums" :class="left < 60 ? 'text-danger' : 'text-foreground'"
+                                x-text="String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0')">--:--</span>
+                        </p>
+                        <p x-show="left === 0" x-cloak class="text-sm text-danger">Waktu habis. Muat ulang halaman; sistem membatalkan perubahan otomatis.</p>
+                    </div>
 
                     <div class="flex flex-wrap gap-2">
                         <form method="POST" action="{{ route('admin.env.confirm') }}">
@@ -99,7 +107,9 @@
                 </div>
             </x-ui.card>
         @else
-            <form method="POST" action="{{ route('admin.env.update') }}" class="space-y-6">
+            <form method="POST" action="{{ route('admin.env.update') }}" class="space-y-6" data-track
+                x-data="{ changed: new Set() }"
+                @input="const el = $event.target; if (el.name?.startsWith('values[')) { (el.value !== el.defaultValue ? changed.add(el.name) : changed.delete(el.name)); changed = new Set(changed) }">
                 @csrf
                 <input type="hidden" name="expected_hash" value="{{ $hash }}">
 
@@ -110,12 +120,17 @@
                                 @php($isSecret = in_array($key, $secretKeys, true))
 
                                 @if ($isSecret)
-                                    <div>
+                                    <div x-data="{ show: false }" class="relative">
                                         <label for="env-{{ $key }}" class="label">{{ $key }}</label>
-                                        <input id="env-{{ $key }}" name="values[{{ $key }}]" type="password"
+                                        <input id="env-{{ $key }}" name="values[{{ $key }}]" :type="show ? 'text' : 'password'" type="password"
                                             value="" placeholder="Kosongkan jika tidak berubah"
-                                            class="input" autocomplete="new-password"
+                                            class="input pr-10" autocomplete="new-password"
                                             @disabled(! $canEdit)>
+                                        <button type="button" @click="show = ! show" :aria-label="show ? 'Sembunyikan nilai' : 'Tampilkan nilai'"
+                                            class="absolute right-2 top-[2.1rem] rounded p-1 text-muted-foreground transition-colors hover:text-foreground">
+                                            <x-heroicon-o-eye class="size-5" x-show="! show" />
+                                            <x-heroicon-o-eye-slash class="size-5" x-show="show" x-cloak />
+                                        </button>
 
                                         <label class="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
                                             <input type="checkbox" name="delete[]" value="{{ $key }}"
@@ -161,7 +176,8 @@
                 </x-ui.card>
 
                 @if ($canEdit)
-                    <div class="flex flex-wrap gap-2">
+                    <div class="sticky bottom-4 z-10 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface/95 p-3 shadow-lg backdrop-blur">
+                        <p class="mr-auto text-sm text-muted-foreground" x-text="changed.size ? changed.size + ' kunci diubah' : 'Belum ada perubahan'">Belum ada perubahan</p>
                         <x-ui.button type="submit">Simpan dan uji</x-ui.button>
                         <x-ui.button variant="outline" :href="route('admin.checklist.index')">Buka daftar periksa</x-ui.button>
                     </div>
@@ -200,7 +216,8 @@
                                         </td>
                                         <td class="py-4">
                                             @if ($canRestore)
-                                                <form method="POST" action="{{ route('admin.env.restore') }}" class="space-y-2">
+                                                <form method="POST" action="{{ route('admin.env.restore') }}" class="space-y-2"
+                                                    data-confirm="Pulihkan konfigurasi .env dari cadangan ini? Cadangan pra-pemulihan dibuat lebih dulu, dan aplikasi memakai nilai pulihan.">
                                                     @csrf
                                                     <input type="hidden" name="filename" value="{{ $backup->filename }}">
 

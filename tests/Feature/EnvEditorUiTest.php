@@ -127,6 +127,7 @@ class EnvEditorUiTest extends TestCase
             ->get(route('admin.env.index'))
             ->assertOk()
             ->assertSee('Menunggu konfirmasi')
+            ->assertSee('data-expires-at=', false)
             ->assertSee('APP_URL');
 
         $this->actingAs($user)

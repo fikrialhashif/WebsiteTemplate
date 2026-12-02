@@ -48,31 +48,71 @@
             </x-ui.alert>
         @endif
 
+        @php
+            $statusColors = ['pass' => 'bg-success', 'warning' => 'bg-warning', 'fail' => 'bg-danger', 'not_applicable' => 'bg-border', 'manual' => 'bg-info'];
+            $totalCount = max(1, array_sum($counts));
+        @endphp
+
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             @foreach (['pass' => 'Lulus', 'warning' => 'Peringatan', 'fail' => 'Gagal', 'not_applicable' => 'T/A', 'manual' => 'Manual'] as $key => $label)
                 <x-ui.card bodyClass="p-4">
-                    <p class="text-xs text-muted-foreground">{{ $label }}</p>
-                    <p class="mt-1 text-2xl font-semibold">{{ $counts[$key] }}</p>
+                    <p class="flex items-center gap-2 text-xs text-muted-foreground">
+                        <span class="size-2 rounded-full {{ $statusColors[$key] }}"></span>{{ $label }}
+                    </p>
+                    <p class="mt-1 text-2xl font-semibold tabular-nums">{{ $counts[$key] }}</p>
                 </x-ui.card>
             @endforeach
         </div>
 
-        <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div data-checklist-bar class="flex h-2 overflow-hidden rounded-full bg-muted" role="img"
+            aria-label="Proporsi hasil: {{ $counts['pass'] }} lulus, {{ $counts['warning'] }} peringatan, {{ $counts['fail'] }} gagal">
+            @foreach ($statusColors as $key => $color)
+                @if ($counts[$key] > 0)
+                    <span class="{{ $color }} transition-[width] duration-500" style="width: {{ round($counts[$key] / $totalCount * 100, 1) }}%"></span>
+                @endif
+            @endforeach
+        </div>
+
+        <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]" x-data="{ onlyIssues: false }">
             <x-ui.card title="Hasil otomatis"
                 :description="$latest ? 'Terakhir dijalankan '.$latest->created_at->translatedFormat('d M Y H:i:s') : 'Belum pernah dijalankan.'">
                 @if (! $latest)
                     <p class="text-sm text-muted-foreground">Jalankan daftar periksa untuk membuat hasil pertama.</p>
                 @else
+                    <div class="mb-4">
+                        <x-ui.toggle name="only_issues" label="Hanya yang perlu perhatian" description="Sembunyikan butir yang sudah lulus." x-model="onlyIssues" />
+                    </div>
+
                     <div class="space-y-6">
                         @foreach ($results as $group => $items)
-                            <div>
-                                <h4 class="text-sm font-semibold">{{ $group }}</h4>
+                            @php($issues = collect($items)->whereIn('status', ['fail', 'warning'])->count())
+                            <div x-show="! onlyIssues || {{ $issues }} > 0">
+                                <h4 class="flex items-center gap-2 text-sm font-semibold">
+                                    {{ $group }}
+                                    <span class="text-xs font-normal text-muted-foreground">
+                                        {{ collect($items)->where('status', 'pass')->count() }}/{{ count($items) }} lulus
+                                    </span>
+                                </h4>
                                 <div class="mt-2 divide-y divide-border">
                                     @foreach ($items as $item)
-                                        <div class="flex flex-wrap items-start justify-between gap-3 py-3">
-                                            <div class="min-w-0">
-                                                <p class="text-sm font-medium">{{ $item['label'] }}</p>
-                                                <p class="mt-1 text-xs text-muted-foreground">{{ $item['message'] }}</p>
+                                        <div data-status="{{ $item['status'] }}" x-show="! onlyIssues || '{{ $item['status'] }}' !== 'pass'"
+                                            class="flex flex-wrap items-start justify-between gap-3 py-3">
+                                            <div class="flex min-w-0 gap-3">
+                                                <x-dynamic-component :component="match ($item['status']) {
+                                                    'pass' => 'heroicon-o-check-circle',
+                                                    'fail' => 'heroicon-o-x-circle',
+                                                    'warning' => 'heroicon-o-exclamation-triangle',
+                                                    default => 'heroicon-o-minus-circle',
+                                                }" class="mt-0.5 size-5 shrink-0 {{ match ($item['status']) {
+                                                    'pass' => 'text-success',
+                                                    'fail' => 'text-danger',
+                                                    'warning' => 'text-warning',
+                                                    default => 'text-muted-foreground',
+                                                } }}" />
+                                                <div class="min-w-0">
+                                                    <p class="text-sm font-medium">{{ $item['label'] }}</p>
+                                                    <p class="mt-1 text-xs text-muted-foreground">{{ $item['message'] }}</p>
+                                                </div>
                                             </div>
                                             <x-ui.badge :variant="$variant($item['status'])">{{ \App\Support\Label::status($item['status']) }}</x-ui.badge>
                                         </div>

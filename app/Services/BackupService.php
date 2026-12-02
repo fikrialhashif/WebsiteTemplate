@@ -26,19 +26,36 @@ class BackupService
 
     public function create(string $trigger = 'manual', ?User $actor = null, string $method = 'auto'): Backup
     {
+        $backup = $this->createPending($trigger, $actor);
+
+        return $this->process($backup, $actor, $method);
+    }
+
+    public function createPending(string $trigger = 'manual', ?User $actor = null): Backup
+    {
         if (! in_array($trigger, self::TRIGGERS, true)) {
             throw new RuntimeException('Jenis backup tidak dikenal.');
         }
 
-        $disk = (string) config('backup.disk');
-        $filename = $this->filename($trigger);
-        $backup = Backup::query()->create([
-            'filename' => $filename,
-            'disk' => $disk,
+        return Backup::query()->create([
+            'filename' => $this->filename($trigger),
+            'disk' => (string) config('backup.disk'),
             'encryption' => (string) config('backup.encryption'),
             'trigger_type' => $trigger,
             'created_by' => $actor?->id,
         ]);
+    }
+
+    public function process(Backup $backup, ?User $actor = null, string $method = 'auto'): Backup
+    {
+        if ($backup->status === 'success') {
+            return $backup;
+        }
+
+        $trigger = $backup->trigger_type;
+        $disk = $backup->disk;
+        $filename = $backup->filename;
+        $backup->forceFill(['status' => 'pending', 'error' => null])->save();
 
         $temporaryDirectory = Storage::disk($disk)->path('.tmp');
         File::ensureDirectoryExists($temporaryDirectory, 0700);

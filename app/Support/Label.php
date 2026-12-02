@@ -20,6 +20,11 @@ final class Label
         return self::lookup('activity', $description);
     }
 
+    public static function activityGroup(?string $group): string
+    {
+        return self::lookup('activity_groups', $group);
+    }
+
     private static function lookup(string $group, ?string $code): string
     {
         $code = (string) $code;

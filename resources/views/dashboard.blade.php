@@ -7,6 +7,17 @@
             </p>
         </div>
 
+        @if ($backupStale)
+            <x-ui.alert variant="warning">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <span>Belum ada backup sukses dalam {{ $backupStaleDays }} hari terakhir.</span>
+                    <a href="{{ route('admin.backups.index') }}" class="font-medium underline underline-offset-4">
+                        Kelola backup
+                    </a>
+                </div>
+            </x-ui.alert>
+        @endif
+
         @php
             $stats = [
                 ['label' => 'Pengguna', 'value' => '—', 'icon' => 'heroicon-o-users', 'hint' => 'Fase 2'],

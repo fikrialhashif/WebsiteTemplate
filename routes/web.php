@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Permission;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\MenuController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Auth\ForcePasswordChangeController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\TwoFactorController;
+use App\Models\Backup;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -38,7 +40,17 @@ Route::post('/two-factor/disable', [TwoFactorController::class, 'disable'])
     ->middleware(['auth', 'password.changed'])->name('two-factor.disable');
 
 Route::middleware(['auth', 'password.changed'])->group(function () {
-    Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
+    Route::get('/dashboard', function () {
+        $backupStaleDays = (int) config('backup.dashboard_stale_days', 2);
+        $backupStale = false;
+
+        if (auth()->user()->can(Permission::BackupsView->value)) {
+            $lastBackup = Backup::query()->where('status', 'success')->latest('created_at')->first();
+            $backupStale = ! $lastBackup || $lastBackup->created_at->lt(now()->subDays($backupStaleDays));
+        }
+
+        return view('dashboard', compact('backupStale', 'backupStaleDays'));
+    })->name('dashboard');
 
     Route::get('/password/change', [ForcePasswordChangeController::class, 'show'])->name('password.change');
     Route::post('/password/change', [ForcePasswordChangeController::class, 'update'])->name('password.change.update');

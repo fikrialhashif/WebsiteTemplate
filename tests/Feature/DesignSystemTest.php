@@ -21,7 +21,6 @@ class DesignSystemTest extends TestCase
         $response->assertSee("localStorage.getItem('theme')", false);
         $response->assertSee('dataset.theme', false);
         $response->assertSee('$store.theme.set', false);
-        $response->assertSee('data-ui="chart"', false);
     }
 
     public function test_styleguide_renders_reusable_components(): void

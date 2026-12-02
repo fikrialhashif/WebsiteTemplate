@@ -56,6 +56,35 @@ class DashboardBackupTest extends TestCase
             ->assertDontSee('Belum ada backup sukses');
     }
 
+    public function test_dashboard_shows_real_counts_and_no_development_notes(): void
+    {
+        $user = $this->userWithPermissions(
+            Permission::DashboardView,
+            Permission::UsersView,
+            Permission::RolesView,
+            Permission::ActivityLogView,
+            Permission::BackupsView,
+        );
+        User::factory()->count(2)->create(['role_id' => $user->role_id]);
+        $this->successfulBackup(now()->subHour());
+
+        $response = $this->actingAs($user)->get('/dashboard')->assertOk();
+
+        $this->assertSame(3, $response->viewData('stats')['users']['value']);
+        $this->assertSame(1, $response->viewData('stats')['roles']['value']);
+        $this->assertSame(1, $response->viewData('stats')['backups']['value']);
+        $response->assertDontSee('Fase ')->assertDontSee('Statistik contoh')->assertDontSee('Fondasi');
+    }
+
+    public function test_dashboard_hides_cards_the_user_may_not_view(): void
+    {
+        $user = $this->userWithPermissions(Permission::DashboardView);
+
+        $response = $this->actingAs($user)->get('/dashboard')->assertOk();
+
+        $this->assertSame([], $response->viewData('stats'));
+    }
+
     private function userWithPermissions(Permission ...$permissions): User
     {
         $role = Role::query()->create([

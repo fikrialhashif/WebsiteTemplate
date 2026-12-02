@@ -13,7 +13,7 @@ enum RoleSlug: string
         return match ($this) {
             self::SuperAdmin => 'Superadmin',
             self::Admin => 'Admin',
-            self::User => 'Pengguna',
+            self::User => 'Pengguna biasa',
         };
     }
 }

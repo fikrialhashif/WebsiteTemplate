@@ -12,7 +12,7 @@ class MaintenanceMode
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! Maintenance::enabled() || $request->is('login*', 'logout', 'two-factor/setup', 'two-factor/challenge', 'two-factor/verify') || $request->is('build/*', 'branding/*') || (app()->runningInConsole() && ! app()->runningUnitTests())) {
+        if (! Maintenance::enabled() || $request->is('login*', 'logout', 'two-factor/setup', 'two-factor/challenge', 'two-factor/verify') || $request->is('build/*', 'branding/*', 'pwa/*', 'offline', 'manifest.webmanifest', 'sw.js') || (app()->runningInConsole() && ! app()->runningUnitTests())) {
             return $next($request);
         }
 

@@ -105,6 +105,10 @@ Muat ulang worker setelah deploy: `php artisan queue:restart`.
 Tanpa `mysqldump`, backup memakai dumper PHP per-batch (lebih lambat; hati-hati dengan batas waktu eksekusi untuk
 database besar). Atur `DB_MYSQLDUMP_PATH` bila `mysqldump` ada di lokasi non-standar.
 
+### PWA (aplikasi dapat dipasang)
+
+Aplikasi menyajikan manifest dan service worker. Agar dapat dipasang di ponsel, **situs harus memakai HTTPS** (localhost dikecualikan). Pastikan `public/sw.js` dan folder `public/pwa/` ikut dalam paket deploy, dan web server tidak menyimpan `sw.js` dalam cache lama (tambahkan `Cache-Control: no-cache` untuk berkas itu bila memakai CDN). Ubah nama dan warna lewat **Pengaturan → Umum / Tampilan**; ikon bawaan dapat diganti dengan menimpa berkas di `public/pwa/` (ukuran 192, 512, dan 512 maskable).
+
 ## 5. Setelah deploy: go-live checklist
 
 Buka **Go-live checklist** (`/admin/checklist`) lalu tekan **Jalankan checklist**. Targetnya tidak ada status *fail*.

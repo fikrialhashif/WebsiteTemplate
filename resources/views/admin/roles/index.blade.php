@@ -1,13 +1,22 @@
 <x-layouts.app title="Peran">
     <div class="space-y-6">
-        <div>
-            <h2 class="text-xl font-semibold tracking-tight">Peran</h2>
-            <p class="mt-1 text-sm text-muted-foreground">Peran sistem dan izin yang melekat padanya.</p>
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h2 class="text-xl font-semibold tracking-tight">Peran</h2>
+                <p class="mt-1 text-sm text-muted-foreground">Peran sistem dan izin yang melekat padanya.</p>
+            </div>
+
+            @if (auth()->user()->can(\App\Enums\Permission::RolesManage->value))
+                <x-ui.button :href="route('admin.roles.create')">
+                    <x-heroicon-o-plus class="size-4" />
+                    Tambah peran
+                </x-ui.button>
+            @endif
         </div>
 
         <x-ui.card bodyClass="p-0">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
+                <table class="responsive-table w-full text-left text-sm">
                     <thead class="border-b border-border bg-muted/50 text-xs tracking-wide text-muted-foreground uppercase">
                         <tr>
                             <th class="px-6 py-3 font-medium">Peran</th>

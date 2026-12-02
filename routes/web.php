@@ -17,9 +17,13 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PwaController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
+
+Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::view('/offline', 'offline')->name('pwa.offline');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
@@ -71,6 +75,10 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
 
         Route::get('roles', [RoleController::class, 'index'])
             ->middleware('permission:'.Permission::RolesView->value)->name('roles.index');
+        Route::get('roles/create', [RoleController::class, 'create'])
+            ->middleware('permission:'.Permission::RolesManage->value)->name('roles.create');
+        Route::post('roles', [RoleController::class, 'store'])
+            ->middleware('permission:'.Permission::RolesManage->value)->name('roles.store');
         Route::get('roles/{role}/edit', [RoleController::class, 'edit'])
             ->middleware('permission:'.Permission::RolesManage->value)->name('roles.edit');
         Route::put('roles/{role}', [RoleController::class, 'update'])

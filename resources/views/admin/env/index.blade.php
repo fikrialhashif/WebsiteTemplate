@@ -176,7 +176,7 @@
                     <p class="text-sm text-muted-foreground">Belum ada cadangan .env tercatat.</p>
                 @else
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left text-sm">
+                        <table class="responsive-table w-full text-left text-sm">
                             <thead class="border-b border-border text-xs tracking-wide text-muted-foreground uppercase">
                                 <tr>
                                     <th class="py-3 pr-4 font-medium">Berkas</th>

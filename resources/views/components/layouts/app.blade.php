@@ -21,6 +21,7 @@
     <title>{{ $title }} &middot; {{ $brandName }}</title>
 
     @include('partials.theme-script')
+    @include('partials.pwa-head')
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

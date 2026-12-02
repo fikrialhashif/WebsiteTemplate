@@ -84,4 +84,24 @@ document.addEventListener('DOMContentLoaded', () => bootUi());
 window.Alpine = Alpine;
 window.AppUi = { boot: bootUi };
 
+// Isi data-label tiap sel dari judul kolom agar tabel bisa tampil sebagai kartu di layar kecil.
+document.querySelectorAll('table.responsive-table').forEach((table) => {
+    const labels = [...table.querySelectorAll('thead th')].map((th) => (th.textContent.trim().toLowerCase() === 'aksi' ? '' : th.textContent.trim()));
+
+    table.querySelectorAll('tbody tr').forEach((row) => {
+        [...row.children].forEach((cell, index) => {
+            if (!cell.hasAttribute('data-label')) {
+                cell.dataset.label = labels[index] ?? '';
+            }
+        });
+    });
+});
+
 Alpine.start();
+
+// PWA: service worker hanya meng-cache aset statis dan menyediakan halaman offline.
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+}

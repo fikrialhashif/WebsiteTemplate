@@ -24,6 +24,8 @@
         </script>
     @endif
 
+    @include('partials.pwa-head')
+
     @vite(['resources/css/app.css'])
 </head>
 <body class="min-h-screen bg-background text-foreground">

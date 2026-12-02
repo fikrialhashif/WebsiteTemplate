@@ -36,6 +36,10 @@ Grup tanpa menu yang boleh dilihat pengguna disembunyikan, dan grup halaman akti
 (pojok kanan atas) berisi **Keamanan akun** (ganti password, 2FA pribadi) dan **Keluar**. Menu baru: tambah di `MenuSeeder`
 dengan `group_name` yang sesuai; grup dropdown baru didaftarkan di `config/navigation.php`.
 
+## 1b. PWA dan mobile
+
+Manifest dinamis di `App\Http\Controllers\PwaController`, service worker statis di `public/sw.js`, ikon di `public/pwa/`, halaman `/offline`. Daftar tabel memakai kelas `responsive-table` agar tampil sebagai kartu di layar kecil. Peran baru dibuat dari halaman **Data Master → Peran** (tombol Tambah peran).
+
 ## 2. Struktur kode
 
 - `app/Services/` — logika bisnis (backup, enkripsi, 2FA, env editor, checklist). Controller tipis.

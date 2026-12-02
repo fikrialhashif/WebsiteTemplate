@@ -35,7 +35,7 @@
 
         <x-ui.card bodyClass="p-0">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
+                <table class="responsive-table w-full text-left text-sm">
                     <thead class="border-b border-border bg-muted/50 text-xs tracking-wide text-muted-foreground uppercase">
                         <tr>
                             <th class="px-6 py-3 font-medium">Berkas</th>

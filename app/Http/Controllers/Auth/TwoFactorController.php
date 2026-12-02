@@ -144,7 +144,7 @@ class TwoFactorController extends Controller
         }
 
         $remember = (bool) $request->session()->get('login.remember', false);
-        $request->session()->forget(['login.two_factor_user_id', 'login.two_factor_expires_at', 'login.pending_user_id', 'login.remember']);
+        $request->session()->forget(['login.two_factor_user_id', 'login.two_factor_expires_at', 'login.remember']);
         $request->session()->regenerate();
         Auth::login($user, $remember);
 
@@ -193,7 +193,6 @@ class TwoFactorController extends Controller
         $request->session()->forget([
             'login.two_factor_user_id',
             'login.two_factor_expires_at',
-            'login.pending_user_id',
             'login.remember',
         ]);
     }

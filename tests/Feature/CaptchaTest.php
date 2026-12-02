@@ -24,46 +24,54 @@ class CaptchaTest extends TestCase
     }
 
     /**
-     * Captcha aktif dan password sudah benar; kode jawaban dipaku agar bisa diuji.
+     * Captcha aktif dan gambar sudah dimuat; kode jawaban dipaku agar bisa diuji.
      */
-    private function startCaptchaStep(string $code = 'ABCDE'): User
+    private function loadCaptchaImage(string $code = 'ABCDE'): void
     {
         Setting::set('security.captcha_enabled', true, 'security', 'boolean');
         $this->partialMock(CaptchaService::class, fn ($mock) => $mock->shouldReceive('generateCode')->andReturn($code));
 
+        $this->get(route('login.captcha.image'))->assertOk();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function credentials(User $user, string $captcha): array
+    {
+        return ['email' => $user->email, 'password' => 'password', 'captcha' => $captcha];
+    }
+
+    public function test_login_card_contains_the_captcha_when_enabled_and_no_extra_page(): void
+    {
+        $this->get('/login')->assertOk()->assertDontSee('name="captcha"', false);
+
+        Setting::set('security.captcha_enabled', true, 'security', 'boolean');
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('name="captcha"', false)
+            ->assertSee(route('login.captcha.image'), false)
+            ->assertDontSee('cloudflare', false);
+
+        $this->get('/login/captcha')->assertNotFound();
+    }
+
+    public function test_login_without_captcha_setting_needs_no_captcha_field(): void
+    {
         $user = $this->user();
 
         $this->post('/login', ['email' => $user->email, 'password' => 'password'])
-            ->assertRedirect(route('login.captcha'));
-        $this->assertGuest();
+            ->assertRedirect(route('dashboard'));
 
-        // Gambar dimuat browser; saat itulah kode dibuat dan disimpan di sesi.
-        $this->get(route('login.captcha.image'))->assertOk();
-
-        return $user;
+        $this->assertAuthenticatedAs($user);
     }
 
-    public function test_captcha_step_is_local_and_has_no_external_script(): void
-    {
-        Setting::set('security.captcha_enabled', true, 'security', 'boolean');
-        $user = $this->user();
-        $this->post('/login', ['email' => $user->email, 'password' => 'password']);
-
-        $this->get('/login/captcha')
-            ->assertOk()
-            ->assertSee(route('login.captcha.image'), false)
-            ->assertDontSee('cloudflare', false)
-            ->assertDontSee('turnstile', false);
-    }
-
-    public function test_image_is_a_png_that_is_never_cached_and_needs_the_password_step(): void
+    public function test_image_is_a_png_that_is_never_cached_and_only_exists_when_enabled(): void
     {
         $this->get(route('login.captcha.image'))->assertRedirect(route('login'));
 
         Setting::set('security.captcha_enabled', true, 'security', 'boolean');
-        $user = $this->user();
-        $this->post('/login', ['email' => $user->email, 'password' => 'password']);
-
         $response = $this->get(route('login.captcha.image'))->assertOk();
 
         $this->assertSame('image/png', $response->headers->get('Content-Type'));
@@ -71,44 +79,68 @@ class CaptchaTest extends TestCase
         $this->assertSame("\x89PNG", substr($response->getContent(), 0, 4));
     }
 
-    public function test_correct_answer_completes_login_ignoring_case(): void
+    public function test_correct_password_and_captcha_logs_in_ignoring_case(): void
     {
-        $user = $this->startCaptchaStep('ABCDE');
+        $user = $this->user();
+        $this->loadCaptchaImage('ABCDE');
 
-        $this->post('/login/captcha', ['captcha' => 'abcde'])->assertRedirect(route('dashboard'));
+        $this->post('/login', $this->credentials($user, 'abcde'))->assertRedirect(route('dashboard'));
 
         $this->assertAuthenticatedAs($user);
     }
 
-    public function test_wrong_answer_keeps_user_logged_out_and_burns_the_code(): void
+    public function test_wrong_captcha_is_rejected_before_the_password_is_checked(): void
     {
-        $this->startCaptchaStep('ABCDE');
+        $user = $this->user();
+        $this->loadCaptchaImage('ABCDE');
 
-        $this->from('/login/captcha')->post('/login/captcha', ['captcha' => 'ZZZZZ'])
-            ->assertSessionHasErrors('captcha');
-        $this->assertGuest();
+        $this->from('/login')->post('/login', $this->credentials($user, 'ZZZZZ'))
+            ->assertSessionHasErrors('captcha')
+            ->assertSessionDoesntHaveErrors('email');
 
-        // Kode yang sama tidak boleh dicoba lagi tanpa gambar baru.
-        $this->from('/login/captcha')->post('/login/captcha', ['captcha' => 'ABCDE'])
-            ->assertSessionHasErrors('captcha');
-        $this->assertGuest();
+        // Password tidak diperiksa: tidak ada hitungan gagal login dan tidak ada log login.failed.
+        $this->assertSame(0, $user->fresh()->failed_login_attempts);
+        $this->assertDatabaseMissing('activity_log', ['description' => 'login.failed']);
         $this->assertDatabaseHas('activity_log', ['description' => 'login.captcha_failed']);
+        $this->assertGuest();
     }
 
-    public function test_answer_without_an_image_or_after_expiry_is_rejected(): void
+    public function test_wrong_password_with_correct_captcha_gives_the_generic_error(): void
     {
-        Setting::set('security.captcha_enabled', true, 'security', 'boolean');
         $user = $this->user();
-        $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+        $this->loadCaptchaImage('ABCDE');
 
-        $this->from('/login/captcha')->post('/login/captcha', ['captcha' => 'ABCDE'])
+        $this->from('/login')->post('/login', ['email' => $user->email, 'password' => 'salah', 'captcha' => 'ABCDE'])
+            ->assertSessionHasErrors(['email' => 'Email atau password salah.'])
+            ->assertSessionDoesntHaveErrors('captcha');
+        $this->assertGuest();
+    }
+
+    public function test_missing_captcha_is_rejected_and_code_is_single_use(): void
+    {
+        $user = $this->user();
+        $this->loadCaptchaImage('ABCDE');
+
+        $this->from('/login')->post('/login', ['email' => $user->email, 'password' => 'password'])
             ->assertSessionHasErrors('captcha');
 
-        $this->startCaptchaStep('ABCDE');
+        // Gambar yang sama tidak bisa dipakai lagi setelah satu percobaan.
+        $this->from('/login')->post('/login', $this->credentials($user, 'ABCDE'))
+            ->assertSessionHasErrors('captcha');
+        $this->assertGuest();
+    }
+
+    public function test_expired_or_never_issued_captcha_is_rejected(): void
+    {
+        $user = $this->user();
+        Setting::set('security.captcha_enabled', true, 'security', 'boolean');
+
+        $this->from('/login')->post('/login', $this->credentials($user, 'ABCDE'))->assertSessionHasErrors('captcha');
+
+        $this->loadCaptchaImage('ABCDE');
         $this->travel(6)->minutes();
 
-        $this->from('/login/captcha')->post('/login/captcha', ['captcha' => 'ABCDE'])
-            ->assertSessionHasErrors('captcha');
+        $this->from('/login')->post('/login', $this->credentials($user, 'ABCDE'))->assertSessionHasErrors('captcha');
         $this->assertGuest();
     }
 
@@ -123,8 +155,7 @@ class CaptchaTest extends TestCase
 
     public function test_image_renderer_returns_a_png_of_fixed_size(): void
     {
-        $png = app(CaptchaService::class)->image('ABCDE');
-        $size = getimagesizefromstring($png);
+        $size = getimagesizefromstring(app(CaptchaService::class)->image('ABCDE'));
 
         $this->assertSame(IMAGETYPE_PNG, $size[2]);
         $this->assertSame([180, 60], [$size[0], $size[1]]);

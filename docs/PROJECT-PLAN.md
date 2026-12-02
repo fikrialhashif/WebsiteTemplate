@@ -49,7 +49,7 @@ Seluruh kriteria wajib mengacu **kata per kata** ke brief asli: [`docs/BRIEF.md`
 ### 3.5 Captcha
 
 - **Captcha gambar lokal** (GD, tanpa layanan luar; dapat dimatikan). Kode 5 karakter tanpa karakter yang mudah tertukar, hanya hash HMAC yang disimpan di sesi, berlaku 5 menit, sekali pakai (setiap tebakan menghabiskan kode). Menggantikan Cloudflare Turnstile atas permintaan pemilik proyek; lebih lemah daripada layanan eksternal tetapi tanpa ketergantungan luar, dan dicatat sebagai `shortcut:` di `CaptchaService`.
-- Alur login: password → captcha (jika aktif) → sesi. 2FA ditambahkan di Fase 4.
+- Alur login: gambar captcha berada di card login yang sama (tanpa halaman terpisah). Captcha diperiksa **lebih dulu**; bila salah, password tidak dievaluasi dan tidak dihitung sebagai gagal login. Lalu password → 2FA (jika ada) → sesi.
 
 ### 3.6 Go-live checklist
 
@@ -237,7 +237,7 @@ Seluruh kriteria wajib mengacu **kata per kata** ke brief asli: [`docs/BRIEF.md`
 - [x] Captcha tidak dapat diaktifkan bila ekstensi GD tidak ada; `captcha:disable` tetap jalur darurat operasional.
 - [x] UI pengaturan lockout login (brief poin 15): percobaan 3–20, durasi 1–1440 menit, opsi IP, nol ditolak, audit perubahan.
 - [x] Fase 3 tidak mencakup UI captcha/lockout; UI diselesaikan pada Fase 4.
-- [x] 2FA TOTP: secret terenkripsi, QR dibuat di server tanpa layanan eksternal, recovery codes di-hash (`hash_equals`); sebelum 2FA dikonfirmasi kode dibuat ulang setiap halaman setup dimuat (kode lama batal), setelah itu tidak tampil lagi, anti-replay via `two_factor_last_used_at`, kode salah ikut lockout, tantangan kedaluwarsa 5 menit dan rate-limited, disable butuh konfirmasi password, regenerasi session setelah login, urutan password → captcha → 2FA, kewajiban per role, setup-only/logout sebelum setup, `2fa:reset {user}` dan reset admin tercatat.
+- [x] 2FA TOTP: secret terenkripsi, QR dibuat di server tanpa layanan eksternal, recovery codes di-hash (`hash_equals`); sebelum 2FA dikonfirmasi kode dibuat ulang setiap halaman setup dimuat (kode lama batal), setelah itu tidak tampil lagi, anti-replay via `two_factor_last_used_at`, kode salah ikut lockout, tantangan kedaluwarsa 5 menit dan rate-limited, disable butuh konfirmasi password, regenerasi session setelah login, urutan captcha (di form login) → password → 2FA, kewajiban per role, setup-only/logout sebelum setup, `2fa:reset {user}` dan reset admin tercatat.
 - [x] Session viewer: waktu aktivitas, hash ID sesi di activity log, browser/OS via UserAgentService dengan tes, sesi aktif, failed attempts, cabut sesi lain; sesi saat ini tidak dapat dicabut dari daftar yang sama.
 - [x] Maintenance mode: setting DB, login/logout/`two-factor/setup|challenge|verify`/assets tetap terbuka (`two-factor/disable` tidak), non-superadmin ditolak saat login dan sesi dikeluarkan, halaman 503 + Retry-After, **fail-open saat database tidak terjangkau**, scheduler/Artisan tetap berjalan, status jelas di Pengaturan.
 - [x] Tes Fase 4: 2FA, session viewer, maintenance mode.

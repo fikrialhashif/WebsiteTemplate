@@ -29,7 +29,7 @@ class LoginController extends Controller
 
     public function show(): View
     {
-        return view('auth.login');
+        return view('auth.login', ['captchaEnabled' => $this->captcha->enabled()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -44,6 +44,15 @@ class LoginController extends Controller
                 'email' => __('Terlalu banyak percobaan login. Coba lagi dalam :minutes menit.', [
                     'minutes' => $this->throttle->lockoutMinutes(),
                 ]),
+            ]);
+        }
+
+        // Captcha diperiksa sebelum password: tebakan password tanpa captcha benar tidak pernah dievaluasi.
+        if ($this->captcha->enabled() && ! $this->captcha->verify($request, (string) $request->input('captcha'))) {
+            Audit::log('login.captcha_failed', ['email' => $credentials['email']], null, $request);
+
+            throw ValidationException::withMessages([
+                'captcha' => __('Kode captcha salah atau kedaluwarsa. Coba lagi dengan gambar baru.'),
             ]);
         }
 
@@ -83,34 +92,14 @@ class LoginController extends Controller
             ]);
         }
 
-        $request->session()->put('login.pending_user_id', $user->id);
         $request->session()->put('login.remember', $request->boolean('remember'));
 
-        if ($this->captcha->enabled()) {
-            return redirect()->route('login.captcha');
-        }
-
-        return $this->continueAfterCaptcha($request, $user);
-    }
-
-    public function showCaptcha(Request $request): View|RedirectResponse
-    {
-        $user = $this->pendingUser($request);
-
-        if (! $user) {
-            return redirect()->route('login');
-        }
-
-        if (! $this->captcha->enabled()) {
-            return $this->continueAfterCaptcha($request, $user);
-        }
-
-        return view('auth.captcha');
+        return $this->continueAfterPassword($request, $user);
     }
 
     public function captchaImage(Request $request): Response|RedirectResponse
     {
-        if (! $this->pendingUser($request) || ! $this->captcha->enabled()) {
+        if (! $this->captcha->enabled()) {
             return redirect()->route('login');
         }
 
@@ -119,31 +108,6 @@ class LoginController extends Controller
             'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
             'Pragma' => 'no-cache',
         ]);
-    }
-
-    public function verifyCaptcha(Request $request): RedirectResponse
-    {
-        $user = $this->pendingUser($request);
-
-        if (! $user) {
-            return redirect()->route('login');
-        }
-
-        $request->validate([
-            'captcha' => ['required', 'string', 'max:10'],
-        ]);
-
-        if (! $this->captcha->verify($request, $request->string('captcha')->toString())) {
-            Audit::log('login.captcha_failed', [
-                'email' => $user->email,
-            ], $user, $request);
-
-            throw ValidationException::withMessages([
-                'captcha' => __('Kode captcha salah atau kedaluwarsa. Coba lagi dengan gambar baru.'),
-            ]);
-        }
-
-        return $this->continueAfterCaptcha($request, $user);
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -161,7 +125,6 @@ class LoginController extends Controller
         $request->session()->forget([
             'login.two_factor_user_id',
             'login.two_factor_expires_at',
-            'login.pending_user_id',
             'login.remember',
         ]);
 
@@ -171,10 +134,10 @@ class LoginController extends Controller
         return redirect()->route('login');
     }
 
-    private function continueAfterCaptcha(Request $request, User $user): RedirectResponse
+    private function continueAfterPassword(Request $request, User $user): RedirectResponse
     {
         if (Maintenance::enabled() && ! $user->isSuperAdmin()) {
-            $request->session()->forget(['login.pending_user_id', 'login.remember']);
+            $request->session()->forget('login.remember');
 
             throw ValidationException::withMessages([
                 'email' => __('Sistem sedang maintenance. Hanya superadmin yang dapat masuk.'),
@@ -205,8 +168,6 @@ class LoginController extends Controller
     private function completeLogin(Request $request, User $user): RedirectResponse
     {
         $remember = (bool) $request->session()->pull('login.remember', false);
-        $request->session()->forget('login.pending_user_id');
-
         Auth::login($user, $remember);
 
         $this->throttle->resetIp($request->ip());
@@ -229,25 +190,6 @@ class LoginController extends Controller
         }
 
         return redirect()->intended(route('dashboard'));
-    }
-
-    private function pendingUser(Request $request): ?User
-    {
-        $userId = $request->session()->get('login.pending_user_id');
-
-        if (! $userId) {
-            return null;
-        }
-
-        $user = User::query()->find($userId);
-
-        if (! $user || ! $user->is_active || $this->throttle->locked($user)) {
-            $request->session()->forget('login.pending_user_id');
-
-            return null;
-        }
-
-        return $user;
     }
 
     private function logFailed(string $email, Request $request, ?User $user = null): void

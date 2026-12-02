@@ -23,9 +23,7 @@ Route::redirect('/', '/dashboard');
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
-    Route::get('/login/captcha', [LoginController::class, 'showCaptcha'])->name('login.captcha');
     Route::get('/login/captcha/image', [LoginController::class, 'captchaImage'])->name('login.captcha.image');
-    Route::post('/login/captcha', [LoginController::class, 'verifyCaptcha'])->name('login.captcha.verify');
 
     Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
     Route::post('/forgot-password', [PasswordResetController::class, 'email'])->name('password.email');

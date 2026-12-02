@@ -16,6 +16,22 @@
             <x-ui.input name="password" type="password" label="Password" required
                 autocomplete="current-password" placeholder="••••••••" />
 
+            @if ($captchaEnabled)
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3">
+                        <img src="{{ route('login.captcha.image') }}" alt="Gambar captcha" width="180" height="60"
+                            class="h-[60px] w-[180px] rounded-md border border-border bg-white" id="captcha-image">
+                        <button type="button" class="text-sm text-primary hover:underline"
+                            onclick="document.getElementById('captcha-image').src = '{{ route('login.captcha.image') }}?t=' + Date.now()">
+                            Gambar baru
+                        </button>
+                    </div>
+
+                    <x-ui.input name="captcha" label="Kode pada gambar" autocomplete="off" autocapitalize="characters"
+                        maxlength="10" required placeholder="Ketik huruf dan angka di gambar" />
+                </div>
+            @endif
+
             <label class="flex items-center gap-2 text-sm text-muted-foreground">
                 <input type="checkbox" name="remember" value="1"
                     class="size-4 rounded border-border text-primary focus:ring-ring">

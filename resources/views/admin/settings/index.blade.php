@@ -71,7 +71,7 @@
             </form>
         </x-ui.card>
 
-        <x-ui.card title="Captcha login" description="Captcha gambar lokal (tanpa layanan luar) pada alur login, setelah password benar. Gunakan perintah captcha:disable untuk keadaan darurat.">
+        <x-ui.card title="Captcha login" description="Captcha gambar lokal (tanpa layanan luar) tampil di form login dan diperiksa sebelum password. Gunakan perintah captcha:disable untuk keadaan darurat.">
             <form method="POST" action="{{ route('admin.settings.captcha') }}" class="space-y-4">
                 @csrf
                 @method('PUT')

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SessionController;
@@ -88,6 +89,15 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
             ->middleware('permission:settings.update')->name('settings.branding');
         Route::put('settings/notifications', [SettingsController::class, 'updateNotifications'])
             ->middleware('permission:settings.update')->name('settings.notifications');
+
+        Route::get('backups', [BackupController::class, 'index'])
+            ->middleware('permission:backups.view')->name('backups.index');
+        Route::post('backups', [BackupController::class, 'store'])
+            ->middleware('permission:backups.manage')->name('backups.store');
+        Route::get('backups/{backup}', [BackupController::class, 'show'])
+            ->middleware('permission:backups.view')->name('backups.show');
+        Route::post('backups/{backup}/download', [BackupController::class, 'download'])
+            ->middleware('permission:backups.download')->name('backups.download');
 
         Route::get('menus', [MenuController::class, 'index'])
             ->middleware('permission:settings.view')->name('menus.index');

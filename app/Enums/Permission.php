@@ -15,6 +15,9 @@ enum Permission: string
     case SettingsView = 'settings.view';
     case SettingsUpdate = 'settings.update';
     case SecurityUpdate = 'security.update';
+    case BackupsView = 'backups.view';
+    case BackupsManage = 'backups.manage';
+    case BackupsDownload = 'backups.download';
 
     public function label(): string
     {
@@ -30,6 +33,9 @@ enum Permission: string
             self::SettingsView => 'Lihat pengaturan',
             self::SettingsUpdate => 'Ubah pengaturan',
             self::SecurityUpdate => 'Ubah keamanan',
+            self::BackupsView => 'Lihat backup',
+            self::BackupsManage => 'Buat backup',
+            self::BackupsDownload => 'Unduh backup',
         };
     }
 

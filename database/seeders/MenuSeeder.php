@@ -77,6 +77,17 @@ class MenuSeeder extends Seeder
                 'permission' => 'settings.view',
             ],
             [
+                'slug' => 'backups',
+                'label' => 'Backup database',
+                'route' => 'admin.backups.index',
+                'icon' => 'heroicon-o-circle-stack',
+                'group_name' => 'Administrasi',
+                'sort_order' => 65,
+                'is_core' => false,
+                'is_visible' => true,
+                'permission' => 'backups.view',
+            ],
+            [
                 'slug' => 'menus',
                 'label' => 'Menu',
                 'route' => 'admin.menus.index',

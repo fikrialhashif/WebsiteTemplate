@@ -20,7 +20,10 @@ class EnvController extends Controller
 {
     public function index(EnvEditorService $editor, EnvBackupService $backups): View
     {
-        abort_unless((bool) config('env_editor.enabled'), 404);
+        // Saat nonaktif tampilkan petunjuk aktivasi (tanpa data apa pun); semua aksi menulis tetap 404.
+        if (! config('env_editor.enabled')) {
+            return view('admin.env.disabled');
+        }
 
         return view('admin.env.index', [
             'values' => $editor->values(),

@@ -267,7 +267,7 @@ Seluruh kriteria wajib mengacu **kata per kata** ke brief asli: [`docs/BRIEF.md`
 - [x] Reload aman: hapus config cache + `config:clear` via subprocess bila tersedia; warning bila tidak.
 - [x] Heartbeat scheduler/queue file-based (`app:heartbeat`, `app:heartbeat --status`) dan job queue.
 - [x] Go-live checklist otomatis + `checklist_runs`/`checklist_states` (termasuk `public/branding` writable, `imagewebp`/fallback PNG, heartbeat, probe URL, 2FA, backup, kunci), tombol manual, item manual, audit, dan sign-off PDF via dompdf.
-- [x] Menu/route editor dan checklist; editor disabled = 404 dan menu tersembunyi.
+- [x] Menu/route editor dan checklist; editor nonaktif = menu tetap tampil dan halaman berisi petunjuk aktivasi (tanpa data), semua aksi menulis 404.
 - [x] Tes Fase 7: editor `.env`, parser/writer, backup/restore, pending/rollback, koneksi DB/SMTP, heartbeat, checklist service/UI/PDF, permission, dan restore production 2FA.
 - [x] Validasi: **194 tes lulus (936 assertion)**, Pint lulus, `npm run build` lulus (app JS 117,24 KB / 42,61 KB gzip, app CSS 78,43 KB / 14,26 KB gzip; warning chunk chart lama 991,87 KB / 297,75 KB gzip).
 

@@ -118,7 +118,7 @@ lockout, logo dan nama sistem, tema, dan notifikasi email.
 
 ## 6. Editor `.env` (opsional)
 
-Nonaktif secara default. Aktifkan dengan `ENV_EDITOR_ENABLED=true` di `.env`.
+Nonaktif secara default: menu **Sistem → Konfigurasi .env** tetap tampil dan berisi petunjuk aktivasi, tetapi semua aksi menulis ditolak (404). Aktifkan dengan `ENV_EDITOR_ENABLED=true` di `.env`.
 Alur: simpan → perubahan menjadi *pending* (10 menit) → **konfirmasi** dari user yang sama; tanpa konfirmasi, `env:rollback-pending`
 (scheduler tiap menit) mengembalikan file otomatis. Backup terenkripsi dibuat sebelum setiap perubahan.
 Yang dikunci dan tidak bisa diubah: `APP_KEY`, `APP_ENV`, `DB_CONNECTION`, `SESSION_DRIVER`, `QUEUE_CONNECTION`, `CACHE_STORE`.

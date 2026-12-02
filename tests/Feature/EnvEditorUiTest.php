@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\EnvBackupService;
 use App\Services\EnvFileService;
 use App\Services\EnvPendingManager;
+use Database\Seeders\MenuSeeder;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -54,14 +55,38 @@ class EnvEditorUiTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_editor_disabled_is_not_found_and_permissions_are_enforced(): void
+    public function test_disabled_editor_shows_activation_instructions_and_rejects_every_write(): void
     {
-        $user = $this->userWith([Permission::EnvView->value, Permission::EnvUpdate->value]);
+        $user = $this->userWith([Permission::EnvView->value, Permission::EnvUpdate->value, Permission::EnvRestore->value]);
 
         config(['env_editor.enabled' => false]);
 
-        $this->actingAs($user)->get(route('admin.env.index'))->assertNotFound();
+        $this->actingAs($user)->get(route('admin.env.index'))
+            ->assertOk()
+            ->assertSee('Editor .env belum diaktifkan')
+            ->assertSee('ENV_EDITOR_ENABLED=true')
+            ->assertDontSee('name="expected_hash"', false);
 
+        $this->actingAs($user)->post(route('admin.env.update'), ['expected_hash' => str_repeat('a', 64)])->assertNotFound();
+        $this->actingAs($user)->post(route('admin.env.confirm'))->assertNotFound();
+        $this->actingAs($user)->post(route('admin.env.rollback'))->assertNotFound();
+        $this->actingAs($user)->post(route('admin.env.restore'), ['filename' => 'x'])->assertNotFound();
+
+        $nobody = $this->userWith([]);
+        $this->actingAs($nobody)->get(route('admin.env.index'))->assertForbidden();
+    }
+
+    public function test_menu_lists_the_editor_even_while_it_is_disabled(): void
+    {
+        $this->seed(MenuSeeder::class);
+        $user = $this->userWith([Permission::DashboardView->value, Permission::EnvView->value]);
+        config(['env_editor.enabled' => false]);
+
+        $this->actingAs($user)->get(route('dashboard'))->assertSee('data-menu-slug="env-editor"', false);
+    }
+
+    public function test_editor_enforces_permissions_when_enabled(): void
+    {
         config(['env_editor.enabled' => true]);
 
         $viewer = $this->userWith([Permission::EnvView->value]);

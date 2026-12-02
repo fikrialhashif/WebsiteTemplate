@@ -4,12 +4,15 @@ namespace Tests\Feature;
 
 use App\Services\DatabaseConnectionTester;
 use App\Services\SmtpConnectionTester;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class EnvConnectionTesterTest extends TestCase
 {
+    use RefreshDatabase;
+
     private string $directory;
 
     protected function setUp(): void

@@ -131,6 +131,50 @@ class EnvFileService
             throw new RuntimeException('Direktori file environment tidak dapat dibuat.');
         }
 
+        // Kunci terpisah agar file bisa diganti lewat rename; tanpa izin tulis direktori, jatuh ke tulis di tempat.
+        $lock = @fopen($path.'.lock', 'c');
+
+        if ($lock === false) {
+            $this->writeInPlace($path, $content, $expectedHash);
+
+            return;
+        }
+
+        try {
+            if (! flock($lock, LOCK_EX)) {
+                throw new RuntimeException('File environment sedang digunakan.');
+            }
+
+            if ($expectedHash !== null && ! hash_equals($expectedHash, $this->hash())) {
+                throw new RuntimeException('File environment telah berubah. Muat ulang halaman.');
+            }
+
+            $temporary = $path.'.tmp-'.bin2hex(random_bytes(4));
+
+            try {
+                if (file_put_contents($temporary, $content, LOCK_EX) !== strlen($content)) {
+                    throw new RuntimeException('File environment tidak dapat disimpan.');
+                }
+
+                @chmod($temporary, 0600);
+
+                if (! rename($temporary, $path)) {
+                    throw new RuntimeException('File environment tidak dapat disimpan.');
+                }
+            } catch (Throwable $exception) {
+                @unlink($temporary);
+
+                throw $exception;
+            }
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+
+    // shortcut: tulis di tempat tidak atomik (crash di tengah bisa mengosongkan file), dipakai hanya bila direktori tidak writable; upgrade dengan memberi izin tulis direktori.
+    private function writeInPlace(string $path, string $content, ?string $expectedHash): void
+    {
         $handle = fopen($path, 'c+b');
 
         if ($handle === false) {

@@ -104,6 +104,21 @@ ENV);
         }
     }
 
+    public function test_write_replaces_file_atomically_without_leftovers(): void
+    {
+        $this->writeEnv('APP_URL=https://lama.example.test
+');
+        $service = app(EnvFileService::class);
+        $before = file_get_contents($this->path);
+
+        $service->update(['APP_URL' => 'https://atomik.example.test'], hash('sha256', $before));
+
+        $this->assertStringContainsString('APP_URL=https://atomik.example.test', file_get_contents($this->path));
+        // Penulisan atomik memakai file kunci terpisah dan file sementara yang dipindahkan ke tujuan.
+        $this->assertFileExists($this->path.'.lock');
+        $this->assertSame([], glob($this->path.'.tmp-*') ?: []);
+    }
+
     public function test_stale_version_does_not_overwrite_the_file(): void
     {
         $this->writeEnv("DB_HOST=lama\n");

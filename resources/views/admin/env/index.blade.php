@@ -1,0 +1,233 @@
+<x-layouts.app title="Editor environment">
+    @php
+        $production = $environment === 'production';
+        $fieldGroups = [
+            'Aplikasi' => ['APP_URL', 'APP_DEBUG', 'LOG_LEVEL', 'SESSION_LIFETIME'],
+            'Database' => ['DB_HOST', 'DB_PORT', 'DB_DATABASE', 'DB_USERNAME', 'DB_PASSWORD'],
+            'Email' => array_values(array_filter($allowlist, fn (string $key): bool => str_starts_with($key, 'MAIL_'))),
+        ];
+        $covered = array_merge(...array_values($fieldGroups));
+        $remaining = array_values(array_diff($allowlist, $covered));
+
+        if ($remaining !== []) {
+            $fieldGroups['Lainnya'] = $remaining;
+        }
+
+        $canEdit = auth()->user()->can('env.update');
+        $canRestore = auth()->user()->can('env.restore');
+    @endphp
+
+    <div class="space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <h2 class="text-xl font-semibold tracking-tight">Editor environment</h2>
+                <p class="mt-1 max-w-2xl text-sm text-muted-foreground">
+                    Perubahan disimpan ke file environment, divalidasi, lalu harus dikonfirmasi sebelum menjadi last-known-good.
+                </p>
+            </div>
+
+            <x-ui.badge :variant="$production ? 'danger' : 'warning'">{{ $environment }}</x-ui.badge>
+        </div>
+
+        @if ($errors->any())
+            <x-ui.alert variant="danger">
+                <ul class="list-inside list-disc space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </x-ui.alert>
+        @endif
+
+        @if (session('warning'))
+            <x-ui.alert variant="warning">{{ session('warning') }}</x-ui.alert>
+        @endif
+
+        @foreach ((array) session('warnings', []) as $item)
+            <x-ui.alert variant="warning">{{ $item }}</x-ui.alert>
+        @endforeach
+
+        @if (session('changed_keys'))
+            <x-ui.alert variant="info">
+                Key berubah:
+                <span class="font-mono text-xs">{{ implode(', ', session('changed_keys')) }}</span>
+            </x-ui.alert>
+        @endif
+
+        @if (session('env_restore_changed_keys'))
+            <x-ui.alert variant="info">
+                Key berubah setelah restore:
+                <span class="font-mono text-xs">{{ implode(', ', session('env_restore_changed_keys')) ?: 'tidak ada' }}</span>
+            </x-ui.alert>
+        @endif
+
+        @if ($environment === 'local')
+            <x-ui.alert variant="warning">
+                Anda menjalankan editor di environment local. Salin file <code>.env</code> sebelum menyimpan perubahan.
+            </x-ui.alert>
+        @endif
+
+        @if ($pending)
+            <x-ui.card title="Menunggu konfirmasi"
+                description="Konfirmasi harus dilakukan oleh pengguna yang menyimpan perubahan. Tanpa konfirmasi, sistem akan rollback otomatis.">
+                <div class="space-y-4">
+                    <div>
+                        <p class="text-sm font-medium">Key berubah</p>
+                        <div class="mt-2 flex flex-wrap gap-1">
+                            @foreach ($pending['changed_keys'] as $key)
+                                <x-ui.badge variant="secondary">{{ $key }}</x-ui.badge>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-muted-foreground">
+                        Kedaluwarsa:
+                        <span class="font-medium">{{ $pending['expires_at']?->format('d M Y H:i:s') ?? '-' }}</span>
+                    </p>
+
+                    <div class="flex flex-wrap gap-2">
+                        <form method="POST" action="{{ route('admin.env.confirm') }}">
+                            @csrf
+                            <x-ui.button type="submit">Konfirmasi perubahan</x-ui.button>
+                        </form>
+
+                        <form method="POST" action="{{ route('admin.env.rollback') }}">
+                            @csrf
+                            <x-ui.button type="submit" variant="danger">Rollback sekarang</x-ui.button>
+                        </form>
+                    </div>
+                </div>
+            </x-ui.card>
+        @else
+            <form method="POST" action="{{ route('admin.env.update') }}" class="space-y-6">
+                @csrf
+                <input type="hidden" name="expected_hash" value="{{ $hash }}">
+
+                @foreach ($fieldGroups as $group => $keys)
+                    <x-ui.card :title="$group">
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            @foreach ($keys as $key)
+                                @php($isSecret = in_array($key, $secretKeys, true))
+
+                                @if ($isSecret)
+                                    <div>
+                                        <label for="env-{{ $key }}" class="label">{{ $key }}</label>
+                                        <input id="env-{{ $key }}" name="values[{{ $key }}]" type="password"
+                                            value="" placeholder="Kosongkan jika tidak berubah"
+                                            class="input" autocomplete="new-password"
+                                            @disabled(! $canEdit)>
+
+                                        <label class="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+                                            <input type="checkbox" name="delete[]" value="{{ $key }}"
+                                                class="size-4 rounded border-border text-danger focus:ring-ring"
+                                                @disabled(! $canEdit)>
+                                            Hapus nilai ini secara eksplisit
+                                        </label>
+                                    </div>
+                                @else
+                                    <x-ui.input :name="'values['.$key.']'" :label="$key" :value="$values[$key] ?? ''"
+                                        :readonly="! $canEdit" />
+                                @endif
+                            @endforeach
+                        </div>
+
+                        @if ($group === 'Database')
+                            <label class="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
+                                <input type="checkbox" name="allow_empty_database" value="1"
+                                    class="mt-0.5 size-4 rounded border-border text-primary focus:ring-ring"
+                                    @disabled(! $canEdit)>
+                                Izinkan database kosong (tanpa tabel <code>migrations</code>/<code>users</code>).
+                            </label>
+                        @endif
+                    </x-ui.card>
+                @endforeach
+
+                <x-ui.card title="Runtime terkunci"
+                    description="Key berikut tidak dapat diubah dari editor karena memengaruhi proses aplikasi dan sesi.">
+                    <dl class="grid gap-3 sm:grid-cols-2">
+                        @foreach ($locked as $key)
+                            <div>
+                                <dt class="text-xs tracking-wide text-muted-foreground uppercase">{{ $key }}</dt>
+                                <dd class="mt-1 font-mono text-sm break-all">
+                                    @if (in_array($key, $secretKeys, true))
+                                        Tersimpan (disembunyikan)
+                                    @else
+                                        {{ ($values[$key] ?? '') !== '' ? $values[$key] : '-' }}
+                                    @endif
+                                </dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </x-ui.card>
+
+                @if ($canEdit)
+                    <div class="flex flex-wrap gap-2">
+                        <x-ui.button type="submit">Simpan dan uji</x-ui.button>
+                        <x-ui.button variant="outline" :href="route('admin.checklist.index')">Buka checklist</x-ui.button>
+                    </div>
+                @endif
+            </form>
+        @endif
+
+        @if (! $pending)
+            <x-ui.card title="Restore backup environment"
+                description="Restore membuat backup pre-restore terlebih dahulu. File backup disimpan terenkripsi.">
+                @if ($backups->isEmpty())
+                    <p class="text-sm text-muted-foreground">Belum ada backup environment tercatat.</p>
+                @else
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="border-b border-border text-xs tracking-wide text-muted-foreground uppercase">
+                                <tr>
+                                    <th class="py-3 pr-4 font-medium">File</th>
+                                    <th class="py-3 pr-4 font-medium">Alasan</th>
+                                    <th class="py-3 pr-4 font-medium">Dibuat</th>
+                                    <th class="py-3 font-medium"></th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-border">
+                                @foreach ($backups as $backup)
+                                    <tr>
+                                        <td class="py-4 pr-4">
+                                            <p class="font-mono text-xs break-all">{{ $backup->filename }}</p>
+                                            @if ($backup->is_last_known_good)
+                                                <x-ui.badge variant="success" class="mt-1">Last-known-good</x-ui.badge>
+                                            @endif
+                                        </td>
+                                        <td class="py-4 pr-4 text-muted-foreground">{{ $backup->reason }}</td>
+                                        <td class="py-4 pr-4 text-muted-foreground">
+                                            {{ $backup->created_at?->format('d M Y H:i') }}
+                                        </td>
+                                        <td class="py-4">
+                                            @if ($canRestore)
+                                                <form method="POST" action="{{ route('admin.env.restore') }}" class="space-y-2">
+                                                    @csrf
+                                                    <input type="hidden" name="filename" value="{{ $backup->filename }}">
+
+                                                    @if ($production)
+                                                        <input name="confirm_environment" placeholder="Ketik production"
+                                                            class="input input-sm" required>
+                                                        <input name="confirm_filename" placeholder="Ketik nama file"
+                                                            class="input input-sm" required>
+                                                    @endif
+
+                                                    <label class="flex items-center gap-2 text-xs text-muted-foreground">
+                                                        <input type="checkbox" name="force_key_change" value="1"
+                                                            class="size-4 rounded border-border text-primary focus:ring-ring">
+                                                        Izinkan APP_KEY berubah
+                                                    </label>
+
+                                                    <x-ui.button type="submit" variant="outline" size="sm">Restore</x-ui.button>
+                                                </form>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </x-ui.card>
+        @endif
+    </div>
+</x-layouts.app>

@@ -3,6 +3,8 @@
 use App\Enums\Permission;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\BackupController;
+use App\Http\Controllers\Admin\ChecklistController;
+use App\Http\Controllers\Admin\EnvController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SessionController;
@@ -110,6 +112,26 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
             ->middleware('permission:backups.view')->name('backups.show');
         Route::post('backups/{backup}/download', [BackupController::class, 'download'])
             ->middleware('permission:backups.download')->name('backups.download');
+
+        Route::get('env', [EnvController::class, 'index'])
+            ->middleware('permission:env.view')->name('env.index');
+        Route::post('env', [EnvController::class, 'update'])
+            ->middleware('permission:env.update')->name('env.update');
+        Route::post('env/confirm', [EnvController::class, 'confirm'])
+            ->middleware('permission:env.update')->name('env.confirm');
+        Route::post('env/rollback', [EnvController::class, 'rollback'])
+            ->middleware('permission:env.update')->name('env.rollback');
+        Route::post('env/restore', [EnvController::class, 'restore'])
+            ->middleware('permission:env.restore')->name('env.restore');
+
+        Route::get('checklist', [ChecklistController::class, 'index'])
+            ->middleware('permission:checklist.view')->name('checklist.index');
+        Route::post('checklist/run', [ChecklistController::class, 'run'])
+            ->middleware('permission:checklist.view')->name('checklist.run');
+        Route::post('checklist/manual', [ChecklistController::class, 'manual'])
+            ->middleware('permission:checklist.manage')->name('checklist.manual');
+        Route::get('checklist/pdf', [ChecklistController::class, 'pdf'])
+            ->middleware('permission:checklist.view')->name('checklist.pdf');
 
         Route::get('menus', [MenuController::class, 'index'])
             ->middleware('permission:settings.view')->name('menus.index');

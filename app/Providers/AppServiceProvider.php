@@ -27,7 +27,9 @@ class AppServiceProvider extends ServiceProvider
             $menus = Menu::query()
                 ->ordered()
                 ->get()
-                ->filter(fn (Menu $menu): bool => Route::has($menu->route) && $menu->isVisibleFor($user));
+                ->filter(fn (Menu $menu): bool => Route::has($menu->route)
+                    && $menu->isVisibleFor($user)
+                    && ($menu->slug !== 'env-editor' || (bool) config('env_editor.enabled')));
 
             $view->with('menuGroups', $menus->groupBy('group_name'));
         });

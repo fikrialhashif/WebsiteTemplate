@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\NotificationSetting;
+use App\Models\Role;
 use App\Models\Setting;
 use App\Services\TurnstileService;
 use App\Support\Audit;
@@ -12,6 +13,7 @@ use App\Support\Theme;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class SettingsController extends Controller
@@ -43,7 +45,29 @@ class SettingsController extends Controller
             'lockoutMinutes' => (int) Setting::get('security.lockout_minutes', 15),
             'lockoutIpEnabled' => (bool) Setting::get('security.lockout_ip_enabled', false),
             'maintenanceMode' => (bool) Setting::get('system.maintenance_mode', false),
+            'roles' => Role::query()->orderBy('name')->get(['slug', 'name']),
+            'twoFactorRoles' => (array) Setting::get('security.two_factor_required_roles', []),
         ]);
+    }
+
+    public function updateTwoFactor(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'roles' => ['nullable', 'array'],
+            'roles.*' => ['string', Rule::exists('roles', 'slug')],
+        ]);
+
+        $roles = array_values(array_unique($validated['roles'] ?? []));
+        $old = (array) Setting::get('security.two_factor_required_roles', []);
+
+        Setting::set('security.two_factor_required_roles', $roles, 'security', 'json');
+
+        Audit::log('settings.two_factor.updated', [
+            'old' => ['roles' => $old],
+            'roles' => $roles,
+        ]);
+
+        return back()->with('status', __('Role yang wajib 2FA diperbarui.'));
     }
 
     public function updateTheme(Request $request): RedirectResponse

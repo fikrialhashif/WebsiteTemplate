@@ -39,6 +39,8 @@ Route::get('/two-factor/setup', [TwoFactorController::class, 'setup'])->name('tw
 Route::get('/two-factor/challenge', [TwoFactorController::class, 'challenge'])->name('two-factor.challenge');
 Route::post('/two-factor/verify', [TwoFactorController::class, 'verify'])->name('two-factor.verify');
 
+Route::post('/two-factor/enable', [TwoFactorController::class, 'enable'])
+    ->middleware(['auth', 'password.changed'])->name('two-factor.enable');
 Route::post('/two-factor/disable', [TwoFactorController::class, 'disable'])
     ->middleware(['auth', 'password.changed'])->name('two-factor.disable');
 
@@ -84,6 +86,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
             ->middleware('permission:'.Permission::SecurityUpdate->value)->name('settings.captcha.test');
         Route::put('settings/maintenance', [SettingsController::class, 'updateMaintenance'])
             ->middleware('permission:'.Permission::SettingsUpdate->value)->name('settings.maintenance');
+        Route::put('settings/two-factor', [SettingsController::class, 'updateTwoFactor'])
+            ->middleware('permission:'.Permission::SecurityUpdate->value)->name('settings.two-factor');
         Route::put('settings/lockout', [SettingsController::class, 'updateLockout'])
             ->middleware('permission:'.Permission::SecurityUpdate->value)->name('settings.lockout');
         Route::put('settings/captcha', [SettingsController::class, 'updateCaptcha'])

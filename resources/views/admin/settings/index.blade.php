@@ -1,6 +1,7 @@
 <x-layouts.app title="Pengaturan">
     @php
         $canEdit = auth()->user()->can(\App\Enums\Permission::SettingsUpdate->value);
+        $canSecurity = auth()->user()->can(\App\Enums\Permission::SecurityUpdate->value);
     @endphp
 
     <div class="mx-auto max-w-3xl space-y-6">
@@ -40,6 +41,25 @@
                 </label>
                 @if ($canEdit)
                     <x-ui.button type="submit">Simpan lockout</x-ui.button>
+                @endif
+            </form>
+        </x-ui.card>
+
+        <x-ui.card title="Verifikasi 2 langkah (2FA)" description="Pengguna dengan role yang dicentang wajib mengaktifkan 2FA pada login berikutnya. Pengguna lain tetap dapat mengaktifkannya sendiri dari Dashboard.">
+            <form method="POST" action="{{ route('admin.settings.two-factor') }}" class="space-y-4">
+                @csrf
+                @method('PUT')
+                <div class="grid gap-3 sm:grid-cols-2">
+                    @foreach ($roles as $role)
+                        <label class="flex items-center gap-3 text-sm">
+                            <input type="checkbox" name="roles[]" value="{{ $role->slug }}" class="size-4 rounded border-border text-primary focus:ring-ring"
+                                @checked(in_array($role->slug, $twoFactorRoles, true)) @disabled(! $canSecurity)>
+                            {{ $role->name }}
+                        </label>
+                    @endforeach
+                </div>
+                @if ($canSecurity)
+                    <x-ui.button type="submit">Simpan 2FA</x-ui.button>
                 @endif
             </form>
         </x-ui.card>

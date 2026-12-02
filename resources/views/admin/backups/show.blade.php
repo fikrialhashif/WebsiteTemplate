@@ -58,7 +58,7 @@
                 </div>
                 <div>
                     <dt class="text-muted-foreground">Ukuran</dt>
-                    <dd class="mt-1 font-medium">{{ $backup->size > 0 ? \Illuminate\Support\Number::fileSize($backup->size, precision: 1) : '—' }}</dd>
+                    <dd class="mt-1 font-medium">{{ $backup->size > 0 ? \App\Support\Format::bytes($backup->size) : '—' }}</dd>
                 </div>
                 <div>
                     <dt class="text-muted-foreground">Versi database</dt>

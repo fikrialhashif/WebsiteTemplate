@@ -64,6 +64,16 @@ class BackupUiTest extends TestCase
             ->assertSee('memuat ulang otomatis');
     }
 
+    public function test_backup_pages_render_file_size_without_the_intl_extension(): void
+    {
+        $user = $this->userWithBackupPermissions();
+        $backup = $this->successfulBackup($user);
+        $backup->forceFill(['size' => 2048])->save();
+
+        $this->actingAs($user)->get(route('admin.backups.index'))->assertOk()->assertSee('2,0 KB');
+        $this->actingAs($user)->get(route('admin.backups.show', $backup))->assertOk()->assertSee('2,0 KB');
+    }
+
     public function test_user_without_backup_permission_is_forbidden(): void
     {
         $role = Role::query()->create([

@@ -74,7 +74,7 @@
                                     <span class="block text-xs">{{ $backup->method ?? 'menunggu' }}</span>
                                 </td>
                                 <td class="px-6 py-4 text-muted-foreground">
-                                    {{ $backup->size > 0 ? \Illuminate\Support\Number::fileSize($backup->size, precision: 1) : '—' }}
+                                    {{ $backup->size > 0 ? \App\Support\Format::bytes($backup->size) : '—' }}
                                 </td>
                                 <td class="px-6 py-4 text-muted-foreground">
                                     {{ $backup->created_at?->format('d M Y H:i') ?? '—' }}

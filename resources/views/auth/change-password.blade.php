@@ -11,11 +11,7 @@
                 <x-ui.input name="current_password" type="password" label="Kata sandi saat ini" required
                     autocomplete="current-password" />
 
-                <x-ui.input name="password" type="password" label="Kata sandi baru" required
-                    autocomplete="new-password" />
-
-                <x-ui.input name="password_confirmation" type="password" label="Konfirmasi kata sandi baru" required
-                    autocomplete="new-password" />
+                <x-ui.password-pair />
 
                 <div class="flex flex-wrap gap-2">
                     <x-ui.button type="submit">Simpan kata sandi</x-ui.button>

@@ -11,11 +11,7 @@
             <x-ui.input name="email" type="email" label="Email" :value="old('email', $email)" required
                 autocomplete="username" />
 
-            <x-ui.input name="password" type="password" label="Kata sandi baru" required
-                autocomplete="new-password" />
-
-            <x-ui.input name="password_confirmation" type="password" label="Konfirmasi kata sandi baru" required
-                autocomplete="new-password" />
+            <x-ui.password-pair />
 
             <x-ui.button type="submit" class="w-full">Simpan kata sandi baru</x-ui.button>
         </form>

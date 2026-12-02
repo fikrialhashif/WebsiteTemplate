@@ -280,17 +280,18 @@ Audit dilakukan karena Fase 0–7 dikerjakan agent yang laporannya tidak boleh d
 - **Kualitas:** dashboard memakai data nyata dari `DashboardController`; `Setting::get` satu query per request (cache dibuang saat simpan dan sebelum tiap job queue); menu core selalu tampil; satu aturan password (`Password::defaults()`); route/Blade memakai enum `Permission`; tes enkripsi memeriksa alasan kegagalan; tes bergantung urutan/waktu diperbaiki (`RefreshDatabase`, `freezeTime`).
 - **Keputusan disetujui:** password berubah mencabut sesi lain; halaman Sesi menampilkan sesi semua pengguna dengan gagal login per akun; rollback `.env` di production wajib 2FA; `2fa.enabled` dicatat; skala warna tema tidak lagi disimpan (dihitung saat render); log `settings.*.updated` menyimpan nilai lama di `old`.
 - **Utang yang ditunda (disetujui):** restore PDO memuat seluruh SQL ke memori (jalur utama `mysql` streaming); teks Blade belum lewat `__()`; fitur regenerate recovery code (di luar brief).
-- **Temuan terbuka (Fase 8):** 2FA tidak dapat diaktifkan lewat UI. Setup hanya tercapai bila role masuk `security.two_factor_required_roles`, yang tidak punya UI maupun seeder, dan tidak ada aktivasi sukarela. Klaim "kewajiban per role" di Fase 4 hanya benar di level service. Menunggu keputusan.
+- **Temuan Fase 8 (sudah diperbaiki):** 2FA sebelumnya tidak dapat diaktifkan lewat UI (setting `security.two_factor_required_roles` tanpa UI/seeder dan tanpa aktivasi sukarela; tes hanya mengaturnya lewat kode). Kini: **Pengaturan → Verifikasi 2 langkah** memilih role wajib 2FA (`security.update`, dicatat `settings.two_factor.updated` dengan nilai lama), dan pengguna login mengaktifkan 2FA dari Dashboard dengan konfirmasi password. Aktivasi bukan login baru (tidak mencatat `login.success`).
 - **Catatan:** `MAIL_SENDMAIL_PATH` ada di allowlist editor `.env` (menentukan binary yang dijalankan transport sendmail); dibatasi oleh permission `env.update` dan 2FA di production, belum diubah.
 - **Belum disisir penuh:** tes longgar di luar enkripsi, tampilan Blade secara visual, `UserAgentService`.
 - **Validasi:** **224 tes lulus (1054 assertion)**, juga pada urutan acak; Pint lulus; `npm run build` lulus.
 
 ### Fase 8 — Regresi, deploy, handover
 
-- [x] Regresi akhir: **236 tes lulus (1111 assertion)**, juga pada urutan acak; Pint lulus; `npm run build` lulus; seluruh halaman admin diperiksa di browser (terang/gelap, desktop/mobile).
+- [x] Regresi akhir: **242 tes lulus (1147 assertion)**, juga pada urutan acak; Pint lulus; `npm run build` lulus; seluruh halaman admin diperiksa di browser (terang/gelap, desktop/mobile).
 - [x] Dokumentasi deploy VPS & shared hosting: [`docs/DEPLOY.md`](DEPLOY.md) (paket tanpa `storage/app/keys/`, `.env`, `public/branding/`; direktori writable; scheduler/queue; checklist; darurat). README diganti, `.env.example` dilengkapi dengan tes pengaman.
 - [x] Handover: [`docs/HANDOVER.md`](HANDOVER.md).
-- [ ] **Terbuka:** aktivasi 2FA lewat UI (lihat temuan terbuka di bagian audit); keputusan mengenai `/styleguide`; uji dengan SMTP/Turnstile/database besar nyata.
+- [x] Aktivasi 2FA lewat UI (role wajib di Pengaturan + aktivasi sukarela di Dashboard), diverifikasi di browser dari awal sampai tantangan kode saat login.
+- [ ] **Terbuka:** keputusan mengenai `/styleguide`; uji dengan SMTP/Turnstile/database besar nyata.
 
 ## 7. Aturan yang Tidak Boleh Dilanggar
 

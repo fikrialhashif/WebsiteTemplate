@@ -69,9 +69,9 @@ php artisan optimize                 # config/route/view cache (opsional)
 4. **Izin tulis** untuk user web server: `storage/`, `bootstrap/cache/`, dan `public/branding/`
    (buat foldernya bila belum ada). Jika editor `.env` dipakai: file `.env` dan direktorinya juga harus writable
    (penulisan atomik memakai file sementara di direktori yang sama; bila tidak writable, jatuh ke tulis di tempat).
-5. Login sebagai superadmin dan ganti password (dipaksa saat login pertama).
-   **2FA:** saat ini belum ada halaman untuk mengaktifkannya; lihat `docs/HANDOVER.md` bagian 5. Cek checklist "2FA superadmin"
-   akan tetap gagal sampai fitur aktivasi 2FA dibuat.
+5. Login sebagai superadmin, ganti password (dipaksa saat login pertama), lalu **aktifkan 2FA** dari kartu *Keamanan akun* di Dashboard.
+   Untuk mewajibkan 2FA bagi role tertentu: **Pengaturan → Verifikasi 2 langkah (2FA)**. Disarankan mewajibkannya untuk
+   `superadmin` (cek checklist "2FA superadmin" lulus bila semua superadmin aktif memakai 2FA).
 
 ## 4. Proses latar belakang
 

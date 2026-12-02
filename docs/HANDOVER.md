@@ -13,7 +13,7 @@ cara deploy dan operasi di [DEPLOY.md](DEPLOY.md). Dokumen ini tidak memuat pass
 | 4 | Email on/off (sistem atau modul) | **Pengaturan → Notifikasi**, `App\Support\NotificationGate`, modul di `config/notifications.php` |
 | 6 | Backup database penuh | menu **Backup database**, `db:backup`, `db:restore` (CLI) |
 | 7 | Activity log | menu **Activity log**; model User/Role mencatat sebelum/sesudah; setting mencatat `old` |
-| 8 | 2FA | TOTP + recovery code; kewajiban per role lewat setting `security.two_factor_required_roles`. **Belum ada UI untuk mengaktifkannya** (lihat bagian 5) |
+| 8 | 2FA | TOTP + recovery code. Aktivasi sukarela dari Dashboard (kartu Keamanan akun, butuh password); kewajiban per role di **Pengaturan → Verifikasi 2 langkah** |
 | 9 | Library dasar | ApexCharts, Flatpickr, Tom Select, Sortable, Dropzone, dompdf, Intervention Image, Heroicons |
 | 10 | Go-live checklist | menu **Go-live checklist** (dijalankan lewat tombol, PDF sign-off) |
 | 11 | Captcha + toggle | Cloudflare Turnstile, **Pengaturan → Captcha**, darurat: `captcha:disable` |
@@ -61,11 +61,6 @@ Lihat bagian 7 di PROJECT-PLAN.md. Yang paling sering terlupa:
 
 ## 5. Utang dan keterbatasan yang diketahui
 
-- **2FA belum bisa diaktifkan dari UI (penting).** Halaman setup 2FA hanya bisa dicapai saat login jika role pengguna masuk daftar
-  `security.two_factor_required_roles`, dan tidak ada halaman maupun seeder yang mengisi daftar itu; tidak ada juga tombol
-  "aktifkan 2FA" sukarela (hanya "nonaktifkan" bagi yang sudah aktif). Akibatnya 2FA tidak dapat dipakai tanpa mengubah
-  setting di database secara manual, dan cek checklist "2FA superadmin" akan gagal. Perlu keputusan: UI pilih role wajib 2FA
-  di Pengaturan dan/atau aktivasi sukarela dari halaman akun. Sampai itu dibuat, tes hanya mengatur setting lewat kode.
 - **Restore PDO** memuat seluruh file SQL ke memori (jalur utama klien `mysql` sudah streaming). Rawan untuk database besar
   di hosting tanpa klien `mysql`.
 - **Teks Blade** ditulis langsung dalam bahasa Indonesia, belum lewat `__()`; tidak ada folder `lang`.

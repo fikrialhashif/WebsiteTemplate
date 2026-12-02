@@ -1,0 +1,9 @@
+{
+    "format": "FENC Fase 5",
+    "source_commit": "8396c25",
+    "key_id": "1b80612e8e141a8e",
+    "content_hmac": "1b6e6af49a27dc32669b441407045abbede0e283af2aeb63e77ad4a482fa14d6",
+    "size": 93,
+    "chunk_count": 1,
+    "note": "Kunci hex hanya untuk fixture tes; jangan dipakai di environment nyata."
+}

@@ -1,0 +1,2 @@
+Fixture Fase 5 hanya untuk tes kompatibilitas.
+Jangan gunakan kunci ini di lingkungan nyata.

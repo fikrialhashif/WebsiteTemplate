@@ -33,6 +33,9 @@ class HeartbeatTest extends TestCase
 
     public function test_scheduler_heartbeat_becomes_stale_and_can_be_viewed(): void
     {
+        // Waktu dibekukan agar age_seconds === 0 tidak bergantung pada pergantian detik.
+        $this->freezeTime();
+
         $this->artisan('app:heartbeat')->assertSuccessful();
 
         $status = app(HeartbeatService::class)->status('scheduler');

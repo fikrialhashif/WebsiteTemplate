@@ -18,6 +18,8 @@ use Illuminate\View\View;
 
 class LoginController extends Controller
 {
+    private const DUMMY_HASH = '$2y$12$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
+
     public function __construct(
         private readonly LoginThrottle $throttle,
         private readonly TurnstileService $turnstile,
@@ -47,6 +49,8 @@ class LoginController extends Controller
         $user = User::query()->where('email', $credentials['email'])->first();
 
         if (! $user) {
+            // Hash palsu menyamakan waktu respons dengan email yang terdaftar.
+            Hash::check($credentials['password'], self::DUMMY_HASH);
             $this->throttle->recordIpFailure($request->ip());
             $this->logFailed($credentials['email'], $request);
 
@@ -55,15 +59,20 @@ class LoginController extends Controller
             ]);
         }
 
+        $passwordValid = Hash::check($credentials['password'], $user->password);
+
         if ($this->throttle->locked($user)) {
+            // Status terkunci hanya dibuka untuk yang memegang password benar, agar email tidak bisa ditebak.
             throw ValidationException::withMessages([
-                'email' => __('Akun terkunci sementara. Coba lagi dalam :minutes menit.', [
-                    'minutes' => $this->throttle->minutesRemaining($user),
-                ]),
+                'email' => $passwordValid
+                    ? __('Akun terkunci sementara. Coba lagi dalam :minutes menit.', [
+                        'minutes' => $this->throttle->minutesRemaining($user),
+                    ])
+                    : __('Email atau password salah.'),
             ]);
         }
 
-        if (! $user->is_active || ! Hash::check($credentials['password'], $user->password)) {
+        if (! $user->is_active || ! $passwordValid) {
             $this->throttle->recordFailure($user);
             $this->throttle->recordIpFailure($request->ip());
             $this->logFailed($user->email, $request, $user);

@@ -18,6 +18,11 @@ enum Permission: string
     case BackupsView = 'backups.view';
     case BackupsManage = 'backups.manage';
     case BackupsDownload = 'backups.download';
+    case EnvView = 'env.view';
+    case EnvUpdate = 'env.update';
+    case EnvRestore = 'env.restore';
+    case ChecklistView = 'checklist.view';
+    case ChecklistManage = 'checklist.manage';
 
     public function label(): string
     {
@@ -36,6 +41,11 @@ enum Permission: string
             self::BackupsView => 'Lihat backup',
             self::BackupsManage => 'Buat backup',
             self::BackupsDownload => 'Unduh backup',
+            self::EnvView => 'Lihat konfigurasi environment',
+            self::EnvUpdate => 'Ubah konfigurasi environment',
+            self::EnvRestore => 'Restore konfigurasi environment',
+            self::ChecklistView => 'Lihat go-live checklist',
+            self::ChecklistManage => 'Kelola item manual go-live checklist',
         };
     }
 

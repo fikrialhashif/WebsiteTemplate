@@ -8,6 +8,7 @@ use App\Models\UploadedFile as UploadedFileRecord;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -64,7 +65,7 @@ class EncryptedFilesUiTest extends TestCase
     private function upload(User $user, string $content = 'isi rahasia dokumen', string $name = 'laporan.txt')
     {
         return $this->actingAs($user)->post(route('admin.files.store'), [
-            'file' => UploadedFile::fake()->createWithContent($name, $content),
+            'files' => [UploadedFile::fake()->createWithContent($name, $content)],
         ]);
     }
 
@@ -153,11 +154,50 @@ class EncryptedFilesUiTest extends TestCase
         $admin = $this->all();
         config(['uploads.max_kb' => 1]);
 
-        $this->actingAs($admin)->post(route('admin.files.store'), [])->assertSessionHasErrors('file');
+        $this->actingAs($admin)->post(route('admin.files.store'), [])->assertSessionHasErrors('files');
         $this->actingAs($admin)->post(route('admin.files.store'), [
-            'file' => UploadedFile::fake()->create('besar.bin', 5),
-        ])->assertSessionHasErrors('file');
+            'files' => [UploadedFile::fake()->create('besar.bin', 5)],
+        ])->assertSessionHasErrors('files.0');
 
         $this->assertDatabaseCount('uploaded_files', 0);
+    }
+
+    public function test_several_files_can_be_uploaded_at_once(): void
+    {
+        $admin = $this->all();
+
+        $this->actingAs($admin)->post(route('admin.files.store'), [
+            'files' => [
+                UploadedFile::fake()->createWithContent('a.txt', 'isi a'),
+                UploadedFile::fake()->createWithContent('b.txt', 'isi b'),
+                UploadedFile::fake()->createWithContent('c.txt', 'isi c'),
+            ],
+        ])->assertRedirect(route('admin.files.index'))->assertSessionHas('status', '3 berkas dienkripsi dan disimpan.');
+
+        $this->assertDatabaseCount('uploaded_files', 3);
+        $this->assertSame(3, DB::table('activity_log')->where('description', 'upload.stored')->count());
+    }
+
+    public function test_one_invalid_file_rejects_the_whole_batch(): void
+    {
+        $admin = $this->all();
+        config(['uploads.max_kb' => 1]);
+
+        $this->actingAs($admin)->post(route('admin.files.store'), [
+            'files' => [
+                UploadedFile::fake()->createWithContent('kecil.txt', 'x'),
+                UploadedFile::fake()->create('besar.bin', 5),
+            ],
+        ])->assertSessionHasErrors('files.1');
+
+        $this->assertDatabaseCount('uploaded_files', 0);
+    }
+
+    public function test_upload_form_is_multiple_and_has_no_native_confirm(): void
+    {
+        $this->actingAs($this->all())->get(route('admin.files.index'))
+            ->assertOk()
+            ->assertSee('name="files[]"', false)
+            ->assertSee('multiple', false);
     }
 }

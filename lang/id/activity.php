@@ -22,6 +22,8 @@ return [
     'settings.two_factor.updated' => 'Peran wajib 2FA diubah',
     'captcha.disabled' => 'Captcha dimatikan (darurat)',
 
+    'role.deleted' => 'Peran dihapus',
+
     'menu.moved' => 'Urutan menu diubah',
     'menu.visibility_changed' => 'Visibilitas menu diubah',
 

@@ -83,6 +83,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
             ->middleware('permission:'.Permission::RolesManage->value)->name('roles.edit');
         Route::put('roles/{role}', [RoleController::class, 'update'])
             ->middleware('permission:'.Permission::RolesManage->value)->name('roles.update');
+        Route::delete('roles/{role}', [RoleController::class, 'destroy'])
+            ->middleware('permission:'.Permission::RolesManage->value)->name('roles.destroy');
 
         Route::get('activity-log', [ActivityLogController::class, 'index'])
             ->middleware('permission:'.Permission::ActivityLogView->value)->name('activity-log.index');

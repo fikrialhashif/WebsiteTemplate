@@ -14,6 +14,10 @@
             @endif
         </div>
 
+        @error('role')
+            <x-ui.alert variant="danger">{{ $message }}</x-ui.alert>
+        @enderror
+
         <x-ui.card bodyClass="p-0">
             <div class="overflow-x-auto">
                 <table class="responsive-table w-full text-left text-sm">
@@ -42,10 +46,19 @@
                                     {{ $role->permissions ? count($role->permissions) : 0 }} izin
                                 </td>
                                 <td class="px-6 py-4">
-                                    <div class="flex justify-end">
+                                    <div class="flex items-center justify-end gap-2">
                                         @if (! $role->is_protected && auth()->user()->can(\App\Enums\Permission::RolesManage->value))
                                             <x-ui.button variant="outline" size="sm"
                                                 :href="route('admin.roles.edit', $role)">Ubah izin</x-ui.button>
+
+                                            @if ($role->users_count === 0)
+                                                <form method="POST" action="{{ route('admin.roles.destroy', $role) }}"
+                                                    data-confirm="Hapus peran {{ $role->name }}? Tindakan ini tidak dapat dibatalkan.">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <x-ui.button type="submit" variant="danger" size="sm">Hapus</x-ui.button>
+                                                </form>
+                                            @endif
                                         @else
                                             <span class="text-xs text-muted-foreground">—</span>
                                         @endif

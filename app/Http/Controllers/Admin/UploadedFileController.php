@@ -24,16 +24,24 @@ class UploadedFileController extends Controller
     public function store(Request $request, UploadService $uploads): RedirectResponse
     {
         $request->validate([
-            'file' => ['required', 'file', 'max:'.(int) config('uploads.max_kb')],
+            'files' => ['required', 'array', 'min:1', 'max:20'],
+            'files.*' => ['required', 'file', 'max:'.(int) config('uploads.max_kb')],
         ]);
 
+        $stored = 0;
+
         try {
-            $uploads->store($request->file('file'));
+            foreach ($request->file('files') as $file) {
+                $uploads->store($file);
+                $stored++;
+            }
         } catch (RuntimeException) {
-            return back()->withErrors(['file' => __('Berkas gagal dienkripsi dan disimpan.')]);
+            return back()->withErrors(['files' => __('Berkas gagal dienkripsi dan disimpan.').($stored > 0 ? ' '.__(':count berkas sebelumnya sudah tersimpan.', ['count' => $stored]) : '')]);
         }
 
-        return redirect()->route('admin.files.index')->with('status', __('Berkas dienkripsi dan disimpan.'));
+        return redirect()->route('admin.files.index')->with('status', $stored === 1
+            ? __('Berkas dienkripsi dan disimpan.')
+            : __(':count berkas dienkripsi dan disimpan.', ['count' => $stored]));
     }
 
     public function download(UploadedFile $file, UploadService $uploads): BinaryFileResponse|RedirectResponse

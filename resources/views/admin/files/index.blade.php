@@ -15,18 +15,21 @@
         </div>
 
         @if ($canUpload)
-            <x-ui.card title="Unggah berkas" description="Maksimal {{ number_format(config('uploads.max_kb') / 1024, 0) }} MB per berkas.">
-                <form method="POST" action="{{ route('admin.files.store') }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3">
+            <x-ui.card title="Unggah berkas" description="Maksimal {{ number_format(config('uploads.max_kb') / 1024, 0) }} MB per berkas, hingga 20 berkas sekali unggah.">
+                <form method="POST" action="{{ route('admin.files.store') }}" enctype="multipart/form-data" class="space-y-4">
                     @csrf
-                    <div class="min-w-0 flex-1"><x-ui.file name="file" required /></div>
+                    <x-ui.file-list />
+                    @error('files')
+                        <p class="text-sm text-danger">{{ $message }}</p>
+                    @enderror
+                    @foreach ($errors->get('files.*') as $messages)
+                        <p class="text-sm text-danger">{{ $messages[0] }}</p>
+                    @endforeach
                     <x-ui.button type="submit">Unggah</x-ui.button>
                 </form>
-                @error('file')
-                    <p class="mt-2 text-sm text-danger">{{ $message }}</p>
-                @enderror
             </x-ui.card>
-        @elseif ($errors->has('file'))
-            <x-ui.alert variant="danger">{{ $errors->first('file') }}</x-ui.alert>
+        @elseif ($errors->has('files'))
+            <x-ui.alert variant="danger">{{ $errors->first('files') }}</x-ui.alert>
         @endif
 
         <x-ui.card bodyClass="p-0">

@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
+use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class RoleController extends Controller
@@ -73,5 +75,22 @@ class RoleController extends Controller
         ]);
 
         return redirect()->route('admin.roles.index')->with('status', __('Izin peran berhasil diperbarui.'));
+    }
+
+    public function destroy(Role $role): RedirectResponse
+    {
+        abort_if($role->is_protected, 403);
+
+        if ($role->users()->exists()) {
+            throw ValidationException::withMessages([
+                'role' => __('Peran ini masih dipakai pengguna. Pindahkan penggunanya dulu sebelum menghapus.'),
+            ]);
+        }
+
+        $role->delete();
+
+        Audit::log('role.deleted', ['role' => $role->name, 'slug' => $role->slug]);
+
+        return redirect()->route('admin.roles.index')->with('status', __('Peran berhasil dihapus.'));
     }
 }

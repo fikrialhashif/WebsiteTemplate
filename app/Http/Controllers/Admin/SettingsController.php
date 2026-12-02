@@ -61,9 +61,17 @@ class SettingsController extends Controller
             'mode' => ['required', 'in:light,dark,system'],
         ]);
 
+        $before = Theme::settings();
+
         Theme::save($validated);
 
         Audit::log('settings.theme.updated', [
+            'old' => [
+                'primary' => $before['primary'],
+                'secondary' => $before['secondary'],
+                'radius' => $before['radius'],
+                'mode' => $before['mode'],
+            ],
             'primary' => $validated['primary'],
             'secondary' => $validated['secondary'],
             'radius' => $validated['radius'],
@@ -90,6 +98,11 @@ class SettingsController extends Controller
             return back()->withErrors(['captcha' => __('Captcha tidak dapat diaktifkan tanpa site key dan secret key.')]);
         }
 
+        $old = [
+            'enabled' => (bool) Setting::get('security.captcha_enabled', false),
+            'site_key' => (string) Setting::get('security.turnstile_site_key', ''),
+        ];
+
         Setting::set('security.captcha_enabled', $enabled, 'security', 'boolean');
         Setting::set('security.turnstile_site_key', $siteKey, 'security');
 
@@ -98,6 +111,8 @@ class SettingsController extends Controller
         }
 
         Audit::log('settings.captcha.updated', [
+            'old' => $old,
+            'site_key' => $siteKey,
             'enabled' => $request->boolean('captcha_enabled'),
             'secret_changed' => filled($validated['turnstile_secret_key'] ?? null),
         ]);
@@ -116,8 +131,13 @@ class SettingsController extends Controller
 
     public function updateMaintenance(Request $request): RedirectResponse
     {
+        $old = (bool) Setting::get('system.maintenance_mode', false);
+
         Setting::set('system.maintenance_mode', $request->boolean('maintenance_mode'), 'system', 'boolean');
-        Audit::log('settings.maintenance.updated', ['enabled' => $request->boolean('maintenance_mode')]);
+        Audit::log('settings.maintenance.updated', [
+            'old' => ['enabled' => $old],
+            'enabled' => $request->boolean('maintenance_mode'),
+        ]);
 
         return back()->with('status', __('Mode maintenance diperbarui.'));
     }
@@ -130,11 +150,18 @@ class SettingsController extends Controller
             'lockout_ip_enabled' => ['nullable', 'boolean'],
         ]);
 
+        $old = [
+            'max_login_attempts' => (int) Setting::get('security.max_login_attempts', 5),
+            'lockout_minutes' => (int) Setting::get('security.lockout_minutes', 15),
+            'lockout_ip_enabled' => (bool) Setting::get('security.lockout_ip_enabled', false),
+        ];
+
         Setting::set('security.max_login_attempts', $validated['max_login_attempts'], 'security', 'integer');
         Setting::set('security.lockout_minutes', $validated['lockout_minutes'], 'security', 'integer');
         Setting::set('security.lockout_ip_enabled', $request->boolean('lockout_ip_enabled'), 'security', 'boolean');
 
         Audit::log('settings.lockout.updated', [
+            'old' => $old,
             'max_login_attempts' => $validated['max_login_attempts'],
             'lockout_minutes' => $validated['lockout_minutes'],
             'lockout_ip_enabled' => $request->boolean('lockout_ip_enabled'),
@@ -151,6 +178,7 @@ class SettingsController extends Controller
         ]);
 
         $oldLogo = Setting::get('branding.logo_path');
+        $oldName = Branding::name();
 
         Setting::set('branding.app_name', $validated['app_name'], 'branding');
 
@@ -168,6 +196,7 @@ class SettingsController extends Controller
         }
 
         Audit::log('settings.branding.updated', [
+            'old' => ['app_name' => $oldName],
             'app_name' => $validated['app_name'],
             'logo_changed' => $request->hasFile('logo') || $request->boolean('remove_logo'),
         ]);
@@ -182,6 +211,11 @@ class SettingsController extends Controller
             'modules' => ['nullable', 'array'],
             'modules.*' => ['boolean'],
         ]);
+
+        $old = [
+            'global' => (bool) (NotificationSetting::query()->whereNull('module')->value('email_enabled') ?? true),
+            'modules' => NotificationSetting::query()->whereNotNull('module')->pluck('email_enabled', 'module')->map(fn ($enabled): bool => (bool) $enabled)->all(),
+        ];
 
         NotificationSetting::query()->updateOrCreate(
             ['module' => null],
@@ -201,6 +235,7 @@ class SettingsController extends Controller
         }
 
         Audit::log('settings.notifications.updated', [
+            'old' => $old,
             'global' => $request->boolean('global'),
             'modules' => $states,
         ]);

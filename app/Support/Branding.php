@@ -28,6 +28,23 @@ final class Branding
         return asset('branding/'.$path);
     }
 
+    public static function faviconUrl(): ?string
+    {
+        $path = Setting::get('branding.favicon_path');
+
+        return blank($path) ? null : asset('branding/'.$path);
+    }
+
+    public static function storeFavicon(UploadedFile $file): string
+    {
+        $png = (new ImageManager(new Driver))->decodePath($file->getPathname())->cover(128, 128)->encodeUsingFormat(Format::PNG);
+        $path = 'favicons/'.Str::uuid().'.png';
+
+        Storage::disk('branding')->put($path, $png->toString());
+
+        return $path;
+    }
+
     public static function storeLogo(UploadedFile $file): string
     {
         $image = (new ImageManager(new Driver))->decodePath($file->getPathname())->scaleDown(1024, 1024);

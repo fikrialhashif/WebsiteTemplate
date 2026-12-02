@@ -23,6 +23,7 @@ class SettingsController extends Controller
         return view('admin.settings.index', [
             'appName' => Branding::name(),
             'logoUrl' => Branding::logoUrl(),
+            'faviconUrl' => Branding::faviconUrl(),
         ]);
     }
 
@@ -193,6 +194,7 @@ class SettingsController extends Controller
         $validated = $request->validate([
             'app_name' => ['required', 'string', 'max:100'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'dimensions:max_width=4096,max_height=4096', 'max:2048'],
+            'favicon' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'dimensions:max_width=2048,max_height=2048', 'max:512'],
         ]);
 
         $oldLogo = Setting::get('branding.logo_path');
@@ -213,10 +215,23 @@ class SettingsController extends Controller
             Setting::set('branding.logo_path', null, 'branding');
         }
 
+        $oldFavicon = Setting::get('branding.favicon_path');
+
+        if ($request->hasFile('favicon')) {
+            Setting::set('branding.favicon_path', Branding::storeFavicon($request->file('favicon')), 'branding');
+        } elseif ($request->boolean('remove_favicon') && filled($oldFavicon)) {
+            Setting::set('branding.favicon_path', null, 'branding');
+        }
+
+        if (filled($oldFavicon) && Setting::get('branding.favicon_path') !== $oldFavicon) {
+            Storage::disk('branding')->delete($oldFavicon);
+        }
+
         Audit::log('settings.branding.updated', [
             'old' => ['app_name' => $oldName],
             'app_name' => $validated['app_name'],
             'logo_changed' => $request->hasFile('logo') || $request->boolean('remove_logo'),
+            'favicon_changed' => $request->hasFile('favicon') || $request->boolean('remove_favicon'),
         ]);
 
         return back()->with('status', __('Identitas sistem berhasil diperbarui.'));

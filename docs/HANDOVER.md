@@ -8,7 +8,7 @@ cara deploy dan operasi di [DEPLOY.md](DEPLOY.md). Dokumen ini tidak memuat pass
 | # | Brief | Di mana |
 |---|---|---|
 | 1 | RBAC | `app/Enums/Permission.php`, `Role`, middleware `permission:`, menu **Role** |
-| 2 | Design system | `resources/css/app.css` (token), `resources/views/components/ui/*`, `/styleguide` |
+| 2 | Design system | `resources/css/app.css` (token), `resources/views/components/ui/*`, `/styleguide` (login + `settings.view`) |
 | 3 | Tema + dark mode | **Pengaturan → Tema** (warna utama, sekunder, radius, mode terang/gelap/sistem), `App\Support\Theme` |
 | 4 | Email on/off (sistem atau modul) | **Pengaturan → Notifikasi**, `App\Support\NotificationGate`, modul di `config/notifications.php` |
 | 6 | Backup database penuh | menu **Backup database**, `db:backup`, `db:restore` (CLI) |
@@ -65,7 +65,6 @@ Lihat bagian 7 di PROJECT-PLAN.md. Yang paling sering terlupa:
   di hosting tanpa klien `mysql`.
 - **Teks Blade** ditulis langsung dalam bahasa Indonesia, belum lewat `__()`; tidak ada folder `lang`.
 - **Regenerate recovery code** belum ada (di luar brief); admin dapat mereset 2FA pengguna.
-- **`/styleguide`** dan menunya terbuka untuk semua pengguna (bahkan tanpa login). Sembunyikan/hapus bila tidak diinginkan.
 - **`MAIL_SENDMAIL_PATH`** ada di allowlist editor `.env` (menentukan binary transport sendmail). Dibatasi permission `env.update`
   dan 2FA di production; keputusan dibiarkan.
 - Unggahan hanya memakai input file biasa (komponen Dropzone belum dipakai); tabel `uploaded_files` tidak menyimpan pengunggah

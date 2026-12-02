@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -23,9 +24,23 @@ class DesignSystemTest extends TestCase
         $response->assertSee('$store.theme.set', false);
     }
 
+    public function test_styleguide_requires_login_and_settings_permission(): void
+    {
+        $this->get('/styleguide')->assertRedirect(route('login'));
+
+        $role = Role::query()->create(['slug' => 'plain', 'name' => 'Plain', 'permissions' => ['dashboard.view']]);
+        $plain = User::factory()->forRole($role)->create();
+
+        $this->actingAs($plain)->get('/styleguide')->assertForbidden();
+        $this->actingAs($plain)->get('/dashboard')->assertDontSee('data-menu-slug="styleguide"', false);
+    }
+
     public function test_styleguide_renders_reusable_components(): void
     {
-        $response = $this->get('/styleguide');
+        $role = Role::query()->create(['slug' => 'designer', 'name' => 'Designer', 'permissions' => ['dashboard.view', 'settings.view']]);
+        $designer = User::factory()->forRole($role)->create();
+
+        $response = $this->actingAs($designer)->get('/styleguide');
 
         $response->assertOk();
         $response->assertSee('btn btn-primary', false);

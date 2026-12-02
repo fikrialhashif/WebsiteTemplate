@@ -20,8 +20,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
 
-Route::get('/styleguide', fn () => view('styleguide'))->name('styleguide');
-
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
@@ -46,6 +44,9 @@ Route::post('/two-factor/disable', [TwoFactorController::class, 'disable'])
 
 Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    Route::view('/styleguide', 'styleguide')
+        ->middleware('permission:'.Permission::SettingsView->value)->name('styleguide');
 
     Route::get('/password/change', [ForcePasswordChangeController::class, 'show'])->name('password.change');
     Route::post('/password/change', [ForcePasswordChangeController::class, 'update'])->name('password.change.update');

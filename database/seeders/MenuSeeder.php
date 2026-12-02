@@ -30,7 +30,7 @@ class MenuSeeder extends Seeder
                 'sort_order' => 20,
                 'is_core' => false,
                 'is_visible' => true,
-                'permission' => null,
+                'permission' => 'settings.view',
             ],
             [
                 'slug' => 'users',

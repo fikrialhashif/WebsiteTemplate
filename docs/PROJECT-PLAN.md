@@ -291,7 +291,8 @@ Audit dilakukan karena Fase 0–7 dikerjakan agent yang laporannya tidak boleh d
 - [x] Dokumentasi deploy VPS & shared hosting: [`docs/DEPLOY.md`](DEPLOY.md) (paket tanpa `storage/app/keys/`, `.env`, `public/branding/`; direktori writable; scheduler/queue; checklist; darurat). README diganti, `.env.example` dilengkapi dengan tes pengaman.
 - [x] Handover: [`docs/HANDOVER.md`](HANDOVER.md).
 - [x] Aktivasi 2FA lewat UI (role wajib di Pengaturan + aktivasi sukarela di Dashboard), diverifikasi di browser dari awal sampai tantangan kode saat login.
-- [ ] **Terbuka:** keputusan mengenai `/styleguide`; uji dengan SMTP/Turnstile/database besar nyata.
+- [x] `/styleguide` dipertahankan sebagai acuan design system (brief 2) tetapi hanya untuk pengguna login dengan `settings.view`; menunya mengikuti permission yang sama.
+- [ ] **Terbuka:** uji dengan SMTP/Turnstile/database besar nyata.
 
 ## 7. Aturan yang Tidak Boleh Dilanggar
 

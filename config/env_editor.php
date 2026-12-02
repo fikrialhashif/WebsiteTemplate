@@ -61,6 +61,16 @@ return [
         'CACHE_STORE',
     ],
 
+    // Kunci opsional: bila dikosongkan di editor, barisnya dihapus (bukan ditulis sebagai KEY="").
+    'blank_removes' => [
+        'MAIL_URL',
+        'MAIL_SCHEME',
+        'MAIL_USERNAME',
+        'MAIL_EHLO_DOMAIN',
+        'MAIL_SENDMAIL_PATH',
+        'MAIL_LOG_CHANNEL',
+    ],
+
     'secret' => [
         'APP_KEY',
         'DB_PASSWORD',

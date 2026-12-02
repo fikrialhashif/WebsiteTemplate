@@ -83,6 +83,43 @@ class EnvEditorServiceTest extends TestCase
         $this->assertTrue($backup->fresh()->is_last_known_good);
     }
 
+    public function test_blank_optional_fields_are_not_written_as_empty_values(): void
+    {
+        $user = User::factory()->create();
+        $service = app(EnvEditorService::class);
+        $input = $service->values();
+        $input['APP_URL'] = 'https://baru.example.test';
+
+        $service->save($input, $this->serviceHash(), $user);
+
+        $written = file_get_contents($this->envPath);
+        // KEY="" membuat Laravel memakai string kosong, bukan null (mis. MAIL_URL="" merusak pengiriman email).
+        foreach (['MAIL_URL', 'MAIL_SCHEME', 'MAIL_EHLO_DOMAIN', 'MAIL_SENDMAIL_PATH', 'MAIL_LOG_CHANNEL'] as $key) {
+            $this->assertStringNotContainsString($key.'=', $written);
+        }
+        $this->assertStringContainsString('APP_URL=https://baru.example.test', $written);
+    }
+
+    public function test_blanking_an_existing_nullable_field_removes_the_line(): void
+    {
+        $this->writeEnv($this->envContent().'
+MAIL_SCHEME=smtps
+MAIL_URL=smtp://lama
+');
+        $user = User::factory()->create();
+        $service = app(EnvEditorService::class);
+        $input = $service->values();
+        $input['MAIL_SCHEME'] = '';
+        $input['MAIL_URL'] = '';
+
+        $result = $service->save($input, $this->serviceHash(), $user);
+
+        $written = file_get_contents($this->envPath);
+        $this->assertStringNotContainsString('MAIL_SCHEME', $written);
+        $this->assertStringNotContainsString('MAIL_URL', $written);
+        $this->assertEqualsCanonicalizing(['MAIL_SCHEME', 'MAIL_URL'], $result['changed_keys']);
+    }
+
     public function test_confirm_requires_same_user_and_is_a_separate_request_state(): void
     {
         $owner = User::factory()->create();

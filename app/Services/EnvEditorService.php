@@ -237,6 +237,20 @@ class EnvEditorService
                 continue;
             }
 
+            if ($value === '') {
+                // Kolom kosong untuk kunci yang belum ada tidak ditulis; untuk kunci opsional yang sudah ada,
+                // baris dihapus (KEY="" membuat Laravel memakai string kosong, bukan null).
+                if (! array_key_exists($key, $current)) {
+                    continue;
+                }
+
+                if (in_array($key, (array) config('env_editor.blank_removes', []), true)) {
+                    $changes[$key] = null;
+
+                    continue;
+                }
+            }
+
             $changes[$key] = $value;
         }
 

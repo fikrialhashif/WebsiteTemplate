@@ -4,7 +4,7 @@
             <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
         @endif
 
-        <x-ui.card title="Ubah kata sandi" description="Anda harus mengganti kata sandi sebelum melanjutkan.">
+        <x-ui.card title="Ubah kata sandi" :description="auth()->user()->must_change_password ? 'Anda harus mengganti kata sandi sebelum melanjutkan.' : 'Masukkan kata sandi saat ini, lalu kata sandi baru.'">
             <form method="POST" action="{{ route('password.change.update') }}" class="space-y-4">
                 @csrf
 

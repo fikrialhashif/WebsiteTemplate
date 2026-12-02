@@ -214,3 +214,68 @@
         @apply px-3 pt-4 pb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase;
     }
 }
+
+/* Tom Select mengikuti token tema (terang/gelap); sengaja di luar @layer agar menang atas CSS bawaan pustaka. */
+.ts-wrapper.input {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.ts-wrapper.input .ts-control,
+.ts-wrapper.input.single.input-active .ts-control {
+    min-height: 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--foreground);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+.ts-wrapper.input .ts-control > input,
+.ts-wrapper.input .ts-control .item {
+    color: var(--foreground);
+}
+
+.ts-wrapper.input .ts-control > input::placeholder {
+    color: var(--muted-foreground);
+}
+
+.ts-wrapper.input.focus .ts-control {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 30%, transparent);
+}
+
+.ts-wrapper.input.single .ts-control::after {
+    border-color: var(--muted-foreground) transparent transparent;
+}
+
+.ts-dropdown.single,
+.ts-dropdown.multi {
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--foreground);
+    box-shadow: 0 10px 24px rgb(0 0 0 / 0.18);
+}
+
+.ts-dropdown .option,
+.ts-dropdown .no-results,
+.ts-dropdown .create {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+.ts-dropdown .active {
+    background: var(--muted);
+    color: var(--foreground);
+}
+
+input[type='color'].input {
+    height: 2.5rem;
+    padding: 0.25rem;
+    cursor: pointer;
+}

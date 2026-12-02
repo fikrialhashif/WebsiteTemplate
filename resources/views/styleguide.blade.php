@@ -7,20 +7,20 @@
             </p>
         </div>
 
-        <x-ui.card title="Button">
+        <x-ui.card title="Tombol">
             <div class="flex flex-wrap items-center gap-3">
-                <x-ui.button>Primary</x-ui.button>
-                <x-ui.button variant="secondary">Secondary</x-ui.button>
-                <x-ui.button variant="outline">Outline</x-ui.button>
-                <x-ui.button variant="ghost">Ghost</x-ui.button>
-                <x-ui.button variant="danger">Danger</x-ui.button>
-                <x-ui.button disabled>Disabled</x-ui.button>
-                <x-ui.button size="sm">Small</x-ui.button>
+                <x-ui.button>Utama</x-ui.button>
+                <x-ui.button variant="secondary">Sekunder</x-ui.button>
+                <x-ui.button variant="outline">Garis tepi</x-ui.button>
+                <x-ui.button variant="ghost">Polos</x-ui.button>
+                <x-ui.button variant="danger">Bahaya</x-ui.button>
+                <x-ui.button disabled>Nonaktif</x-ui.button>
+                <x-ui.button size="sm">Kecil</x-ui.button>
             </div>
         </x-ui.card>
 
         <div class="grid gap-6 lg:grid-cols-2">
-            <x-ui.card title="Form">
+            <x-ui.card title="Formulir">
                 <div class="space-y-4">
                     <x-ui.input name="name" label="Nama lengkap" placeholder="Masukkan nama" />
                     <x-ui.input name="email" type="email" label="Email" placeholder="nama@contoh.com" />
@@ -37,7 +37,7 @@
                 </div>
             </x-ui.card>
 
-            <x-ui.card title="Alert & badge">
+            <x-ui.card title="Peringatan & lencana">
                 <div class="space-y-3">
                     <x-ui.alert variant="info">Informasi umum untuk pengguna.</x-ui.alert>
                     <x-ui.alert variant="success">Data berhasil disimpan.</x-ui.alert>

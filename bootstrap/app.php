@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsurePermission;
+use App\Http\Middleware\EnsureUserActive;
 use App\Http\Middleware\MaintenanceMode;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [MaintenanceMode::class]);
+        $middleware->web(append: [EnsureUserActive::class, MaintenanceMode::class]);
         $middleware->redirectGuestsTo(fn (Request $request) => $request->session()->has('login.two_factor_user_id')
             ? route('two-factor.setup')
             : route('login'));

@@ -22,25 +22,12 @@
                 <div>
                     <p class="label">Logo saat ini</p>
 
-                    <div class="mt-2 flex items-center gap-4">
-                        @if ($logoUrl)
-                            <img src="{{ $logoUrl }}" alt="Logo {{ $appName }}"
-                                class="size-16 rounded-xl border border-border bg-surface object-cover">
-                        @else
-                            <div class="grid size-16 place-items-center rounded-xl bg-muted text-muted-foreground">
-                                <x-heroicon-o-cube class="size-8" />
-                            </div>
-                        @endif
-
-                        <div class="min-w-0 flex-1">
-                            <input type="file" name="logo" accept=".jpg,.jpeg,.png,.webp"
-                                class="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-2 file:text-sm file:font-medium file:text-foreground hover:file:bg-border"
-                                @disabled(! $canEdit)>
-                            <p class="mt-1 text-xs text-muted-foreground">PNG, JPG, atau WEBP. Maksimal 2 MB.</p>
-                            @error('logo')
-                                <p class="mt-1 text-sm text-danger">{{ $message }}</p>
-                            @enderror
-                        </div>
+                    <div class="mt-2">
+                        <x-ui.file name="logo" accept=".jpg,.jpeg,.png,.webp" preview :current="$logoUrl" :disabled="! $canEdit" />
+                        <p class="mt-2 text-xs text-muted-foreground">PNG, JPG, atau WEBP. Maksimal 2 MB.</p>
+                        @error('logo')
+                            <p class="mt-1 text-sm text-danger">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     @if ($logoUrl)
@@ -55,19 +42,12 @@
                 <div>
                     <p class="label">Favicon (ikon tab peramban)</p>
 
-                    <div class="mt-2 flex items-center gap-4">
-                        <img src="{{ $faviconUrl ?? asset('pwa/icon-192.png') }}" alt="Favicon"
-                            class="size-10 rounded-lg border border-border bg-surface object-cover">
-
-                        <div class="min-w-0 flex-1">
-                            <input type="file" name="favicon" accept=".jpg,.jpeg,.png,.webp"
-                                class="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-2 file:text-sm file:font-medium file:text-foreground hover:file:bg-border"
-                                @disabled(! $canEdit)>
-                            <p class="mt-1 text-xs text-muted-foreground">Gambar persegi PNG, JPG, atau WEBP, maksimal 512 KB. Dipangkas otomatis menjadi 128×128 px. Perubahan mungkin baru terlihat setelah peramban dimuat ulang.</p>
-                            @error('favicon')
-                                <p class="mt-1 text-sm text-danger">{{ $message }}</p>
-                            @enderror
-                        </div>
+                    <div class="mt-2">
+                        <x-ui.file name="favicon" accept=".jpg,.jpeg,.png,.webp" preview :current="$faviconUrl ?? asset('pwa/icon-192.png')" :disabled="! $canEdit" />
+                        <p class="mt-2 text-xs text-muted-foreground">Gambar persegi PNG, JPG, atau WEBP, maksimal 512 KB. Dipangkas otomatis menjadi 128×128 px. Perubahan mungkin baru terlihat setelah peramban dimuat ulang.</p>
+                        @error('favicon')
+                            <p class="mt-1 text-sm text-danger">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     @if ($faviconUrl)

@@ -18,8 +18,7 @@
             <x-ui.card title="Unggah berkas" description="Maksimal {{ number_format(config('uploads.max_kb') / 1024, 0) }} MB per berkas.">
                 <form method="POST" action="{{ route('admin.files.store') }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3">
                     @csrf
-                    <input type="file" name="file" required
-                        class="block min-w-0 flex-1 text-sm text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-2 file:text-sm file:font-medium file:text-foreground hover:file:bg-border">
+                    <div class="min-w-0 flex-1"><x-ui.file name="file" required /></div>
                     <x-ui.button type="submit">Unggah</x-ui.button>
                 </form>
                 @error('file')
@@ -56,7 +55,7 @@
                                             <x-ui.button variant="outline" size="sm" :href="route('admin.files.download', $file)">Unduh</x-ui.button>
                                         @endif
                                         @if ($canDelete)
-                                            <form method="POST" action="{{ route('admin.files.destroy', $file) }}" onsubmit="return confirm('Hapus berkas ini?')">
+                                            <form method="POST" action="{{ route('admin.files.destroy', $file) }}" data-confirm="Hapus berkas ini? Tindakan ini tidak dapat dibatalkan.">
                                                 @csrf
                                                 @method('DELETE')
                                                 <x-ui.button type="submit" variant="outline" size="sm">Hapus</x-ui.button>

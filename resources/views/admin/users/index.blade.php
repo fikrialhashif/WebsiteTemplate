@@ -62,7 +62,7 @@
 
                                         @if (auth()->user()->can(\App\Enums\Permission::UsersDelete->value) && ! auth()->user()->is($user))
                                             <form method="POST" action="{{ route('admin.users.destroy', $user) }}"
-                                                onsubmit="return confirm('Hapus pengguna ini?')">
+                                                data-confirm="Hapus pengguna ini? Tindakan ini tidak dapat dibatalkan.">
                                                 @csrf
                                                 @method('DELETE')
                                                 <x-ui.button type="submit" variant="danger" size="sm">Hapus</x-ui.button>

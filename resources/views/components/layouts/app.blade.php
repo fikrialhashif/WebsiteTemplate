@@ -188,6 +188,27 @@
             </footer>
         </div>
     </div>
+    <div x-data x-show="$store.confirm.open" x-cloak @keydown.escape.window="$store.confirm.open = false"
+        class="fixed inset-0 z-50 grid place-items-center px-4" role="alertdialog" aria-modal="true" aria-label="Konfirmasi">
+        <div class="absolute inset-0 bg-foreground/40" @click="$store.confirm.open = false" x-show="$store.confirm.open" x-transition.opacity.duration.150ms></div>
+        <div class="relative w-full max-w-sm rounded-xl border border-border bg-surface p-6 shadow-xl" x-show="$store.confirm.open"
+            x-transition:enter="transition duration-150 ease-out" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100">
+            <div class="flex items-start gap-3">
+                <div class="grid size-10 shrink-0 place-items-center rounded-full bg-danger/10 text-danger">
+                    <x-heroicon-o-exclamation-triangle class="size-5" />
+                </div>
+                <div>
+                    <h3 class="text-base font-semibold">Konfirmasi tindakan</h3>
+                    <p class="mt-1 text-sm text-muted-foreground" x-text="$store.confirm.message"></p>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-2">
+                <button type="button" class="btn btn-outline" @click="$store.confirm.open = false">Batal</button>
+                <button type="button" class="btn btn-danger" @click="$store.confirm.accept()">Ya, lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
     @if ($paletteItems->isNotEmpty())
         <div x-show="palette" x-cloak x-effect="if (palette) { query = ''; active = 0; $nextTick(() => $refs.paletteInput.focus()) }"
             @keydown.escape.window="palette = false" class="fixed inset-0 z-50 grid place-items-start justify-center px-4 pt-[15vh]"

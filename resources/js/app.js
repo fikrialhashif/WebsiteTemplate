@@ -49,6 +49,56 @@ Alpine.store('theme', {
     },
 });
 
+// Dialog konfirmasi: form ber-atribut data-confirm tampil dialog sistem, bukan confirm() bawaan peramban.
+Alpine.store('confirm', {
+    open: false,
+    message: '',
+    form: null,
+
+    ask(form) {
+        this.message = form.dataset.confirm;
+        this.form = form;
+        this.open = true;
+    },
+
+    accept() {
+        const form = this.form;
+        this.open = false;
+        this.form = null;
+        form?.removeAttribute('data-confirm');
+        form?.requestSubmit();
+    },
+});
+
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+
+    if (form instanceof HTMLFormElement && form.dataset.confirm) {
+        event.preventDefault();
+        Alpine.store('confirm').ask(form);
+    }
+});
+
+// Cegah kirim ganda: tombol kirim dikunci sebentar. Form unduhan dilewati agar tombol tidak macet.
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+
+    if (event.defaultPrevented || !(form instanceof HTMLFormElement) || form.action.includes('/download')) {
+        return;
+    }
+
+    form.querySelectorAll('button[type="submit"]').forEach((button) => {
+        setTimeout(() => {
+            button.disabled = true;
+            button.classList.add('opacity-60');
+        }, 0);
+        setTimeout(() => {
+            button.disabled = false;
+            button.classList.remove('opacity-60');
+        }, 8000);
+    });
+});
+
 const loaders = {
     chart: () => import('./ui/chart'),
     'date-picker': () => import('./ui/date-picker'),

@@ -6,6 +6,9 @@ return [
 
     'directory' => 'uploads',
 
+    // Batas ukuran unggahan lewat halaman Berkas (KB); PHP upload_max_filesize tetap berlaku.
+    'max_kb' => 10240,
+
     'keys_path' => storage_path('app/keys/uploads'),
 
     'active_key_setting' => 'uploads.active_key_id',

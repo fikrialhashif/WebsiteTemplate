@@ -88,6 +88,17 @@ class MenuSeeder extends Seeder
                 'permission' => 'backups.view',
             ],
             [
+                'slug' => 'files',
+                'label' => 'Berkas',
+                'route' => 'admin.files.index',
+                'icon' => 'heroicon-o-folder',
+                'group_name' => 'Administrasi',
+                'sort_order' => 68,
+                'is_core' => false,
+                'is_visible' => true,
+                'permission' => 'files.view',
+            ],
+            [
                 'slug' => 'env-editor',
                 'label' => 'Environment',
                 'route' => 'admin.env.index',

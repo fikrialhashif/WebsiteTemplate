@@ -247,7 +247,7 @@ Seluruh kriteria wajib mengacu **kata per kata** ke brief asli: [`docs/BRIEF.md`
 - [x] AES-256-GCM + AAD per chunk, HMAC integritas.
 - [x] Key management + `uploads:rotate-key`.
 - [x] Tes Fase 5: reorder & truncation harus gagal, nama file terenkripsi di DB.
-- [x] Fondasi layanan selesai; halaman UI upload belum dibuat.
+- [x] Fondasi layanan selesai. Contoh pemakaian: halaman **Berkas** (`admin/files`, menu `files`) untuk unggah, daftar, unduh (dekripsi ke file sementara lalu dihapus setelah dikirim, `nosniff`), dan hapus; permission `files.view|upload|download|delete` (admin default: lihat, unggah, unduh); batas `uploads.max_kb` (10 MB). Gagal verifikasi (GCM/HMAC) tidak pernah menyajikan berkas.
 - [x] Validasi: **102 tes lulus (463 assertion)**, Pint lulus, `npm run build` lulus (app JS 117,24 KB / 42,61 KB gzip, app CSS 76,43 KB / 13,91 KB gzip; warning chunk chart lama).
 
 ### Fase 6 — Backup database
@@ -275,6 +275,7 @@ Seluruh kriteria wajib mengacu **kata per kata** ke brief asli: [`docs/BRIEF.md`
 
 Audit dilakukan karena Fase 0–7 dikerjakan agent yang laporannya tidak boleh dipercaya begitu saja. Tag fase lama tidak dipindahkan.
 
+- **Bug saat membangun halaman Berkas:** `Number::fileSize` memerlukan ekstensi `intl` (tidak ada di PHP lokal dan tidak dijamin di hosting) sehingga halaman Backup error 500 begitu ada backup sukses; diganti `App\Support\Format::bytes()`.
 - **Bug/keamanan diperbaiki (dengan tes):** recovery code 2FA hilang saat setup dimuat ulang; verifikasi 2FA tanpa secret; penghitung percobaan 2FA tidak atomik; pesan/waktu login membocorkan email terdaftar; `two-factor/disable` lolos maintenance; hapus/ubah massal activity log; redirect loop pengguna login yang wajib setup 2FA; akun nonaktif tetap memakai sesi lama (`EnsureUserActive`); `env()` di luar config pada checklist; penulisan `.env` tidak atomik (kini lock file + rename, fallback tulis di tempat bila direktori tidak writable).
 - **Kualitas:** dashboard memakai data nyata dari `DashboardController`; `Setting::get` satu query per request (cache dibuang saat simpan dan sebelum tiap job queue); menu core selalu tampil; satu aturan password (`Password::defaults()`); route/Blade memakai enum `Permission`; tes enkripsi memeriksa alasan kegagalan; tes bergantung urutan/waktu diperbaiki (`RefreshDatabase`, `freezeTime`).
 - **Keputusan disetujui:** password berubah mencabut sesi lain; halaman Sesi menampilkan sesi semua pengguna dengan gagal login per akun; rollback `.env` di production wajib 2FA; `2fa.enabled` dicatat; skala warna tema tidak lagi disimpan (dihitung saat render); log `settings.*.updated` menyimpan nilai lama di `old`.

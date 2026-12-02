@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\UploadedFileController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\ForcePasswordChangeController;
 use App\Http\Controllers\Auth\LoginController;
@@ -122,6 +123,15 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
             ->middleware('permission:'.Permission::ChecklistManage->value)->name('checklist.manual');
         Route::get('checklist/pdf', [ChecklistController::class, 'pdf'])
             ->middleware('permission:'.Permission::ChecklistView->value)->name('checklist.pdf');
+
+        Route::get('files', [UploadedFileController::class, 'index'])
+            ->middleware('permission:'.Permission::FilesView->value)->name('files.index');
+        Route::post('files', [UploadedFileController::class, 'store'])
+            ->middleware('permission:'.Permission::FilesUpload->value)->name('files.store');
+        Route::get('files/{file}/download', [UploadedFileController::class, 'download'])
+            ->middleware('permission:'.Permission::FilesDownload->value)->name('files.download');
+        Route::delete('files/{file}', [UploadedFileController::class, 'destroy'])
+            ->middleware('permission:'.Permission::FilesDelete->value)->name('files.destroy');
 
         Route::get('menus', [MenuController::class, 'index'])
             ->middleware('permission:'.Permission::SettingsView->value)->name('menus.index');

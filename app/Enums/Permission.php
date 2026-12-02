@@ -23,6 +23,10 @@ enum Permission: string
     case EnvRestore = 'env.restore';
     case ChecklistView = 'checklist.view';
     case ChecklistManage = 'checklist.manage';
+    case FilesView = 'files.view';
+    case FilesUpload = 'files.upload';
+    case FilesDownload = 'files.download';
+    case FilesDelete = 'files.delete';
 
     public function label(): string
     {
@@ -46,6 +50,10 @@ enum Permission: string
             self::EnvRestore => 'Restore konfigurasi environment',
             self::ChecklistView => 'Lihat go-live checklist',
             self::ChecklistManage => 'Kelola item manual go-live checklist',
+            self::FilesView => 'Lihat berkas',
+            self::FilesUpload => 'Unggah berkas',
+            self::FilesDownload => 'Unduh berkas',
+            self::FilesDelete => 'Hapus berkas',
         };
     }
 

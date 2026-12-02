@@ -8,7 +8,7 @@
             <div>
                 <h2 class="text-xl font-semibold tracking-tight">Menu navigasi</h2>
                 <p class="mt-1 text-sm text-muted-foreground">
-                    Urutkan menu sidebar dengan tombol panah. Menu inti tetap tampil dan tidak dapat disembunyikan.
+                    Urutkan menu sidebar dengan tombol panah. Urutan hanya berpindah di dalam grupnya (mis. Pengguna, Peran, dan Berkas di grup Data Master). Menu inti tetap tampil dan tidak dapat disembunyikan.
                 </p>
             </div>
 
@@ -33,7 +33,12 @@
                     </thead>
                     <tbody class="divide-y divide-border">
                         @foreach ($menus as $menu)
-                            <tr class="{{ $menu->is_visible ? '' : 'opacity-60' }}">
+                            @php
+                                $groupMenus = $menus->where('group_name', $menu->group_name)->values();
+                                $isFirst = $groupMenus->first()->is($menu);
+                                $isLast = $groupMenus->last()->is($menu);
+                            @endphp
+                            <tr id="menu-{{ $menu->slug }}" class="{{ $menu->is_visible ? '' : 'opacity-60' }}">
                                 <td class="px-6 py-4 font-mono text-xs text-muted-foreground tabular-nums">{{ $menu->sort_order }}</td>
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-2">
@@ -60,9 +65,12 @@
                                     <div class="flex items-center justify-end gap-1">
                                         @if ($canEdit)
                                             @foreach (['up' => ['Naik', 'heroicon-o-arrow-up'], 'down' => ['Turun', 'heroicon-o-arrow-down']] as $direction => [$text, $icon])
+                                                @php($edge = $direction === 'up' ? $isFirst : $isLast)
                                                 <form method="POST" action="{{ route('admin.menus.move', [$menu, $direction]) }}">
                                                     @csrf
-                                                    <button type="submit" class="btn btn-ghost btn-sm px-2" title="{{ $text }}" aria-label="{{ $text }}: {{ $menu->label }}">
+                                                    <button type="submit" class="btn btn-ghost btn-sm px-2" @disabled($edge) @if ($edge) data-edge="true" @endif
+                                                        title="{{ $edge ? 'Sudah paling '.($direction === 'up' ? 'atas' : 'bawah').' di grup '.$menu->group_name : $text }}"
+                                                        aria-label="{{ $text }}: {{ $menu->label }}">
                                                         <x-dynamic-component :component="$icon" class="size-4" />
                                                     </button>
                                                 </form>

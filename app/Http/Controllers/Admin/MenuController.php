@@ -46,8 +46,9 @@ class MenuController extends Controller
         $target = $direction === 'up' ? $index - 1 : $index + 1;
 
         if ($index === false || ! $siblings->has($target)) {
-            return back()->with('status', __('Menu sudah berada di urutan paling :direction.', [
+            return $this->backTo($menu)->with('status', __('Menu sudah berada di urutan paling :direction dalam grup :group. Urutan hanya berpindah di dalam grupnya.', [
                 'direction' => $direction === 'up' ? 'atas' : 'bawah',
+                'group' => $menu->group_name,
             ]));
         }
 
@@ -64,7 +65,7 @@ class MenuController extends Controller
             'direction' => $direction,
         ]);
 
-        return back()->with('status', __('Urutan menu diperbarui.'));
+        return $this->backTo($menu)->with('status', __('Urutan menu diperbarui.'));
     }
 
     public function toggle(Menu $menu): RedirectResponse
@@ -82,6 +83,12 @@ class MenuController extends Controller
             'is_visible' => $menu->is_visible,
         ]);
 
-        return back()->with('status', __('Visibilitas menu diperbarui.'));
+        return $this->backTo($menu)->with('status', __('Visibilitas menu diperbarui.'));
+    }
+
+    /** Kembali ke daftar tepat di baris menu yang diubah, supaya perpindahannya terlihat. */
+    private function backTo(Menu $menu): RedirectResponse
+    {
+        return redirect()->to(route('admin.menus.index').'#menu-'.$menu->slug);
     }
 }

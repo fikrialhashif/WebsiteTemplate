@@ -135,4 +135,26 @@ class MenuTest extends TestCase
         $menu->forceFill(['permission' => null])->save();
         $this->assertTrue($menu->fresh()->isVisibleFor(null));
     }
+
+    public function test_moving_a_menu_returns_to_its_row_on_the_list(): void
+    {
+        $admin = $this->superAdmin();
+        $roles = Menu::query()->where('slug', 'roles')->firstOrFail();
+
+        $this->actingAs($admin)->post(route('admin.menus.move', [$roles, 'up']))
+            ->assertRedirect(route('admin.menus.index').'#menu-roles');
+    }
+
+    public function test_arrows_are_disabled_at_the_edges_of_each_group(): void
+    {
+        $admin = $this->superAdmin();
+        $groups = Menu::query()->pluck('group_name')->unique()->count();
+
+        $html = $this->actingAs($admin)->get(route('admin.menus.index'))->assertOk()->getContent();
+
+        // Tiap grup punya satu menu paling atas (Naik nonaktif) dan satu paling bawah (Turun nonaktif).
+        $this->assertSame($groups * 2, substr_count($html, 'data-edge="true"'));
+        $this->assertStringContainsString('id="menu-roles"', $html);
+        $this->assertStringContainsString('Urutan hanya berpindah di dalam grupnya', $html);
+    }
 }

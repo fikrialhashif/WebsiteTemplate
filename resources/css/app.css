@@ -393,3 +393,15 @@ kbd {
     background: color-mix(in oklab, var(--muted) 70%, var(--surface));
     white-space: nowrap;
 }
+
+/* Baris yang baru diubah (lewat #anchor) berkedip singkat agar mudah ditemukan. */
+@keyframes row-flash {
+    from {
+        background-color: color-mix(in oklab, var(--primary) 18%, transparent);
+    }
+}
+
+tr:target {
+    animation: row-flash 1.6s ease-out;
+    scroll-margin-top: 5rem;
+}

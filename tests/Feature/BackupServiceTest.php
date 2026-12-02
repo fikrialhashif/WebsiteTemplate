@@ -66,6 +66,37 @@ class BackupServiceTest extends TestCase
         $this->assertSame($backup->id, $activity->properties['backup_id']);
     }
 
+    public function test_backup_without_key_in_production_fails_and_does_not_create_key(): void
+    {
+        $this->app['env'] = 'production';
+        $this->mock(DatabaseDumper::class)
+            ->shouldReceive('dump')
+            ->once()
+            ->andReturn([
+                'method' => 'php',
+                'database_name' => DB::connection()->getDatabaseName(),
+                'database_version' => '8.4.3',
+                'migration_version' => null,
+            ]);
+
+        try {
+            app(BackupService::class)->create('manual');
+            $this->fail('Backup tanpa kunci di production seharusnya gagal.');
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString('backup:generate-key', $exception->getMessage());
+        } finally {
+            $this->app['env'] = 'testing';
+        }
+
+        $backup = Backup::query()->firstOrFail();
+
+        $this->assertSame('failed', $backup->status);
+        $this->assertStringContainsString('backup:generate-key', (string) $backup->error);
+        $this->assertFileDoesNotExist((string) config('backup.key_path'));
+        $this->assertFalse(Storage::disk('backups')->exists($backup->filename));
+        $this->assertSame([], Storage::disk('backups')->files('.tmp'));
+    }
+
     public function test_failed_dump_marks_backup_failed_and_removes_partial_files(): void
     {
         $this->mock(DatabaseDumper::class)

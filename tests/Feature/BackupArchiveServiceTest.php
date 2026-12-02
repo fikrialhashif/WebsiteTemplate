@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Services\BackupArchiveService;
 use App\Services\BackupKeyManager;
 use App\Services\BackupMetadataService;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -50,6 +51,74 @@ class BackupArchiveServiceTest extends TestCase
         $this->assertSame($fingerprint, $keys->fingerprint());
         $this->assertSame($keyId, $keys->keyId());
         $this->assertFileExists($keys->path());
+    }
+
+    public function test_generate_key_command_creates_key_and_only_shows_fingerprint(): void
+    {
+        $this->assertSame(0, Artisan::call('backup:generate-key'));
+
+        $keys = app(BackupKeyManager::class);
+        $key = file_get_contents($keys->path());
+        $output = Artisan::output();
+
+        $this->assertIsString($key);
+        $this->assertSame(32, strlen($key));
+        $this->assertStringContainsString('Fingerprint: '.$keys->fingerprint(), $output);
+        $this->assertStringNotContainsString($key, $output);
+    }
+
+    public function test_generate_key_command_does_not_overwrite_existing_key(): void
+    {
+        $keys = app(BackupKeyManager::class);
+        $keys->create();
+        $before = file_get_contents($keys->path());
+
+        $this->assertSame(0, Artisan::call('backup:generate-key'));
+
+        $this->assertSame($before, file_get_contents($keys->path()));
+        $this->assertStringContainsString('sudah ada dan tidak ditimpa', Artisan::output());
+    }
+
+    public function test_missing_key_outside_local_and_testing_fails_without_creating_key(): void
+    {
+        $this->app['env'] = 'production';
+        $keys = app(BackupKeyManager::class);
+
+        try {
+            $keys->key();
+            $this->fail('Kunci yang hilang di production seharusnya gagal.');
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString('backup:generate-key', $exception->getMessage());
+        }
+
+        $this->assertFileDoesNotExist($keys->path());
+    }
+
+    public function test_archive_extract_without_key_outside_local_and_testing_fails_clearly(): void
+    {
+        $sqlPath = $this->directory.DIRECTORY_SEPARATOR.'dump.sql';
+        file_put_contents($sqlPath, 'SELECT 1;');
+        $archivePath = Storage::disk('backups')->path('backup.sql.gz.enc');
+        $metadata = app(BackupArchiveService::class)->create($sqlPath, $archivePath);
+        $keyPath = (string) config('backup.key_path');
+
+        File::delete($keyPath);
+        $this->app['env'] = 'production';
+
+        try {
+            app(BackupArchiveService::class)->extract(
+                $archivePath,
+                $this->directory.DIRECTORY_SEPARATOR.'restored.sql',
+                $metadata['key_id'],
+                $metadata['content_hmac'],
+            );
+            $this->fail('Restore tanpa kunci di production seharusnya gagal.');
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString('backup:generate-key', $exception->getMessage());
+        }
+
+        $this->assertFileDoesNotExist($keyPath);
+        $this->assertFileDoesNotExist($this->directory.DIRECTORY_SEPARATOR.'restored.sql');
     }
 
     public function test_archive_round_trip_gzip_and_encrypts_sql(): void

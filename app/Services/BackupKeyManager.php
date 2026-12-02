@@ -9,6 +9,12 @@ class BackupKeyManager
     public function key(): string
     {
         if (! is_file($this->path())) {
+            if (! app()->environment(['local', 'testing'])) {
+                throw new RuntimeException(
+                    'Kunci backup belum dibuat. Jalankan php artisan backup:generate-key di environment ini.',
+                );
+            }
+
             $this->create();
         }
 

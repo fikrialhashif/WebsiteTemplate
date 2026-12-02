@@ -34,6 +34,8 @@ Seluruh kriteria wajib mengacu **kata per kata** ke brief asli: [`docs/BRIEF.md`
 ### 3.3 Target deployment
 
 - **VPS** dan **shared hosting**. Fitur backup mendeteksi ketersediaan `mysqldump`; jika tidak ada, memakai dumper PHP per-batch. Restore DB hanya lewat CLI agar kompatibel dengan shared hosting.
+- **Setelah deploy, buat kunci backup di server** dengan `php artisan backup:generate-key`. Perintah hanya menampilkan fingerprint, tidak pernah menampilkan atau menyalin isi kunci. Jangan menyalin `storage/app/keys/backup.key` dari lokal.
+- Pada Fase 7, kunci backup `.env` dibuat dengan `php artisan env-key:generate` dengan pola yang sama. Backup dan restore gagal dengan pesan yang meminta perintah tersebut bila kunci belum ada di staging/production.
 
 ### 3.4 RBAC (brief 1)
 
@@ -244,6 +246,7 @@ Memeriksa minimal: PHP ≥ 8.3, `APP_KEY` bukan default, file kunci ada dan bera
 - [x] `BackupService` kustom + `DatabaseDumper` (`mysqldump` + fallback PHP per-batch), archive gzip terenkripsi key file terpisah, metadata sidecar, dan `db:backup:sync`.
 - [x] Jadwal harian 02:00 Asia/Jakarta, backup manual via queue, UI daftar/status/unduh dengan password ulang, retensi (min. 3 sukses, 7 hari, pre-restore 30 hari), restore CLI `db:restore` + backup pre-restore.
 - [x] Tes Fase 6: dump → archive → restore (PHP/PDO dan mysqldump/mysql), retensi, sync, UI/permission/download, peringatan backup stale, dan seeder.
+- [x] Kunci backup wajib dibuat eksplisit di staging/production lewat `backup:generate-key`; kunci tidak dibuat otomatis di luar `local`/`testing`, dan backup/restore tanpa kunci gagal dengan pesan jelas.
 - [x] Validasi: **138 tes lulus (649 assertion)**, Pint lulus, `npm run build` lulus (app JS 117,24 KB / 42,61 KB gzip, app CSS 76,86 KB / 13,99 KB gzip; warning chunk chart lama 991,87 KB / 297,75 KB gzip).
 
 ### Fase 7 — `.env` editor & go-live

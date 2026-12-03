@@ -42,6 +42,17 @@ class CaptchaTest extends TestCase
         return ['email' => $user->email, 'password' => 'password', 'captcha' => $captcha];
     }
 
+    public function test_captcha_field_forces_uppercase_input(): void
+    {
+        Setting::set('security.captcha_enabled', true, 'security', 'boolean');
+
+        $html = $this->get('/login')->assertOk()->getContent();
+        preg_match('/<input[^>]*name="captcha"[^>]*>/', $html, $input);
+
+        $this->assertStringContainsString('uppercase', $input[0]);
+        $this->assertStringContainsString('this.value = this.value.toUpperCase()', $input[0]);
+    }
+
     public function test_login_card_contains_the_captcha_when_enabled_and_no_extra_page(): void
     {
         $this->get('/login')->assertOk()->assertDontSee('name="captcha"', false);

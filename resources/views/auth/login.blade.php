@@ -35,6 +35,7 @@
                     </div>
 
                     <x-ui.input name="captcha" label="Kode pada gambar" autocomplete="off" autocapitalize="characters"
+                        class="uppercase" oninput="this.value = this.value.toUpperCase()"
                         maxlength="10" required placeholder="Ketik huruf dan angka di gambar" />
                 </div>
             @endif

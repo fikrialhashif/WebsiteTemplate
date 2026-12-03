@@ -36,6 +36,20 @@ class DesignTokenTest extends TestCase
         }
     }
 
+    public function test_light_theme_page_background_is_visibly_distinct_from_cards(): void
+    {
+        $css = file_get_contents(resource_path('css/app.css'));
+        $light = fn (string $token): float => (function () use ($css, $token): float {
+            // Token pertama (blok :root) = tema terang.
+            preg_match('/--'.$token.': oklch\(([\d.]+)/', $css, $m);
+
+            return (float) $m[1];
+        })();
+
+        $this->assertGreaterThanOrEqual(0.04, $light('surface') - $light('background'), 'Latar halaman terang terlalu mirip dengan kartu.');
+        $this->assertGreaterThanOrEqual(0.015, $light('background') - $light('muted'), 'Muted harus berbeda dari latar halaman.');
+    }
+
     public function test_app_css_defines_the_theme_tokens(): void
     {
         $css = file_get_contents(resource_path('css/app.css'));

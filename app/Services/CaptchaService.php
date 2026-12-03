@@ -75,50 +75,31 @@ class CaptchaService
     public function image(string $code): string
     {
         $canvas = imagecreatetruecolor(self::WIDTH, self::HEIGHT);
-        imagefill($canvas, 0, 0, imagecolorallocate($canvas, random_int(235, 250), random_int(235, 250), random_int(235, 250)));
+        imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
 
-        $length = strlen($code);
-        $slot = (int) (self::WIDTH / ($length + 1));
+        // Garis dan titik gambar lebih dulu dan sangat pucat, agar huruf di atasnya tetap jelas.
+        for ($i = 0; $i < 3; $i++) {
+            imageline($canvas, random_int(0, self::WIDTH), random_int(0, self::HEIGHT), random_int(0, self::WIDTH), random_int(0, self::HEIGHT),
+                imagecolorallocate($canvas, random_int(205, 225), random_int(205, 225), random_int(205, 225)));
+        }
+
+        for ($i = 0; $i < 40; $i++) {
+            imagesetpixel($canvas, random_int(0, self::WIDTH - 1), random_int(0, self::HEIGHT - 1), imagecolorallocate($canvas, 210, 210, 215));
+        }
+
+        // Huruf tebal berukuran besar dengan warna gelap pekat dan kemiringan kecil.
+        $font = resource_path('fonts/DejaVuSans-Bold.ttf');
+        $slot = self::WIDTH / (strlen($code) + 0.5);
 
         foreach (str_split($code) as $index => $character) {
-            $glyph = imagecreatetruecolor(16, 20);
-            $background = imagecolorallocate($glyph, 255, 255, 255);
-            imagefill($glyph, 0, 0, $background);
-            imagestring($glyph, 5, 3, 2, $character, imagecolorallocate($glyph, random_int(10, 70), random_int(10, 70), random_int(10, 70)));
+            $color = imagecolorallocate($canvas, random_int(10, 60), random_int(10, 60), random_int(10, 80));
+            $x = (int) ($slot * ($index + 0.4)) + random_int(-2, 2);
 
-            // Besarkan dan miringkan tiap huruf agar tidak seragam.
-            $scaled = imagecreatetruecolor(48, 60);
-            imagecopyresampled($scaled, $glyph, 0, 0, 0, 0, 48, 60, 16, 20);
-            $rotated = imagerotate($scaled, random_int(-9, 9), imagecolorallocate($scaled, 255, 255, 255));
-            $width = imagesx($rotated);
-            $height = imagesy($rotated);
-
-            imagecopymerge(
-                $canvas,
-                $rotated,
-                (int) ($slot * ($index + 0.5)) + random_int(-3, 3),
-                random_int(-4, 2),
-                0,
-                0,
-                $width,
-                $height,
-                100,
-            );
-        }
-
-        for ($i = 0; $i < 4; $i++) {
-            imageline(
-                $canvas,
-                random_int(0, self::WIDTH),
-                random_int(0, self::HEIGHT),
-                random_int(0, self::WIDTH),
-                random_int(0, self::HEIGHT),
-                imagecolorallocate($canvas, random_int(170, 215), random_int(170, 215), random_int(170, 215)),
-            );
-        }
-
-        for ($i = 0; $i < 60; $i++) {
-            imagesetpixel($canvas, random_int(0, self::WIDTH - 1), random_int(0, self::HEIGHT - 1), imagecolorallocate($canvas, random_int(150, 210), random_int(150, 210), random_int(150, 210)));
+            if (is_file($font)) {
+                imagettftext($canvas, 32, random_int(-8, 8), $x, random_int(42, 48), $color, $font, $character);
+            } else {
+                imagestring($canvas, 5, $x, 20, $character, $color);
+            }
         }
 
         ob_start();

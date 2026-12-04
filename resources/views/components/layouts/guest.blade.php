@@ -37,10 +37,11 @@
             </div>
 
             <div class="relative max-w-md">
+                <span class="mb-4 block h-1 w-12 rounded-full bg-secondary"></span>
                 <h2 class="text-3xl font-semibold tracking-tight text-balance">Satu panel untuk mengelola pengguna, akses, dan data.</h2>
                 <ul class="mt-8 space-y-4 text-sm text-muted-foreground">
                     <li class="flex gap-3"><x-heroicon-o-shield-check class="mt-0.5 size-5 shrink-0 text-primary" />Hak akses per peran, lengkap dengan verifikasi dua langkah.</li>
-                    <li class="flex gap-3"><x-heroicon-o-lock-closed class="mt-0.5 size-5 shrink-0 text-primary" />Cadangan dan berkas terenkripsi, dapat dipulihkan kapan saja.</li>
+                    <li class="flex gap-3"><x-heroicon-o-lock-closed class="mt-0.5 size-5 shrink-0 text-secondary" />Cadangan dan berkas terenkripsi, dapat dipulihkan kapan saja.</li>
                     <li class="flex gap-3"><x-heroicon-o-document-text class="mt-0.5 size-5 shrink-0 text-primary" />Setiap perubahan penting tercatat di log aktivitas.</li>
                 </ul>
             </div>

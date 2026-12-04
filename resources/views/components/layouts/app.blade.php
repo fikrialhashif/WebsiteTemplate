@@ -125,7 +125,7 @@
                             @keydown.escape.window="open = false">
                             <button type="button" @click="open = ! open" :aria-expanded="open" aria-haspopup="menu"
                                 class="flex items-center gap-2 rounded-lg px-2 py-1 transition-colors hover:bg-muted">
-                                <span class="grid size-8 place-items-center rounded-full bg-muted text-xs font-semibold">
+                                <span class="grid size-8 place-items-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
                                     {{ strtoupper(mb_substr($user->name, 0, 1)) }}
                                 </span>
                                 <span class="hidden text-left sm:block">

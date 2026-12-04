@@ -8,7 +8,7 @@
                 </p>
             </div>
             <div class="flex flex-wrap gap-2">
-            <x-ui.button variant="outline" :href="route('admin.sessions.history')"><x-heroicon-o-clock class="size-4" />Riwayat sesi</x-ui.button>
+            <x-ui.button variant="secondary" :href="route('admin.sessions.history')"><x-heroicon-o-clock class="size-4" />Riwayat sesi</x-ui.button>
             <form method="POST" action="{{ route('admin.sessions.destroy-others') }}"
                 data-confirm="Cabut semua sesi lain milik akun Anda? Perangkat lain akan keluar dan harus masuk lagi.">
                 @csrf

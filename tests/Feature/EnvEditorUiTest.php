@@ -96,6 +96,50 @@ class EnvEditorUiTest extends TestCase
         $this->actingAs($viewer)->post(route('admin.env.restore'), [])->assertForbidden();
     }
 
+    public function test_each_card_has_its_own_form_and_save_button(): void
+    {
+        $user = $this->userWith([Permission::EnvView->value, Permission::EnvUpdate->value]);
+
+        $html = $this->actingAs($user)->get(route('admin.env.index'))->assertOk()->getContent();
+
+        preg_match_all('#(<form[^>]*action="[^"]*/env"[^>]*>.*?</form>)#s', $html, $forms);
+
+        $this->assertGreaterThanOrEqual(3, count($forms[1]), 'Setiap kartu harus punya form sendiri.');
+
+        $byGroup = [];
+        foreach ($forms[1] as $form) {
+            preg_match('/data-env-group="([^"]+)"/', $form, $group);
+            $byGroup[$group[1] ?? '?'] = $form;
+        }
+
+        $this->assertArrayHasKey('Aplikasi', $byGroup);
+        $this->assertArrayHasKey('Database', $byGroup);
+        $this->assertArrayHasKey('Email', $byGroup);
+
+        // Form sebuah kartu hanya memuat isian kartunya sendiri dan tombol simpannya sendiri.
+        $this->assertStringContainsString('name="values[DB_HOST]"', $byGroup['Database']);
+        $this->assertStringNotContainsString('name="values[APP_URL]"', $byGroup['Database']);
+        $this->assertStringContainsString('name="values[APP_URL]"', $byGroup['Aplikasi']);
+        $this->assertStringNotContainsString('name="values[DB_HOST]"', $byGroup['Aplikasi']);
+        $this->assertStringContainsString('Simpan Database', $byGroup['Database']);
+        $this->assertStringContainsString('name="expected_hash"', $byGroup['Email']);
+        $this->assertStringNotContainsString('Simpan dan uji', $html);
+    }
+
+    public function test_saving_one_card_changes_only_its_keys(): void
+    {
+        $user = $this->userWith([Permission::EnvView->value, Permission::EnvUpdate->value]);
+
+        $this->actingAs($user)->post(route('admin.env.update'), [
+            'expected_hash' => app(EnvFileService::class)->hash(),
+            'values' => ['APP_URL' => 'https://satu-kartu.example.test'],
+        ])->assertSessionHasNoErrors();
+
+        $env = file_get_contents($this->envPath);
+        $this->assertStringContainsString('APP_URL=https://satu-kartu.example.test', $env);
+        $this->assertSame(['APP_URL'], session('changed_keys'));
+    }
+
     public function test_editor_renders_masked_secrets_and_saves_pending_configuration(): void
     {
         $user = $this->userWith([

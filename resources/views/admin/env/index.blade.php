@@ -107,54 +107,64 @@
                 </div>
             </x-ui.card>
         @else
-            <form method="POST" action="{{ route('admin.env.update') }}" class="space-y-6" data-track
-                x-data="{ changed: new Set() }"
-                @input="const el = $event.target; if (el.name?.startsWith('values[')) { (el.value !== el.defaultValue ? changed.add(el.name) : changed.delete(el.name)); changed = new Set(changed) }">
-                @csrf
-                <input type="hidden" name="expected_hash" value="{{ $hash }}">
-
+            <div class="space-y-6">
                 @foreach ($fieldGroups as $group => $keys)
-                    <x-ui.card :title="$group">
-                        <div class="grid gap-4 sm:grid-cols-2">
-                            @foreach ($keys as $key)
-                                @php($isSecret = in_array($key, $secretKeys, true))
+                    {{-- Satu form per kartu: menyimpan sebuah kartu tidak menyentuh kunci kartu lain. --}}
+                    <form method="POST" action="{{ route('admin.env.update') }}" data-track data-env-group="{{ $group }}"
+                        x-data="{ changed: new Set() }"
+                        @input="const el = $event.target; if (el.name?.startsWith('values[')) { (el.value !== el.defaultValue ? changed.add(el.name) : changed.delete(el.name)); changed = new Set(changed) }">
+                        @csrf
+                        <input type="hidden" name="expected_hash" value="{{ $hash }}">
 
-                                @if ($isSecret)
-                                    <div x-data="{ show: false }" class="relative">
-                                        <label for="env-{{ $key }}" class="label">{{ $key }}</label>
-                                        <input id="env-{{ $key }}" name="values[{{ $key }}]" :type="show ? 'text' : 'password'" type="password"
-                                            value="" placeholder="Kosongkan jika tidak berubah"
-                                            class="input pr-10" autocomplete="new-password"
-                                            @disabled(! $canEdit)>
-                                        <button type="button" @click="show = ! show" :aria-label="show ? 'Sembunyikan nilai' : 'Tampilkan nilai'"
-                                            class="absolute right-2 top-[2.1rem] rounded p-1 text-muted-foreground transition-colors hover:text-foreground">
-                                            <x-heroicon-o-eye class="size-5" x-show="! show" />
-                                            <x-heroicon-o-eye-slash class="size-5" x-show="show" x-cloak />
-                                        </button>
+                        <x-ui.card :title="$group">
+                            <div class="grid gap-4 sm:grid-cols-2">
+                                @foreach ($keys as $key)
+                                    @php($isSecret = in_array($key, $secretKeys, true))
 
-                                        <label class="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-                                            <input type="checkbox" name="delete[]" value="{{ $key }}"
-                                                class="size-4 rounded border-border text-danger focus:ring-ring"
+                                    @if ($isSecret)
+                                        <div x-data="{ show: false }" class="relative">
+                                            <label for="env-{{ $key }}" class="label">{{ $key }}</label>
+                                            <input id="env-{{ $key }}" name="values[{{ $key }}]" :type="show ? 'text' : 'password'" type="password"
+                                                value="" placeholder="Kosongkan jika tidak berubah"
+                                                class="input pr-10" autocomplete="new-password"
                                                 @disabled(! $canEdit)>
-                                            Hapus nilai ini secara eksplisit
-                                        </label>
-                                    </div>
-                                @else
-                                    <x-ui.input :name="'values['.$key.']'" :label="$key" :value="$values[$key] ?? ''"
-                                        :readonly="! $canEdit" />
-                                @endif
-                            @endforeach
-                        </div>
+                                            <button type="button" @click="show = ! show" :aria-label="show ? 'Sembunyikan nilai' : 'Tampilkan nilai'"
+                                                class="absolute right-2 top-[2.1rem] rounded p-1 text-muted-foreground transition-colors hover:text-foreground">
+                                                <x-heroicon-o-eye class="size-5" x-show="! show" />
+                                                <x-heroicon-o-eye-slash class="size-5" x-show="show" x-cloak />
+                                            </button>
 
-                        @if ($group === 'Database')
-                            <label class="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
-                                <input type="checkbox" name="allow_empty_database" value="1"
-                                    class="mt-0.5 size-4 rounded border-border text-primary focus:ring-ring"
-                                    @disabled(! $canEdit)>
-                                Izinkan basis data kosong (tanpa tabel <code>migrations</code>/<code>users</code>).
-                            </label>
-                        @endif
-                    </x-ui.card>
+                                            <label class="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+                                                <input type="checkbox" name="delete[]" value="{{ $key }}"
+                                                    class="size-4 rounded border-border text-danger focus:ring-ring"
+                                                    @disabled(! $canEdit)>
+                                                Hapus nilai ini secara eksplisit
+                                            </label>
+                                        </div>
+                                    @else
+                                        <x-ui.input :name="'values['.$key.']'" :label="$key" :value="$values[$key] ?? ''"
+                                            :readonly="! $canEdit" />
+                                    @endif
+                                @endforeach
+                            </div>
+
+                            @if ($group === 'Database')
+                                <label class="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
+                                    <input type="checkbox" name="allow_empty_database" value="1"
+                                        class="mt-0.5 size-4 rounded border-border text-primary focus:ring-ring"
+                                        @disabled(! $canEdit)>
+                                    Izinkan basis data kosong (tanpa tabel <code>migrations</code>/<code>users</code>).
+                                </label>
+                            @endif
+
+                            @if ($canEdit)
+                                <div class="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4">
+                                    <p class="mr-auto text-sm text-muted-foreground" x-text="changed.size ? changed.size + ' kunci diubah' : 'Belum ada perubahan'">Belum ada perubahan</p>
+                                    <x-ui.button type="submit" size="sm">Simpan {{ $group }}</x-ui.button>
+                                </div>
+                            @endif
+                        </x-ui.card>
+                    </form>
                 @endforeach
 
                 <x-ui.card title="Runtime terkunci"
@@ -176,13 +186,9 @@
                 </x-ui.card>
 
                 @if ($canEdit)
-                    <div class="sticky bottom-4 z-10 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface/95 p-3 shadow-lg backdrop-blur">
-                        <p class="mr-auto text-sm text-muted-foreground" x-text="changed.size ? changed.size + ' kunci diubah' : 'Belum ada perubahan'">Belum ada perubahan</p>
-                        <x-ui.button type="submit">Simpan dan uji</x-ui.button>
-                        <x-ui.button variant="outline" :href="route('admin.checklist.index')">Buka daftar periksa</x-ui.button>
-                    </div>
+                    <x-ui.button variant="outline" :href="route('admin.checklist.index')">Buka daftar periksa</x-ui.button>
                 @endif
-            </form>
+            </div>
         @endif
 
         @if (! $pending)

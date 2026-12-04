@@ -74,6 +74,18 @@ class BackupUiTest extends TestCase
         $this->actingAs($user)->get(route('admin.backups.show', $backup))->assertOk()->assertSee('2,0 KB');
     }
 
+    public function test_backup_detail_hides_the_internal_encryption_key_id(): void
+    {
+        $user = $this->userWithBackupPermissions();
+        $backup = $this->successfulBackup($user);
+        $backup->forceFill(['key_id' => 'abcdef0123456789'])->save();
+
+        $this->actingAs($user)->get(route('admin.backups.show', $backup))
+            ->assertOk()
+            ->assertDontSee('ID kunci')
+            ->assertDontSee('abcdef0123456789');
+    }
+
     public function test_user_without_backup_permission_is_forbidden(): void
     {
         $role = Role::query()->create([

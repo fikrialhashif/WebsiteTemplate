@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\View\View;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\Mime\MimeTypes;
 
 class UploadedFileController extends Controller
 {
@@ -57,7 +58,7 @@ class UploadedFileController extends Controller
         }
 
         $response = response()
-            ->download($temporary, str_replace(['/', '\\'], '-', $file->original_name), ['X-Content-Type-Options' => 'nosniff'])
+            ->download($temporary, $this->downloadName($file), ['X-Content-Type-Options' => 'nosniff'])
             ->deleteFileAfterSend(true);
 
         // BinaryFileResponse bawaan bersifat public; isi hasil dekripsi tidak boleh disimpan cache bersama.
@@ -65,6 +66,16 @@ class UploadedFileController extends Controller
         $response->headers->addCacheControlDirective('no-store');
 
         return $response;
+    }
+
+    /**
+     * Nama asli tidak disimpan; unduhan memakai nama netral dengan ekstensi dari tipe berkas.
+     */
+    private function downloadName(UploadedFile $file): string
+    {
+        $extension = MimeTypes::getDefault()->getExtensions((string) $file->mime)[0] ?? 'bin';
+
+        return 'berkas-'.$file->id.'.'.$extension;
     }
 
     public function destroy(UploadedFile $file, UploadService $uploads): RedirectResponse

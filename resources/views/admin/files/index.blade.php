@@ -10,7 +10,7 @@
         <div>
             <h2 class="text-xl font-semibold tracking-tight">Berkas</h2>
             <p class="mt-1 max-w-2xl text-sm text-muted-foreground">
-                Setiap berkas dienkripsi sebelum disimpan; nama aslinya juga terenkripsi di basis data. Halaman ini adalah contoh pemakaian <code>UploadService</code>.
+                Setiap berkas dienkripsi sebelum disimpan dan nama aslinya tidak disimpan sama sekali. Halaman ini adalah contoh pemakaian <code>UploadService</code>.
             </p>
         </div>
 
@@ -37,7 +37,7 @@
                 <table class="responsive-table w-full text-left text-sm">
                     <thead class="border-b border-border bg-muted/50 text-xs text-muted-foreground">
                         <tr>
-                            <th class="px-6 py-3 font-medium">Nama</th>
+                            <th class="px-6 py-3 font-medium">Berkas</th>
                             <th class="px-6 py-3 font-medium">Ukuran</th>
                             <th class="px-6 py-3 font-medium">Diunggah</th>
                             <th class="px-6 py-3 font-medium"></th>
@@ -47,7 +47,7 @@
                         @forelse ($files as $file)
                             <tr>
                                 <td class="px-6 py-4">
-                                    <p class="font-medium break-all">{{ $file->original_name }}</p>
+                                    <p class="font-medium">Berkas #{{ $file->id }}</p>
                                     <p class="mt-1 text-xs text-muted-foreground">{{ $file->mime }}</p>
                                 </td>
                                 <td class="px-6 py-4 text-muted-foreground">{{ \App\Support\Format::bytes($file->size) }}</td>

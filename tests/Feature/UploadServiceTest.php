@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile as PendingUpload;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -63,9 +64,8 @@ class UploadServiceTest extends TestCase
 
         $raw = DB::table('uploaded_files')->where('id', $file->id)->first();
 
-        $this->assertNotSame('dokumen-rahasia.txt', $raw->original_name);
         $this->assertNotSame($file->stored_name, $raw->stored_name);
-        $this->assertSame('dokumen-rahasia.txt', $file->fresh()->original_name);
+        $this->assertFalse(Schema::hasColumn('uploaded_files', 'original_name'), 'Nama asli berkas tidak boleh disimpan.');
         $this->assertDatabaseHas('activity_log', ['description' => 'upload.stored']);
     }
 
@@ -98,7 +98,6 @@ class UploadServiceTest extends TestCase
     public function test_decrypt_rejects_missing_encrypted_file(): void
     {
         $file = UploadedFileRecord::query()->create([
-            'original_name' => 'hilang.txt',
             'stored_name' => 'missing.fenc',
             'key_id' => '0123456789abcdef',
             'mime' => 'text/plain',

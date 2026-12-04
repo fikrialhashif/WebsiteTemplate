@@ -181,7 +181,7 @@ Seluruh kriteria wajib mengacu **kata per kata** ke brief asli: [`docs/BRIEF.md`
 - `sessions` — tabel sesi Laravel + `login_at`, `ip_address`, `user_agent`.
 - `activity_log` — tabel Spatie + kolom `ip`, `user_agent`, `url`, `method`, `route`, `session_id` (terisi otomatis dari request).
 - Percobaan login dicatat sebagai event `login.failed`/`login.success` di `activity_log`; lockout IP memakai cache (tanpa tabel `login_attempts`).
-- `uploaded_files` — `original_name` **terenkripsi**, `stored_name` **terenkripsi**, `key_id`, `mime`, `size`, `content_hmac`, `chunk_count`, `status` (keduanya memakai encrypted cast Laravel).
+- `uploaded_files` — `stored_name` **terenkripsi** (nama asli tidak disimpan), `key_id`, `mime`, `size`, `content_hmac`, `chunk_count`, `status` (encrypted cast Laravel).
 - `backups` — `filename`, `disk`, `size`, `method`, `checksum`, `content_hmac`, `encryption`, `key_id`, `trigger_type`, `status`, `error`, `database_name`, `database_version`, `migration_version`, `created_by`.
 - `env_backups` — `filename`, `environment`, `size`, `checksum`, `key_id`, `reason`, `is_last_known_good`, `created_by`.
 - Tabel bawaan Laravel: `password_reset_tokens`, `cache`, `jobs`, `job_batches`, `failed_jobs`, `migrations`.

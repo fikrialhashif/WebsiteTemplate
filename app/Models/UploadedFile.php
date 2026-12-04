@@ -10,7 +10,6 @@ class UploadedFile extends Model
      * @var list<string>
      */
     protected $fillable = [
-        'original_name',
         'stored_name',
         'key_id',
         'mime',
@@ -26,7 +25,6 @@ class UploadedFile extends Model
     protected function casts(): array
     {
         return [
-            'original_name' => 'encrypted',
             'stored_name' => 'encrypted',
             'size' => 'integer',
             'chunk_count' => 'integer',

@@ -96,10 +96,9 @@ class EncryptedFilesUiTest extends TestCase
 
         $this->assertStringNotContainsString('isi rahasia dokumen', $stored);
         $this->assertSame('FENC', substr($stored, 0, 4));
-        $this->assertStringNotContainsString('laporan-rahasia', (string) $file->getRawOriginal('original_name'));
         $this->assertDatabaseHas('activity_log', ['description' => 'upload.stored']);
 
-        $this->actingAs($admin)->get(route('admin.files.index'))->assertOk()->assertSee('laporan-rahasia.txt');
+        $this->actingAs($admin)->get(route('admin.files.index'))->assertOk()->assertSee('Berkas #'.$file->id)->assertDontSee('laporan-rahasia');
     }
 
     public function test_download_returns_original_content_and_is_audited(): void
@@ -113,7 +112,9 @@ class EncryptedFilesUiTest extends TestCase
         $response->assertOk();
         $this->assertSame('isi rahasia dokumen', file_get_contents($response->baseResponse->getFile()->getPathname()));
         $this->assertStringContainsString('attachment', (string) $response->headers->get('Content-Disposition'));
-        $this->assertStringContainsString('laporan.txt', (string) $response->headers->get('Content-Disposition'));
+        // Nama asli tidak disimpan; unduhan memakai nama netral dengan ekstensi dari tipe berkas.
+        $this->assertStringContainsString('berkas-'.$file->id.'.txt', (string) $response->headers->get('Content-Disposition'));
+        $this->assertStringNotContainsString('laporan', (string) $response->headers->get('Content-Disposition'));
         $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
         $cache = (string) $response->headers->get('Cache-Control');
         $this->assertStringContainsString('private', $cache);

@@ -37,7 +37,6 @@ class UploadService
 
         try {
             $file = UploadedFileRecord::query()->create([
-                'original_name' => $upload->getClientOriginalName(),
                 'stored_name' => $storedName,
                 'key_id' => $metadata['key_id'],
                 'mime' => $upload->getMimeType() ?: $upload->getClientMimeType(),

@@ -69,10 +69,6 @@
                     <dd class="mt-1 font-mono text-xs break-all">{{ $backup->migration_version ?? '—' }}</dd>
                 </div>
                 <div class="sm:col-span-2">
-                    <dt class="text-muted-foreground">ID kunci</dt>
-                    <dd class="mt-1 font-mono text-xs break-all">{{ $backup->key_id ?? '—' }}</dd>
-                </div>
-                <div class="sm:col-span-2">
                     <dt class="text-muted-foreground">Checksum arsip</dt>
                     <dd class="mt-1 font-mono text-xs break-all">{{ $backup->checksum ?? '—' }}</dd>
                 </div>

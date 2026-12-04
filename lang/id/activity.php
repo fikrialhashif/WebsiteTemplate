@@ -7,6 +7,8 @@ return [
     'logout' => 'Keluar',
     'password.changed' => 'Kata sandi diubah',
     'password.reset' => 'Kata sandi diatur ulang',
+    'password.reset_link_sent' => 'Tautan atur ulang kata sandi dikirim ke email',
+    'password.reset_link_failed' => 'Tautan atur ulang kata sandi gagal dikirim',
 
     '2fa.enabled' => '2FA diaktifkan',
     '2fa.disabled' => '2FA dinonaktifkan',

@@ -128,7 +128,7 @@ class DatabaseDumper
                 '--default-character-set=utf8mb4',
                 '--result-file='.$destinationPath,
                 $this->databaseName(),
-            ]);
+            ], null, $this->processEnvironment());
             $process->setTimeout(3600);
             $process->run();
 
@@ -152,6 +152,21 @@ class DatabaseDumper
         } finally {
             @unlink($defaultsPath);
         }
+    }
+
+    /**
+     * Di Windows, server PHP bawaan (artisan serve) bisa tidak mewarisi SystemRoot, sehingga
+     * mysqldump gagal membuat soket TCP (error 10106). Pastikan variabel itu selalu ada.
+     *
+     * @return array<string, string>
+     */
+    private function processEnvironment(): array
+    {
+        if (PHP_OS_FAMILY !== 'Windows') {
+            return [];
+        }
+
+        return ['SystemRoot' => (string) (getenv('SystemRoot') ?: getenv('windir') ?: 'C:\\Windows')];
     }
 
     private function dumpWithPhp(string $destinationPath): void

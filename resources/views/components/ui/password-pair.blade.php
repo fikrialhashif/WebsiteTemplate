@@ -3,7 +3,7 @@
     'confirmLabel' => 'Konfirmasi kata sandi baru',
 ])
 
-{{-- Kata sandi baru + konfirmasi: tombol tampil/sembunyi, indikator kekuatan (saran, bukan aturan), dan petunjuk kecocokan. Aturan server tetap minimal 8 karakter. --}}
+{{-- Kata sandi baru + konfirmasi: tombol tampil/sembunyi, indikator kekuatan dan petunjuk kecocokan. Server mewajibkan minimal 8 karakter, huruf besar dan kecil, serta angka. --}}
 <div x-data="{
         value: '',
         confirm: '',
@@ -51,6 +51,7 @@
                 </li>
             </template>
         </ul>
+        <p class="mt-1 text-xs text-muted-foreground">Tiga syarat pertama wajib dipenuhi; syarat terakhir membuat kata sandi lebih kuat.</p>
     </div>
 
     <div>

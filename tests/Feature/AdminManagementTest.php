@@ -57,8 +57,8 @@ class AdminManagementTest extends TestCase
         $this->actingAs($admin)->post('/admin/users', [
             'name' => 'Pengguna Baru',
             'email' => 'baru@example.com',
-            'password' => 'password-awal',
-            'password_confirmation' => 'password-awal',
+            'password' => 'Password-awal1',
+            'password_confirmation' => 'Password-awal1',
             'role_id' => $role->id,
             'is_active' => '1',
         ])->assertRedirect(route('admin.users.index'));

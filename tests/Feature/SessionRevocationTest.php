@@ -41,8 +41,8 @@ class SessionRevocationTest extends TestCase
 
         $this->actingAs($user)->post('/password/change', [
             'current_password' => 'password',
-            'password' => 'password-baru-1',
-            'password_confirmation' => 'password-baru-1',
+            'password' => 'Password-baru-1',
+            'password_confirmation' => 'Password-baru-1',
         ])->assertRedirect(route('dashboard'));
 
         $this->assertDatabaseMissing('sessions', ['id' => 'old-device']);
@@ -58,8 +58,8 @@ class SessionRevocationTest extends TestCase
         $this->post('/reset-password', [
             'token' => $token,
             'email' => $user->email,
-            'password' => 'password-baru-1',
-            'password_confirmation' => 'password-baru-1',
+            'password' => 'Password-baru-1',
+            'password_confirmation' => 'Password-baru-1',
         ])->assertRedirect(route('login'));
 
         $this->assertDatabaseMissing('sessions', ['id' => 'old-device']);
@@ -76,8 +76,8 @@ class SessionRevocationTest extends TestCase
             'email' => $target->email,
             'role_id' => $target->role_id,
             'is_active' => 1,
-            'password' => 'password-baru-1',
-            'password_confirmation' => 'password-baru-1',
+            'password' => 'Password-baru-1',
+            'password_confirmation' => 'Password-baru-1',
         ])->assertRedirect();
 
         $this->assertDatabaseMissing('sessions', ['id' => 'target-device']);

@@ -27,13 +27,13 @@ class ForcePasswordChangeTest extends TestCase
 
         $this->actingAs($user)->post('/password/change', [
             'current_password' => 'password',
-            'password' => 'password-baru',
-            'password_confirmation' => 'password-baru',
+            'password' => 'Password-baru1',
+            'password_confirmation' => 'Password-baru1',
         ])->assertRedirect(route('dashboard'));
 
         $user->refresh();
 
         $this->assertFalse($user->must_change_password);
-        $this->assertTrue(Hash::check('password-baru', $user->password));
+        $this->assertTrue(Hash::check('Password-baru1', $user->password));
     }
 }

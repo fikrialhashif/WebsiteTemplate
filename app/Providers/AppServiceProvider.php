@@ -24,7 +24,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        PasswordRule::defaults(fn () => PasswordRule::min(8));
+        // Sama dengan penunjuk kekuatan di formulir: minimal "Kuat" (huruf besar+kecil, angka, 8+ karakter).
+        PasswordRule::defaults(fn () => PasswordRule::min(8)->mixedCase()->numbers());
 
         // Worker yang berjalan lama tidak boleh memakai cache setting dari job sebelumnya.
         Queue::before(fn () => app()->forgetInstance('settings.cache'));

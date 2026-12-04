@@ -6,6 +6,7 @@ use App\Models\Backup;
 use App\Models\User;
 use App\Support\Audit;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -43,6 +44,7 @@ class BackupService
             'encryption' => (string) config('backup.encryption'),
             'trigger_type' => $trigger,
             'created_by' => $actor?->id,
+            'database_name' => DB::connection()->getDatabaseName(),
         ]);
     }
 

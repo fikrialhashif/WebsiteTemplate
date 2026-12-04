@@ -20,6 +20,9 @@ class CreateBackupJob implements ShouldQueue
 
     public function handle(BackupService $backups): void
     {
+        // Saat dijalankan langsung dari permintaan web, batas waktu PHP bawaan (30 detik) bisa terlalu pendek.
+        @set_time_limit(0);
+
         $backup = Backup::query()->find($this->backupId);
 
         if ($backup === null) {

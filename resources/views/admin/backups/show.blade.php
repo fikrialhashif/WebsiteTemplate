@@ -30,10 +30,26 @@
             </div>
         </div>
 
+        @if ($backup->status !== 'success')
+            @error('backup')
+                <x-ui.alert variant="danger">{{ $message }}</x-ui.alert>
+            @enderror
+        @endif
+
         @if ($backup->status === 'pending')
             <x-ui.alert variant="info">
-                Cadangan sedang diproses di antrean. Halaman ini memuat ulang otomatis sampai status berubah.
+                Cadangan sedang diproses. Halaman ini memuat ulang otomatis sampai status berubah.
             </x-ui.alert>
+
+            @if (auth()->user()->can(\App\Enums\Permission::BackupsManage->value))
+                <x-ui.card title="Tertahan terlalu lama?"
+                    description="Jika queue worker tidak berjalan, cadangan menunggu terus di antrean. Anda bisa menjalankannya sekarang tanpa antrean.">
+                    <form method="POST" action="{{ route('admin.backups.run', $backup) }}">
+                        @csrf
+                        <x-ui.button type="submit" variant="secondary">Jalankan sekarang</x-ui.button>
+                    </form>
+                </x-ui.card>
+            @endif
         @endif
 
         @if ($backup->status === 'failed')

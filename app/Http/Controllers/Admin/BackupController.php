@@ -8,6 +8,7 @@ use App\Models\Backup;
 use App\Services\BackupArchiveService;
 use App\Services\BackupKeyManager;
 use App\Services\BackupService;
+use App\Services\HeartbeatService;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,14 +39,38 @@ class BackupController extends Controller
         ]);
     }
 
-    public function store(Request $request, BackupService $backups): RedirectResponse
+    public function store(Request $request, BackupService $backups, HeartbeatService $heartbeat): RedirectResponse
     {
         $backup = $backups->createPending('manual', $request->user());
-        CreateBackupJob::dispatch($backup->id);
 
-        return redirect()
-            ->route('admin.backups.show', $backup)
-            ->with('status', __('Cadangan dikirim ke antrean.'));
+        // Tanpa queue worker yang hidup, job di antrean tidak pernah jalan dan cadangan menggantung "diproses".
+        if ($heartbeat->status('queue')['fresh']) {
+            CreateBackupJob::dispatch($backup->id);
+            $message = __('Cadangan dikirim ke antrean.');
+        } else {
+            CreateBackupJob::dispatchAfterResponse($backup->id);
+            $message = __('Queue worker tidak aktif, jadi cadangan dijalankan langsung.');
+        }
+
+        return redirect()->route('admin.backups.show', $backup)->with('status', $message);
+    }
+
+    /**
+     * Menjalankan sekarang cadangan yang tertahan "diproses" karena tidak ada queue worker.
+     */
+    public function run(Request $request, Backup $backup, BackupService $backups): RedirectResponse
+    {
+        abort_unless($backup->status === 'pending', 404);
+
+        @set_time_limit(0);
+
+        try {
+            $backups->process($backup, $request->user());
+        } catch (Throwable $exception) {
+            return redirect()->route('admin.backups.show', $backup)->withErrors(['backup' => $exception->getMessage()]);
+        }
+
+        return redirect()->route('admin.backups.show', $backup)->with('status', __('Cadangan selesai dibuat.'));
     }
 
     public function show(Backup $backup): View

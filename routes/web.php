@@ -124,6 +124,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
             ->middleware('permission:'.Permission::BackupsView->value)->name('backups.index');
         Route::post('backups', [BackupController::class, 'store'])
             ->middleware('permission:'.Permission::BackupsManage->value)->name('backups.store');
+        Route::post('backups/{backup}/run', [BackupController::class, 'run'])
+            ->middleware('permission:'.Permission::BackupsManage->value)->name('backups.run');
         Route::get('backups/{backup}', [BackupController::class, 'show'])
             ->middleware('permission:'.Permission::BackupsView->value)->name('backups.show');
         Route::post('backups/{backup}/download', [BackupController::class, 'download'])

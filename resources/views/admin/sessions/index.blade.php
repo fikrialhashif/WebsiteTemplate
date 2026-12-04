@@ -7,12 +7,15 @@
                     Sesi aktif: {{ $sessions->count() }} · Percobaan gagal: {{ $failedAttempts }}
                 </p>
             </div>
+            <div class="flex flex-wrap gap-2">
+            <x-ui.button variant="outline" :href="route('admin.sessions.history')"><x-heroicon-o-clock class="size-4" />Riwayat sesi</x-ui.button>
             <form method="POST" action="{{ route('admin.sessions.destroy-others') }}"
                 data-confirm="Cabut semua sesi lain milik akun Anda? Perangkat lain akan keluar dan harus masuk lagi.">
                 @csrf
                 @method('DELETE')
                 <x-ui.button type="submit" variant="outline">Cabut sesi lain</x-ui.button>
             </form>
+            </div>
         </div>
         <x-ui.card bodyClass="p-0">
             <div class="overflow-x-auto">
@@ -27,7 +30,7 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-border">
-                        @foreach ($sessions as $session)
+                        @forelse ($sessions as $session)
                             @php
                                 $lastSeen = \Illuminate\Support\Carbon::createFromTimestamp($session->last_activity, config('app.timezone'));
                                 $isCurrent = $session->id === session()->getId();
@@ -68,7 +71,9 @@
                                     @endif
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr><td colspan="5" class="px-6 py-10 text-center text-sm text-muted-foreground">Tidak ada sesi aktif.</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

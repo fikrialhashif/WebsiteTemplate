@@ -91,6 +91,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
 
         Route::get('sessions', [SessionController::class, 'index'])
             ->middleware('permission:'.Permission::SettingsView->value)->name('sessions.index');
+        Route::get('sessions/history', [SessionController::class, 'history'])
+            ->middleware('permission:'.Permission::SettingsView->value)->name('sessions.history');
         Route::delete('sessions/others', [SessionController::class, 'destroyOthers'])
             ->middleware('permission:'.Permission::SettingsUpdate->value)->name('sessions.destroy-others');
         Route::get('settings', [SettingsController::class, 'index'])

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\Permission;
+use App\Models\NotificationSetting;
 use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
@@ -56,5 +57,23 @@ class ThemeNotificationUiTest extends TestCase
         $this->assertGreaterThanOrEqual(2, substr_count($html, 'role="switch"'));
         $this->assertStringContainsString('x-data="{ global:', $html);
         $this->assertStringContainsString('data-track', $html);
+    }
+
+    public function test_notification_page_lists_example_modules_that_can_be_toggled_individually(): void
+    {
+        $this->seed(NotificationSettingSeeder::class);
+
+        $html = $this->actingAs($this->admin())->get(route('admin.notifications.index'))->assertOk()->getContent();
+
+        foreach (['Sistem', 'Keamanan', 'Akun'] as $label) {
+            $this->assertStringContainsString($label, $html);
+        }
+        $this->assertGreaterThanOrEqual(4, substr_count($html, 'role="switch"'));
+
+        $this->actingAs($this->admin())->put(route('admin.settings.notifications'), ['global' => 1, 'modules' => ['system' => 1, 'security' => 0, 'account' => 1]])
+            ->assertSessionHasNoErrors();
+
+        $this->assertFalse(NotificationSetting::effectiveEmailEnabled('security'));
+        $this->assertTrue(NotificationSetting::effectiveEmailEnabled('account'));
     }
 }

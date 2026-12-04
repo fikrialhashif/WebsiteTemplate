@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\CaptchaService;
 use App\Services\LoginThrottle;
+use App\Services\NewDeviceAlert;
 use App\Services\TwoFactorService;
 use App\Support\Audit;
 use App\Support\Maintenance;
@@ -180,6 +181,8 @@ class LoginController extends Controller
             'failed_login_attempts' => 0,
             'locked_until' => null,
         ])->saveQuietly();
+
+        app(NewDeviceAlert::class)->check($request, $user);
 
         Audit::log('login.success', [
             'email' => $user->email,

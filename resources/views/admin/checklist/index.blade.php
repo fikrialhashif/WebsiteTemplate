@@ -143,39 +143,59 @@
                     </dl>
                 </x-ui.card>
 
-                <x-ui.card title="Manual">
-                    <div class="space-y-4">
+                @php($manualDone = collect($manualItems)->where('status', 'pass')->count())
+                <x-ui.card title="Manual" :description="$manualDone.' dari '.count($manualItems).' item manual selesai'">
+                    <div class="mb-4 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                        <span class="block h-full rounded-full bg-success transition-[width] duration-500" style="width: {{ count($manualItems) ? round($manualDone / count($manualItems) * 100) : 0 }}%"></span>
+                    </div>
+
+                    <div class="divide-y divide-border">
                         @foreach ($manualItems as $item)
-                            <form method="POST" action="{{ route('admin.checklist.manual') }}" class="space-y-2">
+                            <form method="POST" action="{{ route('admin.checklist.manual') }}" class="space-y-2 py-3 first:pt-0 last:pb-0"
+                                x-data="{ open: false }">
                                 @csrf
                                 <input type="hidden" name="key" value="{{ $item['key'] }}">
 
-                                <div class="flex items-start justify-between gap-2">
-                                    <div>
-                                        <p class="text-sm font-medium">{{ $item['label'] }}</p>
+                                <div class="flex items-start gap-3">
+                                    <input type="checkbox" id="check-{{ $item['key'] }}" data-manual-check="{{ $item['key'] }}"
+                                        class="mt-0.5 size-5 shrink-0 cursor-pointer rounded border-border text-success focus:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
+                                        @checked($item['status'] === 'pass') @disabled(! $canManage)
+                                        @change="$refs.status.value = $el.checked ? 'pass' : 'manual'; $el.form.requestSubmit()">
+                                    <div class="min-w-0 flex-1">
+                                        <label for="check-{{ $item['key'] }}" class="cursor-pointer text-sm font-medium {{ $item['status'] === 'pass' ? 'text-muted-foreground line-through' : '' }}">{{ $item['label'] }}</label>
                                         <p class="mt-1 text-xs text-muted-foreground">{{ $item['description'] }}</p>
+                                        @if ($item['checked_at'])
+                                            <p class="mt-1 text-xs text-muted-foreground">
+                                                {{ $item['checked_by'] ?? 'Pengguna' }} &middot;
+                                                {{ $item['checked_at']->translatedFormat('d M Y H:i') }}
+                                            </p>
+                                        @endif
+                                        @if ($item['note'])
+                                            <p class="mt-1 rounded bg-muted px-2 py-1 text-xs text-muted-foreground">{{ $item['note'] }}</p>
+                                        @endif
                                     </div>
                                     <x-ui.badge :variant="$variant($item['status'])">{{ \App\Support\Label::status($item['status']) }}</x-ui.badge>
                                 </div>
 
-                                @if ($item['checked_at'])
-                                    <p class="text-xs text-muted-foreground">
-                                        {{ $item['checked_by'] ?? 'Pengguna' }} &middot;
-                                        {{ $item['checked_at']->translatedFormat('d M Y H:i') }}
-                                    </p>
-                                @endif
-
                                 @if ($canManage)
-                                    <select name="status" class="input">
-                                        @foreach (['manual' => 'Belum', 'pass' => 'Lulus', 'fail' => 'Gagal', 'not_applicable' => 'T/A'] as $value => $label)
-                                            <option value="{{ $value }}" @selected($item['status'] === $value)>{{ $label }}</option>
-                                        @endforeach
-                                    </select>
+                                    <button type="button" @click="open = ! open" :aria-expanded="open"
+                                        class="ml-8 inline-flex items-center gap-1 text-xs text-primary hover:underline">
+                                        <x-heroicon-o-chevron-right class="size-3 transition-transform" ::class="open ? 'rotate-90' : ''" />
+                                        Catatan dan status lain
+                                    </button>
 
-                                    <textarea name="note" rows="2" class="input"
-                                        placeholder="Catatan (tanpa rahasia)">{{ $item['note'] }}</textarea>
+                                    <div x-show="open" x-cloak x-transition.opacity class="ml-8 space-y-2">
+                                        <select name="status" x-ref="status" class="input">
+                                            @foreach (['manual' => 'Belum', 'pass' => 'Lulus', 'fail' => 'Gagal', 'not_applicable' => 'T/A'] as $value => $label)
+                                                <option value="{{ $value }}" @selected($item['status'] === $value)>{{ $label }}</option>
+                                            @endforeach
+                                        </select>
 
-                                    <x-ui.button type="submit" variant="outline" size="sm">Simpan</x-ui.button>
+                                        <textarea name="note" rows="2" class="input"
+                                            placeholder="Catatan (tanpa rahasia)">{{ $item['note'] }}</textarea>
+
+                                        <x-ui.button type="submit" variant="outline" size="sm">Simpan</x-ui.button>
+                                    </div>
                                 @endif
                             </form>
                         @endforeach

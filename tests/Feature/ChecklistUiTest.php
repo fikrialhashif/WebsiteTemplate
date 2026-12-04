@@ -41,6 +41,27 @@ class ChecklistUiTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_manual_items_have_checkboxes_that_follow_status_and_permission(): void
+    {
+        $manager = $this->userWith([Permission::ChecklistView->value, Permission::ChecklistManage->value]);
+        $total = count(config('checklist.manual_items'));
+
+        $this->actingAs($manager)->post(route('admin.checklist.manual'), ['key' => 'manual.mail', 'status' => 'pass'])->assertSessionHasNoErrors();
+
+        $html = $this->actingAs($manager)->get(route('admin.checklist.index'))->assertOk()->getContent();
+
+        $this->assertSame($total, substr_count($html, 'data-manual-check'));
+        $this->assertMatchesRegularExpression('/data-manual-check="manual\.mail"[^>]*\schecked[\s>]/', $html);
+        $this->assertDoesNotMatchRegularExpression('/data-manual-check="manual\.restore"[^>]*\schecked[\s>]/', $html);
+        $this->assertStringContainsString('1 dari '.$total.' item manual selesai', $html);
+
+        // Tanpa izin kelola, kotak centang tampil tetapi terkunci.
+        $viewer = $this->userWith([Permission::ChecklistView->value]);
+        $viewerHtml = $this->actingAs($viewer)->get(route('admin.checklist.index'))->assertOk()->getContent();
+        $this->assertSame($total, substr_count($viewerHtml, 'data-manual-check'));
+        $this->assertMatchesRegularExpression('/data-manual-check="manual\.mail"[^>]*\sdisabled[\s>]/', $viewerHtml);
+    }
+
     public function test_checklist_runs_only_from_button_and_manual_items_need_manage_permission(): void
     {
         $viewer = $this->userWith([Permission::ChecklistView->value]);

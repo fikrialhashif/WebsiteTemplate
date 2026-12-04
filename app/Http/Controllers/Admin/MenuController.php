@@ -68,6 +68,78 @@ class MenuController extends Controller
         return $this->backTo($menu)->with('status', __('Urutan menu diperbarui.'));
     }
 
+    /**
+     * Menyimpan susunan hasil seret dan lepas: urutan induk (grup), urutan anak, dan perpindahan anak antar-grup.
+     */
+    public function order(Request $request): RedirectResponse
+    {
+        $layout = json_decode((string) $request->input('layout'), true);
+        $error = $this->layoutError($layout);
+
+        if ($error !== null) {
+            return back()->withErrors(['layout' => $error]);
+        }
+
+        DB::transaction(function () use ($layout): void {
+            $position = 0;
+
+            foreach ($layout as $group) {
+                foreach ($group['menus'] as $slug) {
+                    Menu::query()->where('slug', $slug)->update([
+                        'group_name' => $group['name'],
+                        'sort_order' => ++$position * 10,
+                    ]);
+                }
+            }
+        });
+
+        Audit::log('menu.reordered', ['groups' => collect($layout)->mapWithKeys(fn (array $group): array => [$group['name'] => $group['menus']])->all()]);
+
+        return redirect()->route('admin.menus.index')->with('status', __('Susunan menu disimpan.'));
+    }
+
+    /**
+     * Susunan harus memuat semua menu tepat sekali, memakai grup yang sudah ada, dan tidak mengosongkan grup.
+     */
+    private function layoutError(mixed $layout): ?string
+    {
+        if (! is_array($layout) || $layout === [] || ! array_is_list($layout)) {
+            return __('Susunan menu tidak valid.');
+        }
+
+        $groups = Menu::query()->pluck('group_name')->unique()->all();
+        $slugs = [];
+        $names = [];
+
+        foreach ($layout as $group) {
+            if (! is_array($group) || ! is_string($group['name'] ?? null) || ! is_array($group['menus'] ?? null) || ! in_array($group['name'], $groups, true)) {
+                return __('Susunan menu tidak valid.');
+            }
+
+            if ($group['menus'] === []) {
+                return __('Setiap grup harus memiliki minimal satu menu.');
+            }
+
+            $names[] = $group['name'];
+
+            foreach ($group['menus'] as $slug) {
+                if (! is_string($slug)) {
+                    return __('Susunan menu tidak valid.');
+                }
+
+                $slugs[] = $slug;
+            }
+        }
+
+        $existing = Menu::query()->pluck('slug')->all();
+
+        if (count($names) !== count(array_unique($names)) || count($slugs) !== count(array_unique($slugs)) || array_diff($existing, $slugs) !== [] || array_diff($slugs, $existing) !== []) {
+            return __('Susunan menu tidak valid.');
+        }
+
+        return null;
+    }
+
     public function toggle(Menu $menu): RedirectResponse
     {
         if ($menu->is_core) {

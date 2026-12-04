@@ -155,6 +155,97 @@ class MenuTest extends TestCase
         // Tiap grup punya satu menu paling atas (Naik nonaktif) dan satu paling bawah (Turun nonaktif).
         $this->assertSame($groups * 2, substr_count($html, 'data-edge="true"'));
         $this->assertStringContainsString('id="menu-roles"', $html);
-        $this->assertStringContainsString('Urutan hanya berpindah di dalam grupnya', $html);
+        $this->assertStringContainsString('urutan hanya berpindah di dalam grupnya', $html);
+    }
+
+    private function layout(): array
+    {
+        return Menu::query()->ordered()->get()->groupBy('group_name')
+            ->map(fn ($menus, $name): array => ['name' => $name, 'menus' => $menus->pluck('slug')->all()])
+            ->values()->all();
+    }
+
+    private function readOnlyAdmin(): User
+    {
+        $role = Role::query()->create(['slug' => 'viewer-menu', 'name' => 'Viewer', 'permissions' => ['dashboard.view', 'settings.view']]);
+
+        return User::factory()->forRole($role)->create();
+    }
+
+    public function test_menu_page_shows_groups_as_parents_with_draggable_children(): void
+    {
+        $html = $this->actingAs($this->superAdmin())->get(route('admin.menus.index'))->assertOk()->getContent();
+
+        $groups = Menu::query()->pluck('group_name')->unique()->count();
+
+        $this->assertSame($groups, substr_count($html, 'data-menu-group="'));
+        $this->assertSame(Menu::query()->count(), substr_count($html, 'data-slug="'));
+        $this->assertStringContainsString('data-ui="sortable"', $html);
+        $this->assertStringContainsString('Simpan urutan', $html);
+        $this->assertStringContainsString('data-menu-layout', $html);
+    }
+
+    public function test_layout_can_reorder_menus_within_a_group_and_the_groups_themselves(): void
+    {
+        $layout = $this->layout();
+        $layout = array_reverse($layout);
+        foreach ($layout as &$group) {
+            $group['menus'] = array_reverse($group['menus']);
+        }
+        unset($group);
+
+        $this->actingAs($this->superAdmin())->put(route('admin.menus.order'), ['layout' => json_encode($layout)])
+            ->assertRedirect(route('admin.menus.index'))
+            ->assertSessionHas('status');
+
+        $this->assertSame($layout, $this->layout());
+        $this->assertDatabaseHas('activity_log', ['description' => 'menu.reordered']);
+    }
+
+    public function test_layout_can_move_a_menu_to_another_parent_group(): void
+    {
+        $layout = $this->layout();
+        $moved = array_pop($layout[1]['menus']);
+        $layout[2]['menus'][] = $moved;
+
+        $this->actingAs($this->superAdmin())->put(route('admin.menus.order'), ['layout' => json_encode($layout)])->assertSessionHasNoErrors();
+
+        $this->assertSame($layout[2]['name'], Menu::query()->where('slug', $moved)->value('group_name'));
+        $this->assertSame($layout, $this->layout());
+    }
+
+    public function test_invalid_layouts_are_rejected_and_change_nothing(): void
+    {
+        $admin = $this->superAdmin();
+        $before = $this->layout();
+
+        $unknownMenu = $before;
+        $unknownMenu[0]['menus'][] = 'tidak-ada';
+
+        $missingMenu = $before;
+        array_pop($missingMenu[1]['menus']);
+
+        $duplicate = $before;
+        $duplicate[0]['menus'][] = $before[1]['menus'][0];
+
+        $unknownGroup = $before;
+        $unknownGroup[0]['name'] = 'Grup Palsu';
+
+        $emptyGroup = $before;
+        $emptyGroup[2]['menus'] = [];
+        $emptyGroup[1]['menus'] = array_merge($emptyGroup[1]['menus'], $before[2]['menus']);
+
+        foreach ([$unknownMenu, $missingMenu, $duplicate, $unknownGroup, $emptyGroup] as $bad) {
+            $this->actingAs($admin)->put(route('admin.menus.order'), ['layout' => json_encode($bad)])->assertSessionHasErrors('layout');
+        }
+
+        $this->actingAs($admin)->put(route('admin.menus.order'), ['layout' => 'bukan-json'])->assertSessionHasErrors('layout');
+
+        $this->assertSame($before, $this->layout());
+    }
+
+    public function test_reordering_requires_the_settings_update_permission(): void
+    {
+        $this->actingAs($this->readOnlyAdmin())->put(route('admin.menus.order'), ['layout' => json_encode($this->layout())])->assertForbidden();
     }
 }

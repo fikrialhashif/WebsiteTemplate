@@ -160,6 +160,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
 
         Route::get('menus', [MenuController::class, 'index'])
             ->middleware('permission:'.Permission::SettingsView->value)->name('menus.index');
+        Route::put('menus/order', [MenuController::class, 'order'])
+            ->middleware('permission:'.Permission::SettingsUpdate->value)->name('menus.order');
         Route::post('menus/{menu}/move/{direction}', [MenuController::class, 'move'])
             ->whereIn('direction', ['up', 'down'])
             ->middleware('permission:'.Permission::SettingsUpdate->value)->name('menus.move');

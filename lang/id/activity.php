@@ -25,6 +25,7 @@ return [
     'role.deleted' => 'Peran dihapus',
 
     'menu.moved' => 'Urutan menu diubah',
+    'menu.reordered' => 'Susunan menu diubah (seret dan lepas)',
     'menu.visibility_changed' => 'Visibilitas menu diubah',
 
     'backup.created' => 'Cadangan dibuat',
